@@ -68,6 +68,18 @@ private const val EXTEND_COUNT = 10
 private const val EXTEND_MIN = 3
 private const val EXTEND_FRESH_MS = 86_400_000L
 
+/** On the road: the next track is chosen this long before the last one ends (in well before its fade). */
+private const val ROAD_AHEAD_MS = 60_000L
+
+/** On the road: songs kept after the playing one (one: chosen as late as can be, its joint planned meanwhile). */
+private const val ROAD_QUEUED = 1
+
+/** A song whose length is not known yet, for the time ahead. */
+private const val ROAD_USUAL_SONG_MS = 240_000L
+
+/** On the road: how closely the tracks follow the road's tone against how well they chain. */
+private const val ROAD_FIDELITY = 0.7f
+
 class PlaybackExtras(
     private val app: AttaccaApp,
     private val player: ExoPlayer,
@@ -144,6 +156,11 @@ class PlaybackExtras(
             if (mode != _listSettings.value.shuffle) updateListSettings { it.copy(shuffle = mode) }
         }
 
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            // A road list playing again: its drive goes on.
+            if (isPlaying) app.road.onListChanged(app.currentListSource.value, chosen = false)
+        }
+
         override fun onRepeatModeChanged(repeatMode: Int) {
             if (repeatMode != _listSettings.value.repeatMode) updateListSettings { it.copy(repeatMode = repeatMode) }
             updateStopPoint()
@@ -152,7 +169,9 @@ class PlaybackExtras(
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             _abRepeat.value = AbRepeat()
             updateStopPoint()
+            mediaItem?.mediaId?.let { app.road.trackStarted(it) }
             extendIfEnding()
+            roadIfEnding()
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
@@ -695,7 +714,8 @@ class PlaybackExtras(
      */
     private fun extendIfEnding() {
         val endless = _listSettings.value.endless ?: app.settings.playback.value.endless
-        if (!endless || extendJob?.isActive == true) return
+        // (On the road, the road chooses what comes next.)
+        if (!endless || extendJob?.isActive == true || app.road.active) return
         if (player.shuffleModeEnabled || player.repeatMode != Player.REPEAT_MODE_OFF) return
         if (app.currentListSource.value is com.sadurni.attacca.library.ListSource.Folder &&
             app.settings.playback.value.folderChange != com.sadurni.attacca.settings.FolderChange.OFF
@@ -749,6 +769,99 @@ class PlaybackExtras(
             }
             player.addMediaItems(items)
             android.util.Log.d("Endless", "added ${items.size} tracks chained from ${java.io.File(seed).name}")
+        }
+    }
+
+    /** Whether the player is playing now. */
+    fun isPlayingNow(): Boolean = player.isPlaying
+
+    private var roadJob: Job? = null
+
+    /** How long the queued items after the playing one last, ms (as far as known; else a usual song's). */
+    private fun queuedAfterMs(): Long {
+        val timeline = player.currentTimeline
+        var ms = 0L
+        val window = androidx.media3.common.Timeline.Window()
+        for (i in player.currentMediaItemIndex + 1 until player.mediaItemCount) {
+            val known = if (i < timeline.windowCount) timeline.getWindow(i, window).durationMs.takeIf { it != C.TIME_UNSET && it > 0 } else null
+            ms += known ?: com.sadurni.attacca.library.TrackSort.cachedTags(player.getMediaItemAt(i).mediaId)?.durationMs?.takeIf { it > 0 } ?: ROAD_USUAL_SONG_MS
+        }
+        return ms
+    }
+
+    /**
+     * On the road: as the last track nears its end, the next is chosen for the road as it will be
+     * when it starts (its tone, see [com.sadurni.attacca.road.RoadSession.nextTone]) and added
+     * after it; one at a time, so the music turns as the road does, the joint into it (silences,
+     * crossfade) planned while the playing one goes on. Not in shuffle or with repeat.
+     */
+    fun roadIfEnding() {
+        // (A followed route reached its end: no more songs; the drive ends with the music.)
+        if (!app.road.active || app.road.arrived) return
+        roadJob?.cancel()
+        roadJob = scope.launch {
+            while (true) {
+                if (!app.road.active || player.shuffleModeEnabled || player.repeatMode != Player.REPEAT_MODE_OFF) return@launch
+                val timeline = player.currentTimeline
+                if (timeline.isEmpty) return@launch
+                val after = player.mediaItemCount - 1 - player.currentMediaItemIndex
+                if (after >= ROAD_QUEUED) return@launch
+                val duration = player.duration
+                val left = if (duration == C.TIME_UNSET) ROAD_AHEAD_MS * 2 else duration - player.currentPosition
+                if (left <= ROAD_AHEAD_MS) break
+                delay((left - ROAD_AHEAD_MS).coerceIn(500L, 5_000L))
+            }
+            // When the song chosen now will start: after the playing one and the one queued.
+            val startsIn = (player.duration.takeIf { it != C.TIME_UNSET }?.let { it - player.currentPosition } ?: 0L).coerceAtLeast(0L) + queuedAfterMs()
+            // A followed route that ends before then: none after.
+            if (app.road.endsWith(startsIn)) return@launch
+            // Chained from the last one in the list (what it will follow).
+            val last = player.getMediaItemAt(player.mediaItemCount - 1).mediaId
+            val seed = last.takeIf { !it.contains("://") }
+            val tone = app.road.nextTone(startsIn)
+            // A followed route nearly done: the last song as long as what is left of it.
+            val want = app.road.arrivalWantMs(startsIn)
+            val inList = List(player.mediaItemCount) { player.getMediaItemAt(it).mediaId }.filter { !it.contains("://") }
+            val made = _listSettings.value.inclusion
+            val taste = com.sadurni.attacca.chain.EdgeFeatures.listTaste.asContextElement(app.chainLists.tasteFor(made))
+            val albumsFrom = app.road.albumsFrom
+            val next: List<String> = withContext(com.sadurni.attacca.Background.dispatcher + taste) {
+                val known = seed?.let { app.chainLists.libraryId(it) }
+                val collection = runCatching { app.chainLists.collection(extra = known) }.getOrNull() ?: return@withContext null
+                val g = collection.generator
+                val ids = inList.map { app.chainLists.libraryId(it) }
+                val inclusion = app.chainLists.inclusionFor(made)
+                val held = ids.toHashSet() + inList + inList.flatMap(com.sadurni.attacca.library.Inclusion::aliases)
+                val liveOut = app.chainLists.liveLeftOut(g.candidates.map { it.id }, app.chainLists.liveFor(made), listOfNotNull(known))
+                val spacing = app.settings.chain.value.artistSpacing
+                val fresh = app.listening.playedSince(System.currentTimeMillis() - EXTEND_FRESH_MS)
+                val moods = app.road.moods
+                val families = app.road.families
+                if (albumsFrom != null) {
+                    // Whole albums: the next one (not one the drive has), artists apart counted in albums.
+                    val pool = app.chainLists.albumPool(g, albumsFrom, com.sadurni.attacca.chain.ChainFilters(inclusion = inclusion, excluded = liveOut.ifEmpty { null }, moods = moods, families = families))
+                    val used = pool.indices.filter { i -> pool[i].tracks.any { g.candidates[it].id in held } }.toHashSet()
+                    val albumOf = HashMap<Int, Int>()
+                    pool.forEachIndexed { a, album -> album.tracks.forEach { albumOf[it] = a } }
+                    val recent = ids.asReversed().mapNotNull { albumOf[g.indexOf(it)] }.distinct().take(g.albumSpacing(pool, spacing)).map { pool[it].artist }
+                    val last = known?.let(g::indexOf)?.takeIf { it >= 0 }
+                    return@withContext g.pickAlbum(pool, used, recent, last, tone.energy, tone.positivity, ROAD_FIDELITY, want)?.let { a -> pool[a].tracks.map { g.candidates[it].id } }
+                }
+                // Not what was heard today; when that leaves nothing, only not what this drive has
+                // (and, the moods or families asked for leaving nothing, any).
+                (g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut + fresh, inclusion = inclusion, moods = moods, families = families), spacing, want)
+                    ?: g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut, inclusion = inclusion, moods = moods, families = families), spacing, want)
+                    ?: g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut, inclusion = inclusion), spacing, want)
+                    )?.let { listOf(it) }
+            } ?: return@launch
+            if (!app.road.active || player.mediaItemCount == 0 || player.getMediaItemAt(player.mediaItemCount - 1).mediaId != last) return@launch
+            val items = withContext(com.sadurni.attacca.Background.dispatcher) {
+                com.sadurni.attacca.library.MediaItems.withTags(com.sadurni.attacca.library.MediaItems.fromFiles(next.map { java.io.File(it) }))
+                    // (The drive's own list keeps them: part of it, saved with it.)
+                    .let { added -> if (app.road.listFile != null) added else added.map(com.sadurni.attacca.library.MediaItems::asExtension) }
+            }
+            player.addMediaItems(items)
+            android.util.Log.d("Road", "added ${next.size} (${java.io.File(next.first()).name}) for ${app.road.live.value?.state?.kind} e=${tone.energy} p=${tone.positivity} left=${app.road.follow?.leftM?.toInt()} want=$want")
         }
     }
 

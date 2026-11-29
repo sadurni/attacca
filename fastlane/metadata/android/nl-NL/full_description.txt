@@ -9,6 +9,8 @@
 <li>Rijg elke lijst aaneen zodat elk nummer overgaat in het volgende; ook hele albums, van het einde van het ene naar het begin van het andere.</li>
 <li>Een lijst vanaf elk nummer: de klankmatig dichtstbijzijnde nummers, vanaf dat nummer aaneengerijgd, met filters (jaren, tempo, energie, stemming, zang, lengte, wat je de laatste tijd niet hebt gehoord).</li>
 <li>Snelle en willekeurige lijsten, energiecurves, een voorproefje van je klankfamilies, een brug van het ene nummer naar het andere, hele albums als één, een lijst voor een bepaalde tijd.</li>
+<li>Onderweg: een lijst die groeit terwijl je rijdt, naar de weg, het tijdstip en het weer. Je locatie verlaat nooit de telefoon: Attacca heeft geen internettoegang.</li>
+<li>Uit een tekst: een gedicht, een dagboekpagina, een bericht omgezet in muziek: de hele tekst van begin tot eind, of elk vers of elke zin een nummer, dat Art-tacca kan schilderen.</li>
 <li>Stemmingen en klankfamilies, gevonden in je eigen verzameling door een geluidsherkenningsnetwerk dat op de telefoon draait.</li>
 <li>Een insluitlijst (toestaan of blokkeren) voor elke lijst die de app maakt; slimme lijsten op basis van voorwaarden; eindeloze lijsten.</li>
 </ul>
@@ -31,4 +33,4 @@
 
 <p>Attacca Desktop (Windows, Linux, macOS) analyseert op dezelfde manier, deelt de bibliotheek en maakt lijsten voor Rockbox-spelers en in de browser.</p>
 
-<p>Waarom de rechten: toegang tot alle bestanden, om je mappen en afspeellijsten af te spelen waar ze staan; weergave over andere apps, geen batterijoptimalisatie en apparaten in de buurt, alleen om te beginnen met spelen wanneer een Bluetooth-apparaat verbindt terwijl de speler gesloten is.</p>
+<p>Waarom de rechten: toegang tot alle bestanden, om je mappen en afspeellijsten af te spelen waar ze staan; weergave over andere apps, geen batterijoptimalisatie en apparaten in de buurt, alleen om te beginnen met spelen wanneer een Bluetooth-apparaat verbindt terwijl de speler gesloten is. Locatie, alleen zolang Onderweg aan staat, en die verlaat nooit de telefoon.</p>

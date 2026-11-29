@@ -139,4 +139,51 @@ class MoreListsTest {
         val groups = listOf((150 until 160).toList(), (10 until 20).toList(), (90 until 100).toList())
         assertEquals(listOf(1, 2, 0), g.closestGroups(listOf(5, 6), groups))
     }
+
+    @Test
+    fun roadPicksTheTone() {
+        // Calm, then lively (tones as two tracks of the collection have them): the next track follows the tone asked.
+        val k = g.classification
+        val calm = g.nextTone(null, emptyList(), k.energy[10], k.positivity[10], 0.7f, ChainFilters(), 2)!!
+        val lively = g.nextTone(calm, listOf(calm), k.energy[190], k.positivity[190], 0.7f, ChainFilters(), 2)!!
+        assertTrue(k.energy[g.indexOf(calm)] < 0.3f)
+        assertTrue(k.energy[g.indexOf(lively)] > 0.7f)
+        assertTrue(lively != calm)
+    }
+
+    @Test
+    fun routeFillsItsTimeFollowingTheTones() {
+        // An hour: calm for the first half, lively for the second.
+        val list = g.followTimeline({ ms -> (if (ms < 1_800_000L) g.classification.energy[20] to g.classification.positivity[20] else g.classification.energy[180] to g.classification.positivity[180]) }, 3_600_000L, 0.7f, ChainFilters(), 2)!!
+        val total = list.sumOf { collection[g.indexOf(it)].durationMs }
+        assertTrue("total $total", total in 3_600_000L..3_900_000L)
+        val e = list.map { g.classification.energy[g.indexOf(it)] }
+        assertTrue(e.take(4).average() < 0.4 && e.takeLast(4).average() > 0.6)
+        assertEquals(list.size, list.toSet().size)
+    }
+
+    /** Albums of 8 tracks in the collection's order (calm albums first), each by one of 9 artists in turn. */
+    private val albums = g.albumsOf((0 until 200 step 8).map { s -> (s until minOf(200, s + 8)).toList() }) { t -> "band${(t.first() / 8) % 9}" }
+
+    @Test
+    fun albumsFollowTheirTones() {
+        val k = g.classification
+        val calm = albums.minBy { it.energy }
+        val lively = albums.maxBy { it.energy }
+        val made = g.albumsByTones(albums, listOf(calm.energy, lively.energy), listOf(calm.positivity, lively.positivity), 0.7f, 2)
+        assertEquals(2, made.size)
+        // Whole albums, in their order.
+        assertEquals(calm.tracks.map { collection[it].id }, made[0])
+        assertTrue(made[1].map { k.energy[g.indexOf(it)] }.average() > 0.7)
+    }
+
+    @Test
+    fun albumsKeepArtistsApartAndFillATime() {
+        val timeline = g.albumsTimeline(albums, { ms -> (if (ms < 3 * 3_600_000L) 0.2f else 0.8f) to 0.5f }, 6 * 3_600_000L, 0.7f, 3, positivityWeight = 0f)
+        val total = timeline.flatten().sumOf { collection[g.indexOf(it)].durationMs }
+        assertTrue("total $total", total in 5 * 3_600_000L..7 * 3_600_000L)
+        val artists = timeline.map { a -> "band${(g.indexOf(a.first()) / 8) % 9}" }
+        for (i in artists.indices) for (j in maxOf(0, i - 3) until i) assertTrue("$artists", artists[i] != artists[j])
+        assertEquals(timeline.size, timeline.toSet().size)
+    }
 }

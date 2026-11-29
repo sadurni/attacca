@@ -587,10 +587,38 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
 
         /** Rising for the minutes given (to wake up to, the volume going up). */
         WAKE,
+
+        /**
+         * Following a picture: a track for each tone of [MakeExtra.energies] and
+         * [MakeExtra.positivities] (read from the picture, its tiles or photos), in their order.
+         */
+        PICTURE,
+
+        /** On the road: the first tracks for the road's tone ([MakeExtra.energies], [MakeExtra.positivities]); the rest come one at a time. */
+        ROAD,
+
+        /**
+         * A route read ahead (a GPX file): the road's tone every [com.sadurni.attacca.road.RoutePlan.STEP_MS] of the drive
+         * ([MakeExtra.energies], [MakeExtra.positivities]), tracks filling the drive's time.
+         */
+        ROUTE,
     }
 
     /** What some kinds need besides seeds and a number: the drawn curve, the two sets of a list for two. */
-    data class MakeExtra(val curve: List<Float>? = null, val first: String? = null, val second: String? = null) : java.io.Serializable
+    data class MakeExtra(
+        val curve: List<Float>? = null,
+        val first: String? = null,
+        val second: String? = null,
+        /** A picture's tones, one for each track ([Kind.PICTURE]). */
+        val energies: List<Float>? = null,
+        val positivities: List<Float>? = null,
+        /** How closely the tracks follow the picture (0 … 1) against how well they chain. */
+        val fidelity: Float = 0.6f,
+        /** The list's name (a picture list says what it was made from). */
+        val name: String? = null,
+        /** The painting made along the list (a mosaic, photos), to bind to its tracks once made. */
+        val pictureJob: String? = null,
+    ) : java.io.Serializable
 
     /**
      * A list to wake up to of [minutes] (see [Kind.WAKE]), made quietly with the default choices:
@@ -601,7 +629,7 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         val g = collection()?.generator ?: return@withContext null
         val liveOut = liveLeftOut(g.candidates.map { it.id }, choices.live)
         withContext(EdgeFeatures.listTaste.asContextElement(app.settings.tasteOf(choices.profile))) {
-            build(g, Kind.WAKE, emptyList(), minutes, 0, inclusionIf(onlyIncludedByDefault()), liveOut, MakeExtra()) { false }
+            build(g, Kind.WAKE, emptyList(), minutes, 0, inclusionIf(onlyIncludedByDefault()), liveOut, MakeExtra(), choices) { false }
         }
     }
 
@@ -667,13 +695,13 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
                 val heard = step("heard") { heardAroundNow(collection.generator) }
                 step("${heard.size} heard") {}
                 val liveOut = liveLeftOut(collection.generator.candidates.map { it.id }, choices.live)
-                return@making step("chain") { build(collection.generator, kind, heard, value, count, inclusionIf(onlyIncluded), liveOut, extra, isCancelled) }
+                return@making step("chain") { build(collection.generator, kind, heard, value, count, inclusionIf(onlyIncluded), liveOut, extra, choices, isCancelled) }
             }
             val asked = seeds
             val known = asked.map { libraryId(it) }
             val collection = collection(extras = if (kind == Kind.BRIDGE || asked.size == 1) known else emptyList()) ?: return@making null
             val liveOut = liveLeftOut(collection.generator.candidates.map { it.id }, choices.live, if (kind == Kind.VARIANT) emptyList() else known)
-            asAsked(step("chain") { build(collection.generator, kind, known, value, count, inclusionIf(onlyIncluded), liveOut, extra, isCancelled) }, asked, known)
+            asAsked(step("chain") { build(collection.generator, kind, known, value, count, inclusionIf(onlyIncluded), liveOut, extra, choices, isCancelled) }, asked, known)
         }
     }
 
@@ -686,11 +714,68 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         inclusion: com.sadurni.attacca.library.Inclusion?,
         liveOut: Set<String>,
         extra: MakeExtra,
+        narrow: ListChoices,
         isCancelled: () -> Boolean,
     ): List<String>? {
         val spacing = app.settings.chain.value.artistSpacing
         val played = playedLately()
-        val base = ChainFilters(excluded = if (liveOut.isEmpty()) played else played.orEmpty() + liveOut, inclusion = inclusion)
+        // The moods and families asked for keep to them (any when none chosen).
+        val moods = narrow.moods?.takeIf { it.isNotEmpty() }
+        val families = narrow.families?.takeIf { it.isNotEmpty() }
+        val base = ChainFilters(excluded = if (liveOut.isEmpty()) played else played.orEmpty() + liveOut, inclusion = inclusion, moods = moods, families = families)
+        madeAlbums = null
+        albumNotice = null
+        // Whole albums from a list, for the kinds that follow a tone.
+        val albumsFrom = narrow.albumsFrom
+        if (albumsFrom != null && kind in ALBUM_KINDS) {
+            val pool = albumPool(g, albumsFrom, ChainFilters(inclusion = inclusion, excluded = liveOut.ifEmpty { null }, moods = moods, families = families))
+            if (pool.isEmpty()) {
+                albumNotice = -1
+                return null
+            }
+            // (Too few artists for the spacing asked: said, and the albums go on with less.)
+            g.albumSpacing(pool, spacing).takeIf { it < spacing }?.let { albumNotice = it }
+            val n = count.coerceAtLeast(1)
+            val albums: List<List<String>> = when (kind) {
+                Kind.PICTURE -> {
+                    val e = extra.energies?.takeIf { it.isNotEmpty() } ?: return null
+                    val p = extra.positivities?.takeIf { it.size == e.size } ?: return null
+                    g.albumsByTones(pool, e, p, extra.fidelity, spacing)
+                }
+                Kind.ROAD -> {
+                    // The drive's first album (two when the first has a single track).
+                    val e = extra.energies?.firstOrNull() ?: return null
+                    val p = extra.positivities?.firstOrNull() ?: return null
+                    g.albumsByTones(pool, listOf(e, e), listOf(p, p), extra.fidelity, spacing).let { if (it.firstOrNull()?.size ?: 0 >= 2) it.take(1) else it }
+                }
+                Kind.ROUTE -> {
+                    val e = extra.energies?.takeIf { it.isNotEmpty() } ?: return null
+                    val p = extra.positivities?.takeIf { it.size == e.size } ?: return null
+                    val step = com.sadurni.attacca.road.RoutePlan.STEP_MS
+                    g.albumsTimeline(pool, { ms -> ((ms / step).toInt().coerceIn(0, e.size - 1)).let { e[it] to p[it] } }, e.size * step, extra.fidelity, spacing)
+                }
+                Kind.SLEEP, Kind.WAKE -> {
+                    val minutes = value.coerceAtLeast(MIN_SLEEP_MINUTES)
+                    val total = minutes * 60_000L
+                    val target: (Float) -> Float = if (kind == Kind.SLEEP) { p -> 0.6f - 0.5f * p } else { p -> 0.1f + 0.7f * p }
+                    g.albumsTimeline(pool, { ms -> target(ms / total.toFloat()) to 0.5f }, total, 0.8f, spacing, positivityWeight = 0f)
+                }
+                else -> {
+                    // An energy curve, album by album.
+                    val shape = when (kind) {
+                        Kind.RISE_AND_FALL -> g.shapeOf(ListGenerator.EnergyShape.RISE_AND_FALL)
+                        Kind.WARM_UP -> g.shapeOf(ListGenerator.EnergyShape.WARM_UP)
+                        Kind.WIND_DOWN -> g.shapeOf(ListGenerator.EnergyShape.WIND_DOWN)
+                        else -> curveOf(extra.curve?.takeIf { it.size >= 2 } ?: return null)
+                    }
+                    val e = List(n) { shape(if (n == 1) 0f else it / (n - 1f)) }
+                    g.albumsByTones(pool, e, List(n) { 0.5f }, 0.8f, spacing, positivityWeight = 0f)
+                }
+            }
+            if (albums.isEmpty()) return null
+            madeAlbums = albums.map { it.size }
+            return albums.flatten()
+        }
         val first = seeds.firstOrNull()?.let(g::indexOf)?.takeIf { it >= 0 }
         return when (kind) {
             Kind.RISE_AND_FALL -> g.energyCurve(ListGenerator.EnergyShape.RISE_AND_FALL, first, base, count, spacing, isCancelled = isCancelled)
@@ -702,12 +787,22 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
             Kind.BRIDGE -> {
                 // Two ends: a bridge; more: a trip with stops, in their order.
                 val stops = seeds.map(g::indexOf)
-                val ends = ChainFilters(inclusion = inclusion, excluded = liveOut.ifEmpty { null })
+                val ends = ChainFilters(inclusion = inclusion, excluded = liveOut.ifEmpty { null }, moods = moods, families = families)
                 when {
                     stops.size < 2 || stops.any { it < 0 } -> null
                     stops.size == 2 -> g.bridge(stops[0], stops[1], ends, count, spacing, isCancelled)
                     else -> g.trip(stops, ends, count, spacing, isCancelled)
                 }
+            }
+            Kind.PICTURE, Kind.ROAD -> {
+                val e = extra.energies?.takeIf { it.isNotEmpty() } ?: return null
+                val p = extra.positivities?.takeIf { it.size == e.size } ?: return null
+                g.followTones(e, p, extra.fidelity, base, spacing, isCancelled)
+            }
+            Kind.ROUTE -> {
+                val e = extra.energies?.takeIf { it.isNotEmpty() } ?: return null
+                val p = extra.positivities?.takeIf { it.size == e.size } ?: return null
+                g.followTimeline({ ms -> ((ms / com.sadurni.attacca.road.RoutePlan.STEP_MS).toInt().coerceIn(0, e.size - 1)).let { e[it] to p[it] } }, e.size * com.sadurni.attacca.road.RoutePlan.STEP_MS, extra.fidelity, base, spacing, isCancelled)
             }
             Kind.DRAWN -> {
                 val curve = extra.curve?.takeIf { it.size >= 2 } ?: return null
@@ -728,7 +823,7 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
             Kind.THIS_HOUR -> {
                 // The tracks heard at this time are the seeds; heard lately or not, the list is like them.
                 val heard = g.indicesOf(seeds)
-                if (heard.isEmpty()) null else g.fromSeeds(heard, ChainFilters(excluded = liveOut.ifEmpty { null }, inclusion = inclusion), false, false, count, spacing, isCancelled)
+                if (heard.isEmpty()) null else g.fromSeeds(heard, ChainFilters(excluded = liveOut.ifEmpty { null }, inclusion = inclusion, moods = moods, families = families), false, false, count, spacing, isCancelled)
             }
             Kind.SLEEP, Kind.WAKE -> {
                 val minutes = value.coerceAtLeast(MIN_SLEEP_MINUTES)
@@ -741,10 +836,42 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
                     com.sadurni.attacca.library.ListSource.Playlist(UserLists.favorites.absolutePath),
                 ).map { it.mediaId }
                 val heard = if (value > 0) app.listening.playedSince(System.currentTimeMillis() - value * 86_400_000L) else app.listening.everPlayed()
-                g.fromSeeds(g.indicesOf(favorites), ChainFilters(excluded = heard + favorites + liveOut, inclusion = inclusion), false, false, count, spacing, isCancelled)
+                g.fromSeeds(g.indicesOf(favorites), ChainFilters(excluded = heard + favorites + liveOut, inclusion = inclusion, moods = moods, families = families), false, false, count, spacing, isCancelled)
             }
             Kind.ALBUMS_LIKE -> albumsLike(g, seeds, base, count, isCancelled)
         }
+    }
+
+    /** The sizes of the albums of the last list made of whole albums (in order); null when it was made of songs. */
+    @Volatile var madeAlbums: List<Int>? = null
+        private set
+
+    /** About the last list of whole albums: −1 none in the list, else the artist spacing it could keep (when less than asked); null: nothing to say. */
+    @Volatile var albumNotice: Int? = null
+        private set
+
+    /**
+     * The whole albums of the list at [listPath]: each album (folder) one of its tracks is in, all of
+     * its tracks in their order (disc, track), those [filters] allow by inclusion and live tracks; an
+     * album kept when most of its tracks fit the moods and families asked for.
+     */
+    suspend fun albumPool(g: ListGenerator, listPath: String, filters: ChainFilters): List<ListGenerator.Album> {
+        fun folder(id: String) = id.substring(0, maxOf(0, maxOf(id.lastIndexOf('/'), id.lastIndexOf('\\'))))
+        val listed = com.sadurni.attacca.library.ListLoader.load(com.sadurni.attacca.library.ListSource.Playlist(listPath))
+            .map { it.mediaId }.filter { !it.contains("://") }.map { libraryId(it) }
+        val folders = listed.filter { g.indexOf(it) >= 0 }.mapTo(HashSet()) { folder(it) }
+        if (folders.isEmpty()) return emptyList()
+        fun tags(i: Int) = TrackSort.tags(g.candidates[i].id)
+        val order = compareBy<Int>({ tags(it).disc }, { tags(it).track }, { g.candidates[it].id })
+        val groups = g.candidates.indices
+            .filter { i -> folder(g.candidates[i].id) in folders && filters.inclusion?.includes(g.candidates[i].id) != false && filters.excluded?.contains(g.candidates[i].id) != true }
+            .groupBy { folder(g.candidates[it].id) }.values
+            .map { it.sortedWith(order) }
+            .filter { album ->
+                val narrow = ChainFilters(moods = filters.moods, families = filters.families)
+                (filters.moods == null && filters.families == null) || album.count { g.passes(it, narrow) } * 2 >= album.size
+            }
+        return g.albumsOf(groups) { a -> tags(a.first()).let { t -> t.albumArtist.ifEmpty { t.artist } } }
     }
 
     /** The energy a drawn [curve] (its points evenly along the list, each 0 … 1) asks for at [p] of the list. */
@@ -792,6 +919,9 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         const val THIS_HOUR_MAX_SEEDS = 50
         const val THIS_HOUR_WINDOW_MINUTES = 90
         const val MIN_SLEEP_MINUTES = 5
+
+        /** The kinds that can be made of whole albums (they follow a tone). */
+        val ALBUM_KINDS = setOf(Kind.PICTURE, Kind.ROUTE, Kind.ROAD, Kind.RISE_AND_FALL, Kind.WARM_UP, Kind.WIND_DOWN, Kind.DRAWN, Kind.SLEEP, Kind.WAKE)
     }
 
     private fun sanitize(name: String): String =

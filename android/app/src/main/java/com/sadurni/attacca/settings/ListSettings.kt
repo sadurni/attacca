@@ -251,9 +251,17 @@ sealed interface SleepChoice {
 
 /**
  * What a list is made with beyond its tracks, chosen in its options (starting from the settings):
- * live tracks in it, and the chaining profile ([TasteProfile.id]; null: the listener's own taste).
+ * live tracks in it, the chaining profile ([TasteProfile.id]; null: the listener's own taste), and
+ * (other kinds of list) the moods and sound families it keeps to (null: any).
  */
-data class ListChoices(val live: LiveChoice = LiveChoice.ANY, val profile: String? = null) : java.io.Serializable
+data class ListChoices(
+    val live: LiveChoice = LiveChoice.ANY,
+    val profile: String? = null,
+    val moods: Set<com.sadurni.attacca.chain.Mood>? = null,
+    val families: Set<Int>? = null,
+    /** Whole albums from this list (a playlist's path) instead of single songs; null: songs. */
+    val albumsFrom: String? = null,
+) : java.io.Serializable
 
 /** A chaining taste kept by name, to make a list with (see [com.sadurni.attacca.chain.ChainTaste]). */
 data class TasteProfile(val id: String, val name: String, val taste: com.sadurni.attacca.chain.ChainTaste) {

@@ -415,6 +415,15 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     /** Whether the "Other lists" dialog is open. */
     val moreListsOpen = MutableStateFlow(false)
 
+    /** A text shared from another app, to make a list from (see the text list dialog); null when none. */
+    val sharedText = MutableStateFlow<String?>(null)
+
+    /** Pictures opened or shared from another app, to make a list from; null when none. */
+    val openedPictures = MutableStateFlow<List<android.net.Uri>?>(null)
+
+    /** A GPX route opened or shared from another app, to make a list for; null when none. */
+    val openedRoute = MutableStateFlow<android.net.Uri?>(null)
+
     /**
      * A list of one of the other kinds ([com.sadurni.attacca.chain.ChainLists.Kind]) made and
      * played: from the playing track (or [seeds] when given: the bridge's two ends), named after
@@ -459,6 +468,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 com.sadurni.attacca.chain.ChainLists.Kind.SAMPLER, com.sadurni.attacca.chain.ChainLists.Kind.REDISCOVER,
                 com.sadurni.attacca.chain.ChainLists.Kind.FOR_TWO, com.sadurni.attacca.chain.ChainLists.Kind.THIS_HOUR, com.sadurni.attacca.chain.ChainLists.Kind.WAKE,
                 com.sadurni.attacca.chain.ChainLists.Kind.SLEEP, com.sadurni.attacca.chain.ChainLists.Kind.DRAWN,
+                com.sadurni.attacca.chain.ChainLists.Kind.PICTURE, com.sadurni.attacca.chain.ChainLists.Kind.ROAD,
+                com.sadurni.attacca.chain.ChainLists.Kind.ROUTE,
                 -> emptyList()
                 com.sadurni.attacca.chain.ChainLists.Kind.VARIANT -> queued
                 else -> listOfNotNull(playing)
@@ -490,19 +501,32 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 com.sadurni.attacca.chain.ChainLists.Kind.THIS_HOUR -> context.getString(com.sadurni.attacca.R.string.list_kind_this_hour, android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date()))
                 com.sadurni.attacca.chain.ChainLists.Kind.SLEEP -> context.getString(com.sadurni.attacca.R.string.list_kind_sleep, value)
                 com.sadurni.attacca.chain.ChainLists.Kind.WAKE -> context.getString(com.sadurni.attacca.R.string.list_kind_wake)
+                com.sadurni.attacca.chain.ChainLists.Kind.PICTURE -> extra.name ?: context.getString(com.sadurni.attacca.R.string.list_kind_picture)
+                com.sadurni.attacca.chain.ChainLists.Kind.ROAD -> app.road.listName()
+                com.sadurni.attacca.chain.ChainLists.Kind.ROUTE -> extra.name ?: context.getString(com.sadurni.attacca.R.string.more_lists_route)
             }
             app.chainLists.make(kind, chosen, value, count, onlyIncluded, choices, extra) { ids ->
                 when {
                     // Nothing heard around this hour yet: say so, not that it cannot be analysed.
                     ids == null && kind == com.sadurni.attacca.chain.ChainLists.Kind.THIS_HOUR ->
                         android.widget.Toast.makeText(context, com.sadurni.attacca.R.string.list_needs_history, android.widget.Toast.LENGTH_LONG).show()
+                    ids == null && app.chainLists.albumNotice == -1 -> android.widget.Toast.makeText(context, com.sadurni.attacca.R.string.albums_none, android.widget.Toast.LENGTH_LONG).show()
                     ids == null -> android.widget.Toast.makeText(context, com.sadurni.attacca.R.string.seed_not_analysable, android.widget.Toast.LENGTH_SHORT).show()
                     ids.size < 2 -> android.widget.Toast.makeText(context, com.sadurni.attacca.R.string.seed_list_empty, android.widget.Toast.LENGTH_SHORT).show()
                     else -> {
                         if (kind == com.sadurni.attacca.chain.ChainLists.Kind.ALBUMS_LIKE) groupWhenLoaded(ids.first(), ids.size, byAlbums = true)
                         if (kind == com.sadurni.attacca.chain.ChainLists.Kind.SLEEP) whenLoaded(ids.first(), ids.size) { it.fallAsleep(value * 60_000L) }
                         if (kind == com.sadurni.attacca.chain.ChainLists.Kind.WAKE) whenLoaded(ids.first(), ids.size) { it.wakeUp(value.coerceAtLeast(1) * 60_000L) }
-                        playIds(name, ids)
+                        // A mosaic or photos: the painting along the list knows its tracks now.
+                        extra.pictureJob?.let { job -> com.sadurni.attacca.ui.art.PictureJobs.bind(context, job, ids, app.chainLists.madeAlbums) }
+                        // Whole albums with too few artists for the spacing: said.
+                        app.chainLists.albumNotice?.takeIf { it >= 0 }?.let { n ->
+                            android.widget.Toast.makeText(context, context.getString(com.sadurni.attacca.R.string.albums_spacing, n), android.widget.Toast.LENGTH_LONG).show()
+                        }
+                        // On the road: always kept as a list of the user's, with its choices (played again, it goes on).
+                        if (kind == com.sadurni.attacca.chain.ChainLists.Kind.ROAD) {
+                            playIds(name, ids, always = true, onSaved = { app.road.madeList(it) })
+                        } else playIds(name, ids)
                         return@make
                     }
                 }
@@ -532,13 +556,14 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
      * Plays the files [ids] in this order as a new list named [name]; saved first among the
      * user's lists when set to (Settings → Chaining), and then played as that list.
      */
-    fun playIds(name: String, ids: List<String>, onPlayed: (String) -> Unit = {}) {
+    fun playIds(name: String, ids: List<String>, save: Boolean = true, always: Boolean = false, onSaved: (java.io.File) -> Unit = {}, onPlayed: (String) -> Unit = {}) {
         startingList.value = true
         viewModelScope.launch {
             try {
                 val madeWith = app.chainLists.inclusionOfMade(ids)
                 val items = withContext(Dispatchers.IO) { com.sadurni.attacca.library.MediaItems.fromFiles(ids.map { java.io.File(it) }) }
-                val saved = if (items.isNotEmpty() && app.settings.chain.value.saveMadeLists) saveMade(name, items) else null
+                val saved = if (save && items.isNotEmpty() && (always || app.settings.chain.value.saveMadeLists)) saveMade(name, items) else null
+                saved?.let { onSaved(java.io.File(it.path)) }
                 if (saved != null) {
                     playItems(saved.name, saved, items, continueCurrent = true, madeWith = madeWith)
                 } else {
@@ -1030,7 +1055,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         // When the list has played to its end, Now playing is left empty (Play starts it again).
         val ended = c.playbackState == Player.STATE_ENDED
         val item = c.currentMediaItem.takeIf { !ended }
-        val metadata = if (ended) androidx.media3.common.MediaMetadata.EMPTY else c.mediaMetadata
+        // (The track's own tags first: the session's words suit car displays, plain quotes and its
+        // place in what plays as the track number.)
+        val session = if (ended) androidx.media3.common.MediaMetadata.EMPTY else c.mediaMetadata
+        val own = item?.mediaMetadata
+        val metadata = if (own?.title != null) own else session
         val nextIndex = if (ended) androidx.media3.common.C.INDEX_UNSET else c.nextMediaItemIndex
         val nextItem = nextIndex.takeIf { it != androidx.media3.common.C.INDEX_UNSET && it < c.mediaItemCount }?.let(c::getMediaItemAt)
         _nowPlaying.value = NowPlaying(
@@ -1038,7 +1067,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             title = item?.let { MediaItems.displayTitle(it, metadata) }.orEmpty(),
             artist = (metadata.artist ?: metadata.albumArtist)?.toString(),
             album = metadata.albumTitle?.toString(),
-            trackNumber = metadata.trackNumber,
+            trackNumber = own?.trackNumber,
             date = yearOf(metadata),
             genre = metadata.genre?.toString(),
             index = c.currentMediaItemIndex,
@@ -1064,7 +1093,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         _positionMs.value = if (!jumped && c.currentMediaItemIndex == tickedItem && raw < shown && shown - raw < MAX_HELD_STEP_BACK_MS) shown else raw
         tickedItem = c.currentMediaItemIndex
         updatePositionTicker(c.isPlaying)
-        updateArtwork(item, metadata)
+        updateArtwork(item, session)
         refreshFavorite(item?.mediaId)
     }
 

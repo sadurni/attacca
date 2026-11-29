@@ -112,17 +112,22 @@ object ArtStore {
     /** The wallpaper's own last painting (finished, or as it was when the music stopped). */
     const val WALL_LAST = "art_wall_last"
 
-    /** Keeps [bitmap] as the last painting [name] (apart from the drawer). Writes in the background. */
-    fun keepLast(context: Context, bitmap: Bitmap, name: String = APP_LAST) {
+    /** Keeps [bitmap] as the last painting [name] (apart from the drawer), of the song [songId]. Writes in the background. */
+    fun keepLast(context: Context, bitmap: Bitmap, name: String = APP_LAST, songId: String? = null) {
         val app = context.applicationContext
         Thread {
             runCatching {
                 val tmp = File(app.filesDir, "$name.tmp")
                 tmp.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
                 tmp.renameTo(lastFile(app, name))
+                File(app.filesDir, "$name.id").writeText(songId ?: "")
             }
         }.start()
     }
+
+    /** The song the last painting [name] is of (null: unknown). */
+    fun lastSongId(context: Context, name: String): String? =
+        runCatching { File(context.filesDir, "$name.id").readText().ifEmpty { null } }.getOrNull()
 
     /** The last painting [name], or null. Call off the main thread. */
     fun last(context: Context, name: String = APP_LAST): Bitmap? =

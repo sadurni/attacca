@@ -9,6 +9,8 @@
 <li>Połącz dowolną listę tak, by każdy utwór prowadził do następnego; całe albumy można łączyć od końca do początku.</li>
 <li>Lista od dowolnego utworu: najbliższe brzmieniowo utwory, połączone od niego, z filtrami (lata, tempo, energia, nastrój, wokal, długość, to, czego dawno nie słuchałeś).</li>
 <li>Szybkie i losowe listy, krzywe energii, próbnik Twoich rodzin brzmieniowych, most od jednego utworu do drugiego, całe albumy jak jeden utwór, lista na zadany czas.</li>
+<li>W trasie: lista, która tworzy się w czasie jazdy, według drogi, pory dnia i pogody. Twoja lokalizacja nigdy nie opuszcza telefonu: Attacca nie ma dostępu do internetu.</li>
+<li>Z tekstu: wiersz, strona z pamiętnika, wiadomość zamienione w muzykę: cały tekst od początku do końca albo każdy wers lub zdanie jako utwór, który Art-tacca może namalować.</li>
 <li>Nastroje i rodziny brzmieniowe odnajdywane w Twojej własnej kolekcji przez sieć rozpoznawania dźwięku działającą na telefonie.</li>
 <li>Lista dołączania (zezwalaj lub blokuj) dla każdej tworzonej listy; inteligentne listy tworzone z warunków; listy bez końca.</li>
 </ul>
@@ -31,4 +33,4 @@
 
 <p>Attacca Desktop (Windows, Linux, macOS) analizuje tak samo i współdzieli bibliotekę, a także tworzy listy dla odtwarzaczy Rockbox i w przeglądarce.</p>
 
-<p>Po co uprawnienia: dostęp do wszystkich plików, aby odtwarzać foldery i playlisty tam, gdzie są; wyświetlanie nad innymi aplikacjami, brak optymalizacji baterii i urządzenia w pobliżu — tylko po to, by zacząć odtwarzanie po połączeniu urządzenia Bluetooth, gdy odtwarzacz jest zamknięty.</p>
+<p>Po co uprawnienia: dostęp do wszystkich plików, aby odtwarzać foldery i playlisty tam, gdzie są; wyświetlanie nad innymi aplikacjami, brak optymalizacji baterii i urządzenia w pobliżu — tylko po to, by zacząć odtwarzanie po połączeniu urządzenia Bluetooth, gdy odtwarzacz jest zamknięty. Lokalizacja, tylko gdy włączone jest „W trasie”, i nigdy nie opuszcza telefonu.</p>

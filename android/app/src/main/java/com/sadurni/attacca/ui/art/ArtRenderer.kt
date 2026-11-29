@@ -16,8 +16,40 @@ import javax.microedition.khronos.opengles.GL10
 import kotlin.math.max
 import kotlin.math.min
 
-/** A painting just finished (or asked for): the picture and the song it is of. */
-class ArtPicture(val bitmap: Bitmap, val songId: String?)
+/**
+ * A painting just finished (or asked for): the picture and the song it is of; painting a part of a
+ * larger one ([ArtFeed.picture]), which part, and the canvas's pigment alone (to go on over it).
+ */
+class ArtPicture(
+    val bitmap: Bitmap,
+    val songId: String?,
+    val part: PictureView? = null,
+    val canvas: Bitmap? = null,
+    /** Painted to its song's end (not left half done by a skip or a closed screen). */
+    val whole: Boolean = true,
+)
+
+/**
+ * A part of a larger painting to paint: a mosaic's tile or a photo (over one of its songs). The
+ * song [songId] paints [target] (a shape of [aspect] across over down) as [part] says; a mosaic
+ * shows round it the [mosaic] painted so far, its tile at [tile] (0 … 1 of it); [base] is what is
+ * on the canvas already (a photo's earlier songs).
+ */
+class PictureView(
+    val jobId: String,
+    val place: Int,
+    val songId: String,
+    val target: com.sadurni.attacca.art.ArtCover,
+    val aspect: Float,
+    val part: com.sadurni.attacca.art.ArtPainter.Part,
+    val mosaic: Bitmap? = null,
+    val tile: android.graphics.RectF? = null,
+    val base: Bitmap? = null,
+    /** A piece's glass in its box (white where it is): the painting shows only there. */
+    val mask: Bitmap? = null,
+    /** The style the whole painting is made in (every song alike), or null: as Art-tacca is set. */
+    val style: com.sadurni.attacca.art.ArtStyle? = null,
+)
 
 /** What Art-tacca paints from, kept up to date by the screen, and what it hands back. */
 class ArtFeed {
@@ -87,6 +119,22 @@ class ArtFeed {
     /** With no song to paint: a painting to show meanwhile (the last one finished). */
     @Volatile
     var rest: Bitmap? = null
+
+    /** Show [rest] whatever was being painted (the wallpaper with the app closed). */
+    @Volatile
+    var resting = false
+
+    /** Paint [song] whole at once, as if it had played to its end (the wallpaper with the app closed). */
+    @Volatile
+    var complete = false
+
+    /** A part of a larger painting [song] paints (a mosaic's tile, a photo), or null. */
+    @Volatile
+    var picture: PictureView? = null
+
+    /** A mosaic shown close: its tile alone, filling the view (else the whole mosaic round it). */
+    @Volatile
+    var pictureClose = false
 }
 
 /** A painting under way: its painter (the marks) and the canvas it was painted over (painting over), or null. */
@@ -179,7 +227,20 @@ class ArtRenderer(
         val song = feed.song
         // A new song: the painting before is finished (handed on), and a new one starts.
         painter.likeness = feed.likeness
-        if (song != null && (song.id != painter.song?.id || feed.style != painter.chosen || feed.subject != painter.subject)) {
+        if (feed.resting) {
+            // A painting kept, as it is: nothing paints meanwhile.
+            GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0)
+            GLES30.glViewport(0, 0, surfaceW, surfaceH)
+            GLES30.glClearColor(WALL[0], WALL[1], WALL[2], 1f)
+            GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT)
+            feed.rest?.takeIf { !it.isRecycled }?.let { drawRest(it) }
+            return
+        }
+        val view = feed.picture?.takeIf { song != null && it.songId == song.id }
+        // (A part of a larger painting paints its picture as a cover, in its own style when it has one:
+        // compared with what Art-tacca is set to, it would start again every frame.)
+        val subject = if (view != null) com.sadurni.attacca.art.ArtSubject.COVER else feed.subject
+        if (song != null && (song.id != painter.song?.id || (view?.style ?: feed.style) != painter.chosen || subject != painter.subject || view?.place != paintingPart?.place || view?.jobId != paintingPart?.jobId)) {
             newPainting(song, now)
         } else if (painter.song == null) {
             GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0)
@@ -191,7 +252,7 @@ class ArtRenderer(
         }
         if (canvasFbo == 0 || needReplay) replay()
         // The painting takes the screen's shape (turned on its side, or shown split): laid out again.
-        if (!strip && painter.song != null) {
+        if (!strip && painter.song != null && paintingPart == null) {
             val (w, h) = canvasSizeFor(surfaceW, surfaceH)
             val rc = canvasW / canvasH.toFloat()
             val rs = w / h.toFloat()
@@ -205,10 +266,16 @@ class ArtRenderer(
         live.update(if (feed.heard) feed.levels else null, now)
         // (Only the painting's own song's place: the player may give the next one's a moment early.)
         val current = painter.song
-        val songMs = if (song != null && song.id == current?.id && (feed.positionFor == null || feed.positionFor == current.id)) {
+        // A song to paint whole at once: all of it in this frame (from its shape), then it dries.
+        if (!feed.complete) completedFor = null
+        val completing = feed.complete && current != null && song?.id == current.id && completedFor != current.id
+        val songMs = if (completing) {
+            (current!!.lengthMs.takeIf { it > 20_000 } ?: 240_000L).toDouble()
+        } else if (song != null && song.id == current?.id && (feed.positionFor == null || feed.positionFor == current.id)) {
             feed.positionMs + if (feed.playing) (System.nanoTime() - feed.positionAtNs) / 1_000_000.0 else 0.0
         } else -1.0
-        painter.frame(now, max(0.0, songMs), songMs >= 0 && feed.playing, live.level, live.low, live.high, live.onsetAtMs, if (feed.notesKnown) feed.notes else null)
+        if (completing) completedFor = current!!.id
+        painter.frame(now, max(0.0, songMs), completing || (songMs >= 0 && feed.playing), live.level, live.low, live.high, live.onsetAtMs, if (feed.notesKnown) feed.notes else null)
 
         // Dried marks into the canvas.
         pending.clear()
@@ -223,7 +290,18 @@ class ArtRenderer(
         GLES30.glViewport(0, 0, surfaceW, surfaceH)
         GLES30.glClearColor(WALL[0], WALL[1], WALL[2], 1f)
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT)
+        // A mosaic's tile: the mosaic so far round it, the tile painting in its place.
+        tileQuad = null
+        val mosaic = paintingPart?.mosaic?.takeIf { !it.isRecycled && !feed.pictureClose }
+        if (mosaic != null) {
+            val tile = paintingPart?.tile
+            val q = fit(mosaic.width.toFloat(), mosaic.height.toFloat())
+            drawPicture(mosaic, q)
+            if (tile != null) tileQuad = Quad(q.x0 + (q.x1 - q.x0) * tile.left, q.y1 - (q.y1 - q.y0) * tile.bottom, q.x0 + (q.x1 - q.x0) * tile.right, q.y1 - (q.y1 - q.y0) * tile.top)
+        }
+        maskOn = mosaic != null && paintingPart?.mask != null
         drawPaper(onScreen = true, tex = canvasTex, mode = 0, alpha = 1f)
+        maskOn = false
         if (painter.wet.isNotEmpty()) drawMarks(painter.wet, now, toCanvas = false)
         if (fadeStartMs != Long.MIN_VALUE) {
             val t = (now - fadeStartMs) / FADE_MS.toFloat()
@@ -235,7 +313,9 @@ class ArtRenderer(
 
         feed.snapshot?.let { give ->
             feed.snapshot = null
-            give(ArtPicture(readPainting(now, withWet = true), painter.song?.id))
+            val len = painter.song?.lengthMs ?: 0L
+            val whole = completedFor != null || (len > 0 && painter.paintedMs >= len - WHOLE_MARGIN_MS)
+            give(ArtPicture(readPainting(now, withWet = true), painter.song?.id, paintingPart, paintingPart?.let { readCanvas() }, whole))
         }
     }
 
@@ -281,8 +361,33 @@ class ArtRenderer(
                 bindCanvas()
                 drawMarks(pending, now, toCanvas = true)
             }
-            if (painter.history.size > MIN_MARKS) feed.onFinished?.invoke(ArtPicture(readPainting(now, withWet = false), old.id))
+            if (painter.history.size > MIN_MARKS || paintingPart != null) {
+                val whole = old.lengthMs > 0 && painter.paintedMs >= old.lengthMs - WHOLE_MARGIN_MS
+                feed.onFinished?.invoke(ArtPicture(readPainting(now, withWet = false), old.id, paintingPart, paintingPart?.let { readCanvas() }, whole))
+            }
         }
+        val view = feed.picture?.takeIf { it.songId == song.id }
+        if (view != null) {
+            // A part of a larger painting: the canvas in its shape, going on over what it has.
+            paintingPart = view
+            fadeStartMs = Long.MIN_VALUE
+            state.base?.recycle()
+            state.base = view.base?.takeIf { !it.isRecycled }?.copy(Bitmap.Config.ARGB_8888, false)
+            val w = if (view.aspect >= 1f) PART_SIDE else max(1, (PART_SIDE * view.aspect).toInt())
+            val h = if (view.aspect >= 1f) max(1, (PART_SIDE / view.aspect).toInt()) else PART_SIDE
+            val signed = if (view.part.signs) song else song.withImage(view.target, titleImage = null)
+            painter.start(signed.withImage(view.target), w.toFloat(), h.toFloat(), now, veil = false, style = view.style ?: feed.style, subject = com.sadurni.attacca.art.ArtSubject.COVER, likeness = feed.likeness, part = view.part)
+            makeCanvas(w, h)
+            clearCanvas()
+            drawBase()
+            pending.clear()
+            painter.takeDried(pending)
+            bindCanvas()
+            drawMarks(pending, now, toCanvas = true)
+            needReplay = false
+            return
+        }
+        paintingPart = null
         val over = feed.paintOver && old != null && canvasFbo != 0 && !needReplay
         // The canvas to paint over, as it is (its size may change with the screen's).
         val base = if (over) readCanvas() else null
@@ -304,6 +409,70 @@ class ArtRenderer(
 
     private var restTex = 0
     private var restOf: Bitmap? = null
+
+    /** The song last painted whole at once (see [ArtFeed.complete]). */
+    private var completedFor: String? = null
+
+    /** The part of a larger painting being painted (see [ArtFeed.picture]), or null. */
+    private var paintingPart: PictureView? = null
+
+    /** Where the tile goes on the screen this frame (a mosaic shown whole), or null. */
+    private var tileQuad: Quad? = null
+
+    private var pictureTex = 0
+    private var pictureOf: Bitmap? = null
+    private var pictureGen = -1
+
+    /** The next canvas drawn on screen shows only through the piece's mask. */
+    private var maskOn = false
+    private var maskTex = 0
+    private var maskOf: Bitmap? = null
+
+    private fun bindMask(b: Bitmap) {
+        if (maskOf !== b || maskTex == 0) {
+            if (maskTex != 0) GLES30.glDeleteTextures(1, intArrayOf(maskTex), 0)
+            val ids = IntArray(1)
+            GLES30.glGenTextures(1, ids, 0)
+            maskTex = ids[0]
+            GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, maskTex)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE)
+            GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, b, 0)
+            maskOf = b
+        }
+        GLES30.glActiveTexture(GLES30.GL_TEXTURE1)
+        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, maskTex)
+        GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
+    }
+
+    /** [b] (a picture, top row first) drawn at [q] on the screen, as it is. */
+    private fun drawPicture(b: Bitmap, q: Quad) {
+        if (pictureOf !== b || pictureTex == 0 || pictureGen != b.generationId) {
+            if (pictureTex != 0) GLES30.glDeleteTextures(1, intArrayOf(pictureTex), 0)
+            val ids = IntArray(1)
+            GLES30.glGenTextures(1, ids, 0)
+            pictureTex = ids[0]
+            GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, pictureTex)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE)
+            GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, b, 0)
+            pictureOf = b
+            pictureGen = b.generationId
+        }
+        drawPaper(onScreen = true, tex = pictureTex, mode = 2, alpha = 1f, quad = q)
+    }
+
+    /** A picture [w] × [h] as large as fits the screen, in the middle. */
+    private fun fit(w: Float, h: Float): Quad {
+        val s = min(surfaceW / w, surfaceH / h)
+        val qw = w * s / surfaceW
+        val qh = h * s / surfaceH
+        return Quad(-qw, -qh, qw, qh)
+    }
 
     /** A finished painting shown as it is (nothing playing yet). */
     private fun drawRest(b: Bitmap) {
@@ -440,8 +609,8 @@ class ArtRenderer(
      * The paper with [tex] on it. Mode 0: the canvas on paper; 1: a finished picture (fading,
      * [alpha]); 2: a picture (top row first) copied as it is.
      */
-    private fun drawPaper(onScreen: Boolean, tex: Int, mode: Int, alpha: Float, framebufferH: Int = surfaceH) {
-        val (x0, y0, x1, y1) = if (onScreen && mode != 1) paintingRect() else floatArrayOf(-1f, -1f, 1f, 1f).let { Quad(it[0], it[1], it[2], it[3]) }
+    private fun drawPaper(onScreen: Boolean, tex: Int, mode: Int, alpha: Float, framebufferH: Int = surfaceH, quad: Quad? = null) {
+        val (x0, y0, x1, y1) = quad ?: if (onScreen && mode != 1) paintingRect() else floatArrayOf(-1f, -1f, 1f, 1f).let { Quad(it[0], it[1], it[2], it[3]) }
         quadBuf.clear()
         quadBuf.put(floatArrayOf(
             x0, y0, 0f, 0f, x1, y0, 1f, 0f, x1, y1, 1f, 1f,
@@ -470,7 +639,12 @@ class ArtRenderer(
         GLES30.glUniform3f(GLES30.glGetUniformLocation(paperProgram, "uPaper"), sheet[0], sheet[1], sheet[2])
         GLES30.glUniform1i(GLES30.glGetUniformLocation(paperProgram, "uStyle"), painter.style.ordinal)
         GLES30.glUniform1f(GLES30.glGetUniformLocation(paperProgram, "uSquared"), if (painter.squared) 1f else 0f)
-        if (mode == 1) {
+        val masked = maskOn && mode == 0 && onScreen
+        val mask = paintingPart?.mask?.takeIf { masked && !it.isRecycled }
+        if (mask != null) bindMask(mask)
+        GLES30.glUniform1i(GLES30.glGetUniformLocation(paperProgram, "uMask"), 1)
+        GLES30.glUniform1i(GLES30.glGetUniformLocation(paperProgram, "uMasked"), if (mask != null) 1 else 0)
+        if (mode == 1 || mask != null) {
             GLES30.glEnable(GLES30.GL_BLEND)
             GLES30.glBlendFunc(GLES30.GL_SRC_ALPHA, GLES30.GL_ONE_MINUS_SRC_ALPHA)
         } else {
@@ -484,6 +658,7 @@ class ArtRenderer(
 
     /** Where the painting sits on the screen (all of it in view), in clip space. */
     private fun paintingRect(): Quad {
+        tileQuad?.let { return it }
         // All of it in view; in a strip, filling it (cropped).
         val s = if (strip) max(surfaceW / canvasW.toFloat(), surfaceH / canvasH.toFloat()) else min(surfaceW / canvasW.toFloat(), surfaceH / canvasH.toFloat())
         val w = canvasW * s / surfaceW
@@ -613,6 +788,12 @@ class ArtRenderer(
     }
 
     private companion object {
+        /** A part of a larger painting is painted this many pixels its longer way. */
+        const val PART_SIDE = 1024
+
+        /** A painting handed on this near its song's end counts as whole. */
+        const val WHOLE_MARGIN_MS = 15_000L
+
         /** The canvas's longest side, pixels. */
         const val MAX_SIDE = 1600f
 
@@ -881,8 +1062,13 @@ uniform float uGrain;
 uniform vec3 uPaper;
 uniform int uStyle;
 uniform float uSquared;
+uniform sampler2D uMask;
+uniform int uMasked;
 out vec4 outColour;
 $NOISE
+float masked() {
+    return uMasked == 1 ? texture(uMask, vec2(vUv.x, 1.0 - vUv.y)).a : 1.0;
+}
 void main() {
     if (uMode == 1) {
         outColour = vec4(texture(uTex, vUv).rgb, uAlpha);
@@ -899,7 +1085,7 @@ void main() {
         // Oil: the paint itself, on the weave of the canvas.
         float k = 1.7 * max(uSize.x, uSize.y) / 1600.0;
         float weave = 0.5 + 0.25 * sin(c.x * 1.9 / k) + 0.25 * sin(c.y * 1.9 / k + 1.3 * sin(c.x * 0.05));
-        outColour = vec4(texture(uTex, vUv).rgb * (0.93 + 0.09 * weave) * vignette, 1.0);
+        outColour = vec4(texture(uTex, vUv).rgb * (0.93 + 0.09 * weave) * vignette, masked());
         return;
     }
     vec3 sheet = uPaper * (0.955 + 0.06 * paper(c));
@@ -921,7 +1107,7 @@ void main() {
             sheet = mix(sheet, sheet * vec3(0.96, 0.55, 0.55), (1.0 - smoothstep(0.6, 1.6, dm)) * 0.75);
         }
     }
-    outColour = vec4(sheet * texture(uTex, vUv).rgb * vignette, 1.0);
+    outColour = vec4(sheet * texture(uTex, vUv).rgb * vignette, masked());
 }
 """
     }

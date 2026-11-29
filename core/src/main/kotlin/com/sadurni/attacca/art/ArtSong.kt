@@ -45,6 +45,10 @@ class ArtSong(
 ) {
     val seed: Long = id.hashCode().toLong() * 2654435761L
 
+    /** The same song with another picture to paint ([image]) and signature ([titleImage]): a mosaic's tile, a photo. */
+    fun withImage(image: ArtCover?, titleImage: ArtCover? = this.titleImage): ArtSong =
+        ArtSong(id, key, keyClarity, brightness, roughness, voice, energy, bpm, pulse, wave, cover, image, titleImage, duration)
+
     val lengthMs: Long get() = wave?.lengthMs ?: duration
 
     /** Its loudest stretch's start (ms from the song's start), or -1. */

@@ -117,7 +117,7 @@ private class SongWords(val title: String, val artist: String?, val album: Strin
 /** A finished painting hanging a moment at the bottom left, to keep if wanted. */
 private class Hung(val image: org.jetbrains.skia.Image, val shown: ImageBitmap, val words: SongWords?)
 
-private val STYLES = listOf(
+internal val STYLES = listOf(
     "AUTO" to { tr("By the song", "Según la canción") },
     "WATERCOLOUR" to { tr("Watercolour", "Acuarela") },
     "OIL" to { tr("Impressionist oil", "Óleo impresionista") },
@@ -165,6 +165,49 @@ fun ArtPage(state: AppState) {
     var drawer by remember { mutableStateOf(false) }
     var snapshotAsked by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    // A list from a mosaic or photos: the part this song paints, and the earlier places painted whole first.
+    var tileHint by remember { mutableStateOf(state.prefs["art_tile_hint"] ?: "SOFT") }
+    var closeUp by remember { mutableStateOf(false) }
+    var partNow by remember { mutableStateOf<PictureJobsDesk.Part?>(null) }
+    var songNow by remember { mutableStateOf<ArtSong?>(null) }
+    var completeNow by remember { mutableStateOf(false) }
+    val partsDone = remember { HashMap<String, kotlinx.coroutines.CompletableDeferred<Unit>>() }
+    LaunchedEffect(song) {
+        val sg = song
+        val path = item?.path
+        if (sg == null || path == null || sg.id != path) {
+            // The list ended: the last part goes into its painting (if painted to its song's end).
+            if (item == null && ArtDesk.canvas.painting != null) {
+                val hint = tileHint
+                withContext(ArtDesk.thread) { ArtDesk.canvas.handPart(System.nanoTime() / 1_000_000L) { part, pic, pigment, whole -> if (whole) PictureJobsDesk.finish(part, pic, pigment, hint) } }
+            }
+            partNow = null
+            songNow = null
+            return@LaunchedEffect
+        }
+        val job = withContext(Dispatchers.IO) { PictureJobsDesk.current() }
+        val place = job?.placeOf(path) ?: -1
+        if (job != null && place >= 0) {
+            for (earlier in 0 until place) {
+                if (earlier in (PictureJobsDesk.current()?.done ?: emptySet())) continue
+                val track = job.tracks[earlier]
+                val queued = p.queue.firstOrNull { it.path == track } ?: continue
+                val part = withContext(ArtDesk.thread) { PictureJobsDesk.partFor(job, earlier, track) } ?: continue
+                val earlierSong = withContext(Dispatchers.IO) { artSongOf(state, queued, 0L, queued.durationMs) }
+                val done = kotlinx.coroutines.CompletableDeferred<Unit>()
+                partsDone["${job.id}/$earlier"] = done
+                partNow = part
+                completeNow = true
+                songNow = earlierSong
+                kotlinx.coroutines.withTimeoutOrNull(20_000) { done.await() }
+            }
+            completeNow = false
+            partNow = withContext(ArtDesk.thread) { PictureJobsDesk.current()?.let { PictureJobsDesk.partFor(it, place, path) } }
+        } else {
+            partNow = null
+        }
+        songNow = sg
+    }
     // The notes heard, for the colours to follow the chords (only while Art-tacca shows).
     DisposableEffect(Unit) {
         p.notesWanted = true
@@ -191,8 +234,12 @@ fun ArtPage(state: AppState) {
                 notesAt = nowMs
                 notesKnown = p.heardNotes(notes)
             }
-            val sg = song
+            val sg = songNow ?: song
             val songMs = if (sg != null && sg.id == p.queue.getOrNull(p.index)?.path) (p.positionMs - p.cutStartMs).toDouble() else -1.0
+            val part = partNow
+            val complete = completeNow
+            val close0 = closeUp
+            val hint = tileHint
             val ask = snapshotAsked
             snapshotAsked = false
             val chosen = ArtStyle.of(style)
@@ -204,7 +251,20 @@ fun ArtPage(state: AppState) {
                 val img = ArtDesk.canvas.frame(
                     sg, songMs, p.playing, live.level, live.low, live.high, live.onsetAtMs,
                     if (notesKnown) notes else null, nowMs, chosen, over, s.width, s.height, what, close,
+                    part = part, complete = complete, close = close0, hint = hint,
+                    onPart = { pt, pic, pigment, whole ->
+                        // A tile or a photo of a painting along the list: into it (when painted to its song's end).
+                        if (whole) PictureJobsDesk.finish(pt, pic, pigment, hint)
+                        partsDone.remove("${pt.jobId}/${pt.place}")?.complete(Unit)
+                    },
                 ) { image, id -> finished = image to id }
+                // (A place painted whole at once: handed on now, as it is.)
+                if (complete && part != null && ArtDesk.canvas.painting?.place == part.place) {
+                    ArtDesk.canvas.handPart(nowMs) { pt, pic, pigment, whole ->
+                        if (whole) PictureJobsDesk.finish(pt, pic, pigment, hint)
+                        partsDone.remove("${pt.jobId}/${pt.place}")?.complete(Unit)
+                    }
+                }
                 Triple(img?.toComposeImageBitmap(), finished?.let { (i, id) -> Triple(i, i.toComposeImageBitmap(), id) }, if (ask) img else null)
             }
             picture = result.first
@@ -327,6 +387,12 @@ fun ArtPage(state: AppState) {
                                 modifier = Modifier.width(240.dp).padding(horizontal = 12.dp),
                             )
                         }
+                        // A mosaic's tiles still to paint: blank, a soft tint, or stained-glass lead (mosaics begun from now on).
+                        HorizontalDivider()
+                        Text(tr("A mosaic's tiles still to paint", "Trozos del mosaico aún por pintar"), fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
+                        for ((value, label) in listOf("NONE" to tr("Blank", "En blanco"), "SOFT" to tr("A soft tint", "Un tinte suave"), "LEAD" to tr("Stained glass", "Vidriera"))) {
+                            DropdownMenuItem(text = { Text(label) }, onClick = { tileHint = value; state.prefs["art_tile_hint"] = value }, leadingIcon = { RadioButton(tileHint == value, onClick = null) })
+                        }
                     }
                 }
                 Box {
@@ -348,6 +414,11 @@ fun ArtPage(state: AppState) {
                 IconButton(onClick = { snapshotAsked = true }) { Icon(PlayerIcons.SaveAlt, tr("Keep this painting as it is", "Guardar el cuadro tal como va"), tint = Color.White) }
                 IconButton(onClick = { paintOver = !paintOver; state.prefs["art_paint_over"] = paintOver.toString() }) {
                     Icon(PlayerIcons.Layers, if (paintOver) tr("Paint over the last painting", "Pintar encima del último cuadro") else tr("A new canvas for each song", "Un lienzo nuevo para cada canción"), tint = if (paintOver) Color.White else Color.White.copy(alpha = 0.55f))
+                }
+                if (partNow?.mosaic == true) {
+                    IconButton(onClick = { closeUp = !closeUp }) {
+                        Icon(if (closeUp) PlayerIcons.ZoomOut else PlayerIcons.ZoomIn, if (closeUp) tr("See the whole mosaic", "Ver el mosaico entero") else tr("Look at the tile closely", "Ver el trozo de cerca"), tint = Color.White)
+                    }
                 }
                 IconButton(onClick = { state.page = Page.ORAMA }) { Icon(PlayerIcons.Landscape, "O'rama", tint = Color.White) }
                 IconButton(onClick = { state.page = Page.WORLD }) { Icon(PlayerIcons.Cube, "Attacca World", tint = Color.White) }

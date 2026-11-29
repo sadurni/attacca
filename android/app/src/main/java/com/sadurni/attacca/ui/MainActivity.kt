@@ -693,6 +693,52 @@ class MainActivity : AppCompatActivity() {
                 com.sadurni.attacca.ui.chain.ListMakingBadge(viewModel)
                 val moreLists by viewModel.moreListsOpen.collectAsStateWithLifecycle()
                 if (moreLists) com.sadurni.attacca.ui.chain.MoreListsDialog(viewModel) { viewModel.moreListsOpen.value = false }
+                // Pictures or a route opened from another app: a list from them.
+                val openedPictures by viewModel.openedPictures.collectAsStateWithLifecycle()
+                openedPictures?.let { uris ->
+                    com.sadurni.attacca.ui.chain.PictureListDialog(app.chainLists.listCount, onDismiss = { viewModel.openedPictures.value = null }, initial = uris) { prepared, fidelity ->
+                        viewModel.openedPictures.value = null
+                        viewModel.makeList(
+                            com.sadurni.attacca.chain.ChainLists.Kind.PICTURE,
+                            extra = com.sadurni.attacca.chain.ChainLists.MakeExtra(
+                                energies = prepared.energies, positivities = prepared.positivities, fidelity = fidelity,
+                                name = prepared.name, pictureJob = prepared.jobId,
+                            ),
+                        )
+                    }
+                }
+                val openedRoute by viewModel.openedRoute.collectAsStateWithLifecycle()
+                openedRoute?.let { uri ->
+                    com.sadurni.attacca.ui.chain.RouteListDialog(
+                        app.chainLists.listCount,
+                        onDismiss = { viewModel.openedRoute.value = null },
+                        initial = uri,
+                        onFollow = { route, weather ->
+                            viewModel.openedRoute.value = null
+                            com.sadurni.attacca.ui.chain.startRoad(viewModel, weather, route = route)
+                        },
+                    ) { plan ->
+                        viewModel.openedRoute.value = null
+                        viewModel.makeList(
+                            com.sadurni.attacca.chain.ChainLists.Kind.ROUTE,
+                            extra = com.sadurni.attacca.chain.ChainLists.MakeExtra(energies = plan.energies, positivities = plan.positivities, fidelity = 0.7f, name = plan.name),
+                        )
+                    }
+                }
+                // A text shared from another app: a list from it.
+                val shared by viewModel.sharedText.collectAsStateWithLifecycle()
+                shared?.let { text ->
+                    com.sadurni.attacca.ui.chain.TextListDialog(app.chainLists.listCount, text, onDismiss = { viewModel.sharedText.value = null }) { prepared, fidelity ->
+                        viewModel.sharedText.value = null
+                        viewModel.makeList(
+                            com.sadurni.attacca.chain.ChainLists.Kind.PICTURE,
+                            extra = com.sadurni.attacca.chain.ChainLists.MakeExtra(
+                                energies = prepared.energies, positivities = prepared.positivities, fidelity = fidelity,
+                                name = prepared.name, pictureJob = prepared.jobId,
+                            ),
+                        )
+                    }
+                }
                 val options by viewModel.optionsRequest.collectAsStateWithLifecycle()
                 when (val request = options) {
                     is PlayerViewModel.OptionsRequest.Quick -> com.sadurni.attacca.ui.chain.ListOptionsDialog(
@@ -1073,6 +1119,14 @@ class MainActivity : AppCompatActivity() {
             requestedScreen = Screen.PLAYER
             return
         }
+        // A text shared from another app (a poem, a note): a list from it.
+        if (intent.action == Intent.ACTION_SEND && intent.type?.startsWith("text/") == true && sharedStream(intent) == null) {
+            val text = intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() } ?: return
+            viewModel.sharedText.value = text
+            return
+        }
+        // A picture, a text file or a GPX route opened or shared: the dialog for a list from it.
+        if (openForList(intent)) return
         val uri = when (intent.action) {
             Intent.ACTION_VIEW -> intent.data
             Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> sharedStream(intent)
@@ -1103,6 +1157,41 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * Pictures (one or several), a text file or a GPX route opened ("Open with") or shared from
+     * another app: the dialog that makes a list from it. False for anything else (music, playlists).
+     */
+    private fun openForList(intent: Intent): Boolean {
+        val uris: List<Uri> = when (intent.action) {
+            Intent.ACTION_VIEW -> listOfNotNull(intent.data)
+            Intent.ACTION_SEND -> listOfNotNull(sharedStream(intent))
+            Intent.ACTION_SEND_MULTIPLE -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
+            }
+            else -> emptyList()
+        }
+        val first = uris.firstOrNull() ?: return false
+        val type = (intent.type ?: contentResolver.getType(first)).orEmpty().lowercase()
+        val name = UriPaths.displayName(this, first).orEmpty().lowercase().ifEmpty { first.lastPathSegment.orEmpty().lowercase() }
+        val playlist = AudioFiles.isPlaylist(File(name))
+        when {
+            type.startsWith("image/") -> viewModel.openedPictures.value = uris.take(60)
+            name.endsWith(".gpx") || type.contains("gpx") -> viewModel.openedRoute.value = first
+            !playlist && (type.startsWith("text/plain") || name.endsWith(".txt") || name.endsWith(".md")) -> lifecycleScope.launch {
+                val text = withContext(Dispatchers.IO) {
+                    runCatching { contentResolver.openInputStream(first)?.use { it.readBytes().take(80_000).toByteArray().toString(Charsets.UTF_8) } }.getOrNull()
+                }
+                if (!text.isNullOrBlank()) viewModel.sharedText.value = text
+            }
+            else -> return false
+        }
+        requestedScreen = Screen.PLAYER
+        return true
     }
 
     /** The shared file; with SEND_MULTIPLE only the first one is opened. */

@@ -35,6 +35,8 @@ class CarLibrary(private val app: AttaccaApp) {
     fun children(parentId: String, player: Player?): List<MediaItem> = when {
         parentId == ROOT -> listOfNotNull(
             browsable(QUEUE, app.getString(R.string.nav_queue), MediaMetadata.MEDIA_TYPE_PLAYLIST).takeIf { (player?.mediaItemCount ?: 0) > 0 },
+            // On the road: the music following the drive, from the car.
+            playable(ROAD, app.getString(R.string.road_title), app.getString(R.string.road_car_hint)).takeIf { !app.road.active },
             browsable(MINE, app.getString(R.string.lists_mine), MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS),
             browsable(GENERATED, app.getString(R.string.lists_generated), MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS),
             browsable(RECENT, app.getString(R.string.lists_recent), MediaMetadata.MEDIA_TYPE_FOLDER_MIXED),
@@ -155,8 +157,11 @@ class CarLibrary(private val app: AttaccaApp) {
         private const val GENERATED = "generated"
         private const val RECENT = "recent"
 
+        /** On the road, started from the car. */
+        const val ROAD = "R|road"
+
         /** Whether [mediaId] is a browse id of this library (not a file path). */
         fun isOurs(mediaId: String): Boolean =
-            mediaId.startsWith("Q|") || mediaId.startsWith("L|") || mediaId.startsWith("D|") || mediaId.startsWith("T|")
+            mediaId.startsWith("Q|") || mediaId.startsWith("L|") || mediaId.startsWith("D|") || mediaId.startsWith("T|") || mediaId == ROAD
     }
 }

@@ -51,6 +51,10 @@ class AnalysisManager(
     private val published: MutableStateFlow<Map<String, TrackAnalysis>>,
     /** Receives the measured gains of tracks without ReplayGain tags. */
     private val engine: com.sadurni.attacca.dsp.DspEngine,
+    /** Moves on to the next track blending this long into it (a joint decided while the track plays). */
+    private val blendToNext: (Int) -> Unit = {},
+    /** A blend of this long is coming at the end of the playing track (0: none), to keep it ready. */
+    private val blendPlanned: (Int) -> Unit = {},
 ) {
     /** Loudness and peak of each album (folder) whose tracks are all measured. */
     private val albumLoudness = ConcurrentHashMap<String, Pair<Float, Float>>()
@@ -99,11 +103,18 @@ class AnalysisManager(
     /** File position (ms) at which the current, unclipped item should move on. */
     private var endWatchMs: Long? = null
 
+    /**
+     * A joint decided while the playing track plays (its next was added after it began: On the
+     * road, an endless list, a track queued next): where in the file it blends into the next, and
+     * for how long. Its own clip could not change without a cut, so it moves on itself there.
+     */
+    private var liveBlend: Pair<Long, Int>? = null
+
     /** Polls only while [endWatchMs] is set, which is rare: normal playback needs no polling. */
     private val endWatcher = object : Runnable {
         override fun run() {
             checkEndWatch()
-            if (endWatchMs != null) handler.postDelayed(this, END_WATCH_INTERVAL_MS)
+            if (endWatchMs != null || liveBlend != null) handler.postDelayed(this, END_WATCH_INTERVAL_MS)
         }
     }
 
@@ -113,6 +124,8 @@ class AnalysisManager(
             // be re-clipped then (that seek would cut the blend).
             reachedByJump = reason != Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT
             endWatchMs = null
+            if (liveBlend != null) blendPlanned(0)
+            liveBlend = null
             reschedule()
         }
 
@@ -377,6 +390,7 @@ class AnalysisManager(
             if (i == current) {
                 if (reclip && reclipCurrent(i, item, silence, items, next, leadOf(next, candidates, s))) continue
                 handleCurrent(item, silence)
+                planLiveBlend(item, silence, items, next, leadOf(next, candidates, s))
                 continue
             }
             if (i == next && nextLocked) continue
@@ -549,7 +563,41 @@ class AnalysisManager(
         if (endWatchMs != null) handler.post(endWatcher)
     }
 
+    /**
+     * The playing [item] has a next track its clip was not made for (no crossfade baked in): the
+     * blend it would have had is planned now, and done by moving on at its start (see [liveBlend]).
+     */
+    private fun planLiveBlend(item: MediaItem, silence: Trim, items: List<MediaItem>, next: Int, nextLeadMs: Long) {
+        val was = liveBlend
+        liveBlend = null
+        val applied = MediaItems.autoTrimOf(item)
+        val live = if (next == C.INDEX_UNSET || next >= items.size || applied.crossfadeMs > 0 || MediaItems.hasExplicitClip(item)) null else {
+            val plan = crossfadePlan(item, known(item.mediaId), silence, items[next] to known(items[next].mediaId), nextLeadMs)
+            withCrossfade(silence, known(item.mediaId), plan).takeIf { it.crossfadeMs > 0 && it.endMs != null }
+        }
+        val at = live?.endMs
+        // (Already past where it would start: as it is.)
+        if (live != null && at != null && (applied.startMs ?: 0L) + player.currentPosition < at - LIVE_BLEND_MARGIN_MS) {
+            liveBlend = at to live.crossfadeMs
+            if (was != liveBlend) {
+                blendPlanned(live.crossfadeMs)
+                android.util.Log.d("Crossfade", "joint planned while playing: blending ${live.crossfadeMs} ms from $at ms")
+            }
+            handler.removeCallbacks(endWatcher)
+            handler.post(endWatcher)
+        } else if (was != null) blendPlanned(0)
+    }
+
     private fun checkEndWatch() {
+        liveBlend?.let { (at, ms) ->
+            val item = player.currentMediaItem
+            if (item != null && player.isPlaying && player.hasNextMediaItem() && (MediaItems.autoTrimOf(item).startMs ?: 0L) + player.currentPosition >= at) {
+                liveBlend = null
+                endWatchMs = null
+                blendToNext(ms)
+                return
+            }
+        }
         val end = endWatchMs ?: return
         if (!player.isPlaying || !player.hasNextMediaItem()) return
         val item = player.currentMediaItem ?: return
@@ -572,6 +620,9 @@ class AnalysisManager(
 
     private companion object {
         const val LOOKAHEAD = 10
+
+        /** A joint planned while playing needs this much before its start (the blend made ready). */
+        const val LIVE_BLEND_MARGIN_MS = 3_000L
 
         const val APPLY_DEBOUNCE_MS = 300L
         const val END_WATCH_INTERVAL_MS = 100L

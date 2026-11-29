@@ -9,6 +9,8 @@
 <li>Kateatu edozein zerrenda, pista bakoitzak hurrengora eraman dezan; baita album osoak ere, batengandik besteren hasierara.</li>
 <li>Edozein pistatik abiatutako zerrenda: soinuz antzekoenak, harekin hasita kateatuta, iragazkiekin (urteak, tempoa, energia, aldartea, ahotsa, iraupena, azkenaldian entzun ez duzuna).</li>
 <li>Zerrenda azkarrak eta ausazkoak, energia-kurbak, zure soinu-familien lagin bat, pista batetik bestera doan zubi bat, album osoak bat balira bezala, denbora jakin baterako zerrenda.</li>
+<li>Bidean: gidatu ahala osatzen den zerrenda, errepidearen, orduaren eta eguraldiaren arabera. Zure kokapena ez da inoiz mugikorretik ateratzen: Attacca-k ez du interneterako sarbiderik.</li>
+<li>Testu batetik: poema bat, egunerokoaren orri bat, mezu bat musika bihurtuta: testu osoa hasieratik amaierara, edo bertso edo esaldi bakoitza abesti bat, Art-taccak margo dezakeena.</li>
 <li>Aldarteak eta soinu-familiak zure bilduman bertan aurkituta, telefonoan exekutatzen den soinua ezagutzeko sare batek.</li>
 <li>Sartzeko zerrenda bat (baimendu edo blokeatu) egiten dituen zerrenda guztientzat; baldintzen araberako zerrenda adimendunak; amaitzen ez diren zerrendak.</li>
 </ul>
@@ -31,4 +33,4 @@
 
 <p>Attacca Desktop-ek (Windows, Linux, macOS) berdin aztertzen du eta bilduma partekatzen du, eta Rockbox duten erreproduzigailuentzako zerrendak egiten ditu, baita nabigatzailean ere.</p>
 
-<p>Zergatik baimenak: fitxategi guztietarako sarbidea, zure karpetak eta zerrendak dauden lekuan erreproduzitzeko; beste aplikazioen gainean bistaratzea, bateria-optimizaziorik gabe eta inguruko gailuak, Bluetooth gailu bat konektatzen denean erreproduzigailua itxita dagoela jotzen hasteko soilik.</p>
+<p>Zergatik baimenak: fitxategi guztietarako sarbidea, zure karpetak eta zerrendak dauden lekuan erreproduzitzeko; beste aplikazioen gainean bistaratzea, bateria-optimizaziorik gabe eta inguruko gailuak, Bluetooth gailu bat konektatzen denean erreproduzigailua itxita dagoela jotzen hasteko soilik. Kokapena, «Bidean» aktibo dagoen bitartean bakarrik, eta ez da inoiz mugikorretik ateratzen.</p>

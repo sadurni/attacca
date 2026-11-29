@@ -79,6 +79,9 @@ class AttaccaApp : Application() {
     /** Plays and skips of every track (`stats.db`). */
     val listening: com.sadurni.attacca.library.ListeningStats by lazy { com.sadurni.attacca.library.ListeningStats(this) }
 
+    /** A drive with the music following the road ("On the road"), when one is under way. */
+    val road: com.sadurni.attacca.road.RoadSession by lazy { com.sadurni.attacca.road.RoadSession(this) }
+
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /** Makes the automatic backup if it is due (see [com.sadurni.attacca.settings.AutoBackup]). */
@@ -297,6 +300,8 @@ class AttaccaApp : Application() {
         beforeListChange?.invoke(source)
         currentListName.value = name
         currentListSource.value = source
+        // A road list goes on with its drive; another list ends the drive under way.
+        road.onListChanged(source, chosen = true)
         source?.let(listHistory::touch)
         (source as? ListSource.Playlist)?.let { listHistory.rememberPlaylist(java.io.File(it.path)) }
     }
@@ -322,6 +327,8 @@ class AttaccaApp : Application() {
         if (target.exists() && !target.name.equals(file.name, ignoreCase = true)) return null
         if (!file.renameTo(target)) return null
         com.sadurni.attacca.library.InclusionRules.rulesFileOf(file).takeIf { it.isFile }?.renameTo(com.sadurni.attacca.library.InclusionRules.rulesFileOf(target))
+        com.sadurni.attacca.road.RoadLists.rename(file, target)
+        if (road.listFile?.absolutePath == file.absolutePath) road.listFile = target
         val old = ListSource.Playlist(file.absolutePath)
         val renamed = ListSource.Playlist(target.absolutePath)
         val listSettings = com.sadurni.attacca.settings.ListSettingsStore(this)
@@ -360,6 +367,7 @@ class AttaccaApp : Application() {
     fun deleteList(file: java.io.File): Boolean {
         if (file.exists() && !file.delete()) return false
         com.sadurni.attacca.library.InclusionRules.rulesFileOf(file).takeIf { it.isFile }?.delete()
+        com.sadurni.attacca.road.RoadLists.delete(file)
         forgetList(ListSource.Playlist(file.absolutePath))
         if (settings.chain.value.inclusionList == file.absolutePath) {
             settings.updateChain { it.copy(inclusionList = null) }

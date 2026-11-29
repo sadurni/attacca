@@ -9,6 +9,8 @@
 <li>Concatena qualsiasi lista perché ogni brano porti al successivo; anche album interi, dalla fine dell'uno all'inizio dell'altro.</li>
 <li>Una lista da qualsiasi brano: i più simili nel suono, concatenati a partire da esso, con filtri (anni, tempo, energia, atmosfera, voce, durata, ciò che non ascolti da un po').</li>
 <li>Liste rapide e casuali, curve di energia, un assaggio delle tue famiglie sonore, un ponte da un brano a un altro, album interi come uno solo, una lista per una durata stabilita.</li>
+<li>In viaggio: una lista che si forma mentre guidi, secondo la strada, l'ora e il tempo. La tua posizione non lascia mai il telefono: Attacca non ha accesso a internet.</li>
+<li>Da un testo: una poesia, una pagina di diario, un messaggio trasformati in musica: il testo intero dall'inizio alla fine, o ogni verso o frase un brano, che Art-tacca può dipingere.</li>
 <li>Atmosfere e famiglie sonore trovate nella tua stessa raccolta da una rete di riconoscimento del suono che funziona sul telefono.</li>
 <li>Una lista di inclusione (consenti o blocca) per ogni lista creata; liste intelligenti basate su condizioni; liste senza fine.</li>
 </ul>
@@ -31,4 +33,4 @@
 
 <p>Attacca Desktop (Windows, Linux, macOS) analizza allo stesso modo, condivide la libreria e crea liste per i lettori con Rockbox e nel browser.</p>
 
-<p>Perché i permessi: accesso a tutti i file, per riprodurre le tue cartelle e liste dove si trovano; visualizzazione sopra altre app, nessuna ottimizzazione della batteria e dispositivi nelle vicinanze, solo per iniziare a suonare quando si connette un dispositivo Bluetooth con il lettore chiuso.</p>
+<p>Perché i permessi: accesso a tutti i file, per riprodurre le tue cartelle e liste dove si trovano; visualizzazione sopra altre app, nessuna ottimizzazione della batteria e dispositivi nelle vicinanze, solo per iniziare a suonare quando si connette un dispositivo Bluetooth con il lettore chiuso. Posizione, solo mentre «In viaggio» è attivo, e non lascia mai il telefono.</p>

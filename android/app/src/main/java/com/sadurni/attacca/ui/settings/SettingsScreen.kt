@@ -1060,6 +1060,10 @@ private fun VisualsSettings(settings: com.sadurni.attacca.settings.AppSettings) 
         )
         Hint(stringResource(R.string.art_likeness_hint))
     }
+    // A mosaic's tiles still to paint: blank, a faint tint, or stained-glass lead between the tiles.
+    Text(stringResource(R.string.art_tile_hint), modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+    ChipChoice(listOf("NONE" to R.string.art_tile_none, "SOFT" to R.string.art_tile_soft, "LEAD" to R.string.art_tile_lead), ui.artTileHint) { v -> settings.updateUi { it.copy(artTileHint = v) } }
+    Hint(stringResource(R.string.art_tile_hint_hint))
     // Art-tacca as the phone's wallpaper: the system's own screen to set it.
     val wallContext = LocalContext.current
     androidx.compose.material3.TextButton(

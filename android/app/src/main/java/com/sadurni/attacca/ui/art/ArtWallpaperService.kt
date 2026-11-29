@@ -44,7 +44,10 @@ class ArtWallpaperService : WallpaperService() {
             setTouchEventsEnabled(false)
             val context = this@ArtWallpaperService
             // Its own last painting, apart from the app's (which may be another shape, split).
-            feed.onFinished = { pic -> ArtStore.keepLast(context, pic.bitmap, ArtStore.WALL_LAST) }
+            feed.onFinished = { pic ->
+                // A tile or a photo of a painting along the list goes into it; any other, the wallpaper's own last.
+                if (pic.part != null) PictureJobs.finish(context, pic) else ArtStore.keepLast(context, pic.bitmap, ArtStore.WALL_LAST, pic.songId)
+            }
             view = WallView(context).apply {
                 setEGLContextClientVersion(3)
                 setEGLConfigChooser(8, 8, 8, 8, 0, 0)
@@ -88,7 +91,44 @@ class ArtWallpaperService : WallpaperService() {
                 var shownId: String? = null
                 var notesAt = 0L
                 var wasPlaying = ArtNow.playing
+                var closedOn: String? = null
                 while (isActive) {
+                    if (!ArtNow.alive) {
+                        // The app closed: the painting of the last song played to its end (else the
+                        // last played), the one kept if it is of that song, else painted whole now.
+                        val context = this@ArtWallpaperService
+                        val want = ArtNow.toShow(context)
+                        if (want != null && want.id != closedOn) {
+                            closedOn = want.id
+                            shownId = null
+                            val kept = withContext(Dispatchers.IO) {
+                                ArtStore.last(context, ArtStore.WALL_LAST).takeIf { ArtStore.lastSongId(context, ArtStore.WALL_LAST) == want.id }
+                            }
+                            if (kept != null) {
+                                feed.rest = kept
+                                feed.complete = false
+                                feed.resting = true
+                            } else {
+                                val analysis = app.analysisResults.value[want.id]
+                                val end = want.clipEndMs.takeIf { it > want.clipStartMs } ?: analysis?.durationMs ?: 0L
+                                feed.resting = false
+                                feed.playing = false
+                                feed.positionFor = want.id
+                                feed.complete = true
+                                feed.song = withContext(Dispatchers.IO) { artSongOf(context, want.id, analysis, want.clipStartMs, end, want.title) }
+                                feed.snapshot = { pic -> ArtStore.keepLast(context, pic.bitmap, ArtStore.WALL_LAST, want.id) }
+                            }
+                        }
+                        view?.requestRender()
+                        delay(400L)
+                        continue
+                    }
+                    if (closedOn != null) {
+                        // The app open again: on with the song playing.
+                        closedOn = null
+                        feed.resting = false
+                        feed.complete = false
+                    }
                     // The song, as soon as the player tells another.
                     val id = ArtNow.mediaId
                     if (id != null && id != shownId) {
@@ -96,7 +136,10 @@ class ArtWallpaperService : WallpaperService() {
                         launch {
                             val analysis = app.analysisResults.value[id]
                             val end = ArtNow.clipEndMs ?: analysis?.durationMs ?: 0L
-                            feed.song = withContext(Dispatchers.IO) { artSongOf(this@ArtWallpaperService, id, analysis, ArtNow.clipStartMs, end, ArtNow.title) }
+                            val song = withContext(Dispatchers.IO) { artSongOf(this@ArtWallpaperService, id, analysis, ArtNow.clipStartMs, end, ArtNow.title) }
+                            // A list from a mosaic or photos: the home screen paints it too.
+                            PictureJobs.feedFor(this@ArtWallpaperService, feed, id)
+                            feed.song = song
                         }
                     }
                     feed.positionFor = id
@@ -106,7 +149,11 @@ class ArtWallpaperService : WallpaperService() {
                     // The music stopped: the painting as it is now is the one to stay.
                     if (wasPlaying && !ArtNow.playing) {
                         val context = this@ArtWallpaperService
-                        feed.snapshot = { pic -> ArtStore.keepLast(context, pic.bitmap, ArtStore.WALL_LAST) }
+                        val of = ArtNow.mediaId
+                        feed.snapshot = { pic ->
+                            // (A part ended at the list's end goes into its painting; else the painting as it is stays.)
+                            if (pic.part != null) PictureJobs.finish(context, pic) else ArtStore.keepLast(context, pic.bitmap, ArtStore.WALL_LAST, of)
+                        }
                     }
                     wasPlaying = ArtNow.playing
                     val ui = app.settings.ui.value

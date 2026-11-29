@@ -61,6 +61,28 @@ class ListsForm(private val prefs: Prefs) {
     var minutes by mutableStateOf("60")
     var likeList by mutableStateOf<File?>(null)
 
+    // From a picture: how (MOSAIC, GLASS, PHOTOS, SCORE), the picture or photos, how closely, the mosaic's way.
+    var pictureMode by mutableStateOf("MOSAIC")
+    // The whole picture's style (an ArtStyle's name; AUTO: each song its own).
+    var pictureStyle by mutableStateOf("WATERCOLOUR")
+    var pictureFiles by mutableStateOf<List<File>>(emptyList())
+    var fidelity by mutableStateOf(0.6f)
+    var reading by mutableStateOf(false)
+
+    // Whole albums from this playlist instead of single songs (the kinds that follow a tone); null: songs.
+    var albumsFrom by mutableStateOf<File?>(null)
+
+    // From a text: the text, part by part (else the whole of it), and whether Art-tacca paints each part.
+    var textBody by mutableStateOf("")
+    var textParts by mutableStateOf(true)
+    var textPaint by mutableStateOf(true)
+
+    // For a route: the GPX file, the weather expected and how the music meets the road.
+    var routeFile by mutableStateOf<File?>(null)
+    var routeWeather by mutableStateOf(com.sadurni.attacca.road.Weather.ANY)
+    var routeCharacter by mutableStateOf(com.sadurni.attacca.road.RoadCharacter.ACCOMPANY)
+    var routeTravel by mutableStateOf<com.sadurni.attacca.road.Travel?>(null)
+
     // Output (remembered).
     var format by mutableStateOf(PlaylistFormat.entries.firstOrNull { it.name == prefs["format"] } ?: PlaylistFormat.M3U8)
     var outDir by mutableStateOf(prefs["out_dir"] ?: File(System.getProperty("user.home"), "Music/Playlists").path)
@@ -85,6 +107,13 @@ class ListsForm(private val prefs: Prefs) {
         val families = library?.generator?.classification?.familyNames?.size ?: 0
         this.families = this.families.filter { it < families }.toSet()
         if (library == null) made = emptyList()
+    }
+
+    /** A picture's (or text's) list: songs, or whole albums from [albumsFrom] when chosen. */
+    private fun pictureOrAlbums(library: Library, name: String, energies: List<Float>, positivities: List<Float>, filters: com.sadurni.attacca.chain.ChainFilters, spacing: Int): Playlist? {
+        val f = albumsFrom ?: return library.picture(name, energies, positivities, fidelity, filters, spacing)
+        val pool = library.albumPool(f, filters).ifEmpty { error(tr("No whole albums in that list", "No hay álbumes enteros en esa lista")) }
+        return library.pictureAlbums(name, pool, energies, positivities, fidelity, spacing)
     }
 
     fun filtersInUse(): Boolean = moods.isNotEmpty() || families.isNotEmpty() || artist.isNotBlank() || genre.isNotBlank() ||
@@ -189,8 +218,58 @@ class ListsForm(private val prefs: Prefs) {
                 if (moreKind == Library.MoreKind.BRIDGE && other == null) error(tr("choose where the bridge goes", "elige adónde va el puente"))
                 val list = likeList?.let { f -> Inclusions.readPlaylist(f).map { it.first } }
                 if (moreKind == Library.MoreKind.LIKE && list == null) error(tr("choose a playlist", "elige una lista"))
-                listOfNotNull(
-                    library.more(moreKind, track, other, minutes.trim().toIntOrNull() ?: 60, list, filters, count ?: DEFAULT_COUNT, spacing),
+                if (moreKind == Library.MoreKind.TEXT) {
+                    if (textBody.isBlank()) error(tr("The text has no words to read", "El texto no tiene palabras que leer"))
+                    val reading = com.sadurni.attacca.text.TextReader.read(
+                        textBody, count ?: DEFAULT_COUNT,
+                        if (textParts) com.sadurni.attacca.text.TextReader.Mode.PARTS else com.sadurni.attacca.text.TextReader.Mode.WHOLE,
+                        com.sadurni.attaccaplg.ui.Lang.code,
+                    ) ?: error(tr("The text has no words to read", "El texto no tiene palabras que leer"))
+                    val listName = name.trim().ifEmpty { com.sadurni.attacca.text.TextReader.nameOf(textBody) }
+                    val prepared = com.sadurni.attaccaplg.ui.art.PictureJobsDesk.prepareText(reading, listName, textPaint && textParts)
+                        ?: error(tr("The text has no words to read", "El texto no tiene palabras que leer"))
+                    val made = pictureOrAlbums(library, prepared.name, prepared.energies, prepared.positivities, filters, spacing)
+                    // Its parts painted along the list: the painting knows its tracks (as the player has them).
+                    if (made != null && prepared.jobId != null) {
+                        com.sadurni.attaccaplg.ui.art.PictureJobsDesk.bind(prepared.jobId, made.paths.map { p -> library.root?.let { File(it, p).path } ?: p }, library.madeAlbums)
+                    }
+                    listOfNotNull(made)
+                } else if (moreKind == Library.MoreKind.ROUTE) {
+                    val file = routeFile ?: error(tr("choose a route", "elige una ruta"))
+                    val plan = runCatching { com.sadurni.attacca.road.RoutePlan.parse(file.readText(), routeTravel) }.getOrNull()
+                        ?: error(tr("The route could not be read", "No se ha podido leer la ruta"))
+                    // A recorded trip at its own time; a planned route from now.
+                    val depart = if (plan.timed) plan.fixes.first().timeMs else System.currentTimeMillis()
+                    val minutes = (plan.durationMs / 60_000L).toInt()
+                    val time = if (minutes >= 60) "${minutes / 60} h ${minutes % 60} min" else "$minutes min"
+                    val listName = name.trim().ifEmpty { listOf(plan.name ?: file.nameWithoutExtension, time, "${plan.distanceKm.toInt()} km").joinToString(" · ") }
+                    val pool = albumsFrom?.let { library.albumPool(it, filters) }
+                    if (pool != null && pool.isEmpty()) error(tr("No whole albums in that list", "No hay álbumes enteros en esa lista"))
+                    listOfNotNull(
+                        if (pool != null) library.routeAlbums(listName, pool, plan, depart, routeWeather, routeCharacter, fidelity, spacing)
+                        else library.route(listName, plan, depart, routeWeather, routeCharacter, fidelity, filters, spacing),
+                    )
+                } else if (moreKind == Library.MoreKind.PICTURE) {
+                    if (pictureFiles.isEmpty()) error(tr("choose a picture", "elige una imagen"))
+                    val mode = when (pictureMode) {
+                        "PHOTOS" -> com.sadurni.attaccaplg.ui.art.PictureJobsDesk.Mode.PHOTOS
+                        "SCORE" -> com.sadurni.attaccaplg.ui.art.PictureJobsDesk.Mode.WHOLE
+                        else -> com.sadurni.attaccaplg.ui.art.PictureJobsDesk.Mode.MOSAIC
+                    }
+                    val prepared = com.sadurni.attaccaplg.ui.art.PictureJobsDesk.prepare(mode, pictureFiles, count ?: DEFAULT_COUNT, reading, pictureMode == "GLASS", pictureStyle.takeIf { it != "AUTO" } ?: "")
+                        ?: error(tr("the picture could not be read", "no se ha podido leer la imagen"))
+                    val made = pictureOrAlbums(library, prepared.name, prepared.energies, prepared.positivities, filters, spacing)
+                    // A mosaic or photos: the painting along the list knows its tracks (as the player has them).
+                    if (made != null && prepared.jobId != null) {
+                        com.sadurni.attaccaplg.ui.art.PictureJobsDesk.bind(prepared.jobId, made.paths.map { p -> library.root?.let { File(it, p).path } ?: p }, library.madeAlbums)
+                    }
+                    listOfNotNull(made)
+                } else listOfNotNull(
+                    // An energy curve of whole albums, when asked for.
+                    albumsFrom?.takeIf { moreKind in setOf(Library.MoreKind.RISE_AND_FALL, Library.MoreKind.WARM_UP, Library.MoreKind.WIND_DOWN) }?.let { f ->
+                        val pool = library.albumPool(f, filters).ifEmpty { error(tr("No whole albums in that list", "No hay álbumes enteros en esa lista")) }
+                        library.curveAlbums(moreKind, pool, count ?: DEFAULT_COUNT, spacing)
+                    } ?: library.more(moreKind, track, other, minutes.trim().toIntOrNull() ?: 60, list, filters, count ?: DEFAULT_COUNT, spacing),
                 )
             }
             ListKind.REORDER -> {

@@ -9,6 +9,8 @@
 <li>Herhangi bir listeyi zincirleyin, her parça bir sonrakine aksın; tüm albümler sondan başa zincirlenebilir.</li>
 <li>Herhangi bir parçadan liste: sesce en yakın parçalar, ondan başlayarak zincirlenmiş, filtrelerle (yıllar, tempo, enerji, ruh hali, vokal, süre, son zamanlarda dinlemedikleriniz).</li>
 <li>Hızlı ve rastgele listeler, enerji eğrileri, ses ailelerinizden bir seçki, bir parçadan diğerine köprü, tek parça gibi tüm albümler, belirli bir süre için liste.</li>
+<li>Yolda: siz sürerken oluşan, yola, saate ve havaya göre bir liste. Konumunuz telefondan asla çıkmaz: Attacca'nın internet erişimi yok.</li>
+<li>Bir metinden: müziğe dönüşen bir şiir, bir günlük sayfası, bir mesaj: baştan sona metnin tamamı ya da her dize veya cümle bir şarkı; Art-tacca bunları resmedebilir.</li>
 <li>Kendi koleksiyonunuzda, telefonda çalışan bir ses tanıma ağı tarafından bulunan ruh halleri ve ses aileleri.</li>
 <li>Oluşturduğu her liste için bir dahil etme listesi (izin ver veya engelle); koşullardan oluşan akıllı listeler; bitmeyen listeler.</li>
 </ul>
@@ -31,4 +33,4 @@
 
 <p>Attacca Desktop (Windows, Linux, macOS) aynı şekilde analiz eder ve kitaplığı paylaşır; Rockbox çalarlar için ve tarayıcıda listeler oluşturur.</p>
 
-<p>İzinlerin nedeni: klasörlerinizi ve çalma listelerinizi bulundukları yerden çalmak için tüm dosyalara erişim; diğer uygulamaların üzerinde görüntüleme, pil optimizasyonu olmaması ve yakındaki aygıtlar yalnızca çalar kapalıyken bir Bluetooth aygıtı bağlandığında çalmaya başlamak içindir.</p>
+<p>İzinlerin nedeni: klasörlerinizi ve çalma listelerinizi bulundukları yerden çalmak için tüm dosyalara erişim; diğer uygulamaların üzerinde görüntüleme, pil optimizasyonu olmaması ve yakındaki aygıtlar yalnızca çalar kapalıyken bir Bluetooth aygıtı bağlandığında çalmaya başlamak içindir. Konum, yalnızca Yolda açıkken ve telefondan asla çıkmaz.</p>

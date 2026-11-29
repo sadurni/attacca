@@ -162,6 +162,7 @@ class ArtPainter {
     private var peakAt = -1.0
     private var sealed = false
     private var signed = false
+    private var written = false
 
     /** The signature's touches still to write, each with when (steady clock). */
     private val signing = ArrayList<Pair<Long, ArtMark>>()
@@ -206,8 +207,19 @@ class ArtPainter {
      * A new painting of [song] on a canvas of [w] × [h], in [style]; [veil] first fades what is on
      * the canvas. [subject] COVER paints the song's cover (without one, a record), as closely as [likeness].
      */
-    fun start(song: ArtSong, w: Float, h: Float, nowMs: Long, veil: Boolean, style: ArtStyle = ArtStyle.WATERCOLOUR, subject: ArtSubject = ArtSubject.FREE, likeness: Float = this.likeness) {
+    fun start(
+        song: ArtSong,
+        w: Float,
+        h: Float,
+        nowMs: Long,
+        veil: Boolean,
+        style: ArtStyle = ArtStyle.WATERCOLOUR,
+        subject: ArtSubject = ArtSubject.FREE,
+        likeness: Float = this.likeness,
+        part: Part = Part.WHOLE,
+    ) {
         this.song = song
+        this.part = part
         chosen = style
         this.subject = subject
         this.likeness = likeness.coerceIn(0f, 1f)
@@ -244,6 +256,7 @@ class ArtPainter {
         peakAt = -1.0
         sealed = false
         signed = false
+        written = false
         signing.clear()
         heardNotes.fill(0f)
         turn = 0f
@@ -263,8 +276,10 @@ class ArtPainter {
         } else floatArrayOf(1f, 1f, 1f)
         // (The paper's grain greys it a little.)
         guide.reset(width, height, if (this.style == ArtStyle.OIL) ground else FloatArray(3) { ground[it] * 0.95f }, keep = veil)
+        // (Going on over what is painted already: the copy of the canvas starts from it.)
+        part.base?.let { guide.setModel(it) }
         if (image != null) {
-            guide.setCover(image)
+            guide.setCover(image, part.fill)
             guide.focus()?.let { (fx, fy) ->
                 focalX = fx
                 focalY = fy
@@ -426,7 +441,8 @@ class ArtPainter {
         val stretch = s.sections?.modeAt(songMs) ?: 0
         if (!washed) {
             washed = true
-            firstWashes(palette, nowMs, instant)
+            // (Going on over a painting begun by an earlier song: its first layer is there already.)
+            if (part.base == null) firstWashes(palette, nowMs, instant)
         }
         // How near the peak: the brush is drawn to the painting's centre of attention.
         val peak = s.peakMs
@@ -434,7 +450,8 @@ class ArtPainter {
         val near = exp(-(toPeak / 22_000.0)).toFloat()
         if (peak > 0 && peakAt < 0 && songMs >= peak) {
             peakAt = songMs
-            bigGesture(p, nowMs, instant)
+            // (A painting over several songs has one big gesture, in its last song.)
+            if (part.signs) bigGesture(p, nowMs, instant)
         }
 
         // The brush roams the whole canvas on a slow path of its own; the focus pulls it only near the peak.
@@ -574,15 +591,22 @@ class ArtPainter {
             }
         }
 
-        // The signature, the song's title written small beside where the seal goes, before the end.
+        // A text's words, written over what is painted (in the part's last song), from a little before its middle.
         val length = s.lengthMs
-        if (!signed && length > 20_000 && songMs > length - 9000) {
+        val words = part.words
+        if (!written && words != null && part.signs && songMs > (if (length > 20_000) length * WRITE_AT else 0.0)) {
+            written = true
+            write(words, p, nowMs, instant)
+        }
+
+        // The signature, the song's title written small beside where the seal goes, before the end.
+        if (!signed && part.signs && length > 20_000 && songMs > length - 9000) {
             signed = true
             sign(p, nowMs, instant)
         }
 
         // The seal, as the song ends.
-        if (!sealed && length > 20_000 && songMs > length - 2500) {
+        if (!sealed && part.signs && length > 20_000 && songMs > length - 2500) {
             sealed = true
             val size = minDim * 0.032f
             val m = minDim * 0.05f
@@ -936,6 +960,55 @@ class ArtPainter {
         }
     }
 
+    /**
+     * [t] written over the whole canvas in the style's own line, row by row of its ink, line after
+     * line over [WRITE_MS] (at once, [instant]): a text's words, legible over the colour.
+     */
+    private fun write(t: ArtCover, p: ArtPalette, nowMs: Long, instant: Boolean) {
+        val px = min(width / t.w.toFloat(), height / t.h.toFloat())
+        val left = (width - t.w * px) / 2
+        val top = (height - t.h * px) / 2
+        val kind = when (style) {
+            ArtStyle.OIL -> ArtMark.OIL
+            ArtStyle.PEN -> ArtMark.PEN
+            else -> ArtMark.INK
+        }
+        val c = when (style) {
+            ArtStyle.PEN -> penColour
+            ArtStyle.OIL -> mixed(p.ink, p.main, 0.25f)
+            else -> p.ink
+        }
+        val w = px * 1.1f
+        val out = ArrayList<Pair<Long, ArtMark>>()
+        // Written as one writes: the lines of ink from top to bottom, each left to right.
+        var ink = 0
+        for (v in t.argb) if (((v ushr 24) and 0xff) >= 128) ink++
+        var done = 0
+        for (j in 0 until t.h) {
+            val y = top + (j + 0.5f) * px
+            var i = 0
+            while (i < t.w) {
+                if (((t.argb[j * t.w + i] ushr 24) and 0xff) < 128) {
+                    i++
+                    continue
+                }
+                val i0 = i
+                while (i < t.w && ((t.argb[j * t.w + i] ushr 24) and 0xff) >= 128) i++
+                val x0 = left + i0 * px + w / 2
+                val x1 = max(x0 + px * 0.2f, left + i * px - w / 2)
+                val mk = ArtMark(kind, (x0 + x1) / 2, y, (x1 - x0) / 2 + w / 2, w / 2, 0f, c[0], c[1], c[2], 0.9f, rnd.nextFloat(), nowMs, 0)
+                done += i - i0
+                out.add(nowMs + ((done / ink.coerceAtLeast(1).toFloat()) * WRITE_MS).toLong() to mk)
+            }
+        }
+        if (instant) {
+            for ((_, mk) in out) emit(mk, instant = true)
+        } else {
+            signing.addAll(out)
+            signing.sortBy { it.first }
+        }
+    }
+
     // ---------- Painting the cover ----------
 
     /** A touch where the cover is still missing: a stroke of the style (a small blot early on, in watercolour). */
@@ -991,8 +1064,40 @@ class ArtPainter {
     /** How far through the song, 0 … 1 (a song of unknown length: as if four minutes). */
     private fun progress(): Float {
         val length = song?.lengthMs ?: 0L
-        return (songAt / (if (length > 20_000) length.toDouble() else 240_000.0)).toFloat().coerceIn(0f, 1f)
+        val own = (songAt / (if (length > 20_000) length.toDouble() else 240_000.0)).toFloat().coerceIn(0f, 1f)
+        // (A painting over several songs: this song's share of the way from big touches to fine ones.)
+        return (part.from + own * part.span).coerceIn(0f, 1f)
     }
+
+    /**
+     * What this painting is of a larger one: the whole of it (a song's own painting), or a part (a
+     * mosaic's tile: the picture filling the canvas, no seal or signature; a photo painted over
+     * several songs: its share of the way from big touches to fine ones, going on over [base]).
+     */
+    class Part(
+        /** How much of the canvas the picture takes (1: all of it, a tile meeting the next). */
+        val fill: Float = 0.94f,
+        /** Where this song's way from big touches to fine ones starts and how much of it it takes. */
+        val from: Float = 0f,
+        val span: Float = 1f,
+        /** What is on the canvas already (its pigment, top row first), or null. */
+        val base: ArtCover? = null,
+        /** The seal and the signature at its end. */
+        val signs: Boolean = true,
+        /**
+         * Words to write over the whole canvas in the style's ink (a text's part: its ink as the
+         * picture's opaque pixels, the picture taking the canvas' shape), or null.
+         */
+        val words: ArtCover? = null,
+    ) {
+        companion object {
+            val WHOLE = Part()
+        }
+    }
+
+    /** What this painting is of a larger one. */
+    var part: Part = Part.WHOLE
+        private set
 
     /** Painting the cover: big touches first, finer and finer to the end (more so, the closer it is to follow). */
     private fun sizeFactor(): Float {
@@ -1035,6 +1140,9 @@ class ArtPainter {
             a = alpha + (pa - alpha) * k
         }
         if (!guide.inside(x, y)) a *= 0.55f
+        // A painting over several songs: each lays lighter (pigments that multiply darken with every
+        // layer), the dark lines most of all.
+        if (part.span < 1f) a *= if (darkLine) 0.55f else 0.75f
         return ArtMark(kind, x, y, sx, sy, angle, col[0], col[1], col[2], a, rnd.nextFloat(), bornMs, growMs)
     }
 
@@ -1121,6 +1229,10 @@ class ArtPainter {
         private const val SIGN_HEIGHT = 0.03f
         private const val SIGN_LINE_PX = 30f
         private const val SIGN_MS = 2500f
+
+        /** A text's words are written from this much of the song on, over this long (ms). */
+        private const val WRITE_AT = 0.4
+        private const val WRITE_MS = 25_000f
         private const val CATCH_STEP = 60.0
 
         /** How many kinds of ballpoint scribble there are. */

@@ -412,6 +412,157 @@ class ListGenerator(
     }
 
     /**
+     * Tracks following a picture: one for each of [energy] and [positivity] (0 … 1, as the
+     * collection's percentiles), in their order, each near its tone and, as much as [fidelity]
+     * (0 … 1) leaves, near the one before in likeness and leading well into it; no track twice, no
+     * artist again within [artistSpacing]. Fewer when the collection has fewer tracks.
+     */
+    fun followTones(
+        energy: List<Float>,
+        positivity: List<Float>,
+        fidelity: Float,
+        filters: ChainFilters,
+        artistSpacing: Int,
+        isCancelled: () -> Boolean = { false },
+    ): List<String>? {
+        val k = classification
+        val members = candidates.indices.filter { passes(it, filters) }
+        if (members.isEmpty()) return emptyList()
+        val rnd = kotlin.random.Random(energy.hashCode() * 31 + positivity.hashCode())
+        val typical = List(200) { k.distance(members.random(rnd), members.random(rnd)) }.sorted()[100].coerceAtLeast(1e-6f)
+        // The picture's weight against the chaining's: closer to the picture, the more it is followed.
+        val toneWeight = 0.5f + 2.5f * fidelity.coerceIn(0f, 1f)
+        val n = minOf(energy.size, positivity.size, members.size)
+        val path = ArrayList<Int>(n)
+        val used = HashSet<Int>()
+        while (path.size < n) {
+            if (isCancelled()) return null
+            val te = energy[path.size]
+            val tp = positivity[path.size]
+            val recent = path.takeLast(artistSpacing.coerceAtLeast(0)).mapTo(HashSet()) { artistKeyOf(it) }
+            val last = path.lastOrNull()
+            var best = -1
+            var bestCost = Float.MAX_VALUE
+            for (pass in 0..1) {
+                for (i in members) {
+                    if (i in used) continue
+                    if (pass == 0 && artistKeyOf(i).let { it.isNotEmpty() && it in recent }) continue
+                    val tone = (abs(k.energy[i] - te) + abs(k.positivity[i] - tp)) / ENERGY_STEP * toneWeight
+                    val chain = if (last == null) 0f else k.distance(last, i) / typical + (1f - link(last, i)) * LINK_WEIGHT
+                    // (A touch of chance among near equals, the same picture making the same list.)
+                    val cost = tone + chain + rnd.nextFloat() * 0.05f
+                    if (cost < bestCost) {
+                        bestCost = cost
+                        best = i
+                    }
+                }
+                if (best >= 0) break
+            }
+            if (best < 0) break
+            path.add(best)
+            used.add(best)
+        }
+        return path.map { candidates[it].id }
+    }
+
+    /**
+     * The next track on the road: the one nearest the tone [energy], [positivity] (percentiles) and,
+     * as much as [fidelity] leaves, leading well from [lastId] (null: the first); not one of
+     * [filters]' excluded, no artist of the last [recent] tracks within [artistSpacing]; about
+     * [wantMs] long when given (the last song of a route, to end with it). Null when nothing is left.
+     */
+    fun nextTone(
+        lastId: String?,
+        recent: List<String>,
+        energy: Float,
+        positivity: Float,
+        fidelity: Float,
+        filters: ChainFilters,
+        artistSpacing: Int,
+        wantMs: Long = 0L,
+    ): String? {
+        val members = candidates.indices.filter { passes(it, filters) }
+        if (members.isEmpty()) return null
+        val last = lastId?.let(::indexOf)?.takeIf { it >= 0 }
+        val recentArtists = recent.takeLast(artistSpacing.coerceAtLeast(0)).mapNotNull { indexOf(it).takeIf { i -> i >= 0 } }.mapTo(HashSet()) { artistKeyOf(it) }
+        val used = recent.mapNotNull { indexOf(it).takeIf { i -> i >= 0 } }.toHashSet()
+        val rnd = kotlin.random.Random(System.nanoTime())
+        val typical = typicalDistance(members, rnd)
+        return pickTone(members, used, recentArtists, last, energy, positivity, fidelity, typical, rnd, wantMs)?.let { candidates[it].id }
+    }
+
+    /**
+     * Tracks following tones along a time: [toneAt] the tone [elapsedMs] into it, until [totalMs]
+     * are filled (each track its own length; 4 minutes when unknown): a drive read ahead.
+     */
+    fun followTimeline(
+        toneAt: (elapsedMs: Long) -> Pair<Float, Float>,
+        totalMs: Long,
+        fidelity: Float,
+        filters: ChainFilters,
+        artistSpacing: Int,
+        isCancelled: () -> Boolean = { false },
+    ): List<String>? {
+        val members = candidates.indices.filter { passes(it, filters) }
+        if (members.isEmpty()) return emptyList()
+        val rnd = kotlin.random.Random(totalMs * 31 + members.size)
+        val typical = typicalDistance(members, rnd)
+        val path = ArrayList<Int>()
+        val used = HashSet<Int>()
+        var elapsed = 0L
+        while (elapsed < totalMs && path.size < members.size) {
+            if (isCancelled()) return null
+            // The tone at the middle of a usual track from here.
+            val (te, tp) = toneAt(elapsed + UNKNOWN_LENGTH_MS / 2)
+            val recent = path.takeLast(artistSpacing.coerceAtLeast(0)).mapTo(HashSet()) { artistKeyOf(it) }
+            val best = pickTone(members, used, recent, path.lastOrNull(), te, tp, fidelity, typical, rnd) ?: break
+            path.add(best)
+            used.add(best)
+            elapsed += candidates[best].durationMs.takeIf { it > 0 } ?: UNKNOWN_LENGTH_MS
+        }
+        return path.map { candidates[it].id }
+    }
+
+    private fun typicalDistance(members: List<Int>, rnd: kotlin.random.Random): Float =
+        List(200) { classification.distance(members.random(rnd), members.random(rnd)) }.sorted()[100].coerceAtLeast(1e-6f)
+
+    /** The member nearest the tone and leading well from [last] (see [followTones]); null when none is left. */
+    private fun pickTone(
+        members: List<Int>,
+        used: Set<Int>,
+        recentArtists: Set<String>,
+        last: Int?,
+        te: Float,
+        tp: Float,
+        fidelity: Float,
+        typical: Float,
+        rnd: kotlin.random.Random,
+        wantMs: Long = 0L,
+    ): Int? {
+        val k = classification
+        val toneWeight = 0.5f + 2.5f * fidelity.coerceIn(0f, 1f)
+        for (pass in 0..1) {
+            var best = -1
+            var bestCost = Float.MAX_VALUE
+            for (i in members) {
+                if (i in used || i == last) continue
+                if (pass == 0 && artistKeyOf(i).let { it.isNotEmpty() && it in recentArtists }) continue
+                val tone = (abs(k.energy[i] - te) + abs(k.positivity[i] - tp)) / ENERGY_STEP * toneWeight
+                val chain = if (last == null) 0f else k.distance(last, i) / typical + (1f - link(last, i)) * LINK_WEIGHT
+                // (A length wanted: a minute off weighs about as much as a step of tone.)
+                val length = if (wantMs > 0 && candidates[i].durationMs > 0) abs(candidates[i].durationMs - wantMs) / 60_000f * 1.5f else 0f
+                val cost = tone + chain + length + rnd.nextFloat() * 0.05f
+                if (cost < bestCost) {
+                    bestCost = cost
+                    best = i
+                }
+            }
+            if (best >= 0) return best
+        }
+        return null
+    }
+
+    /**
      * The tracks of [ids] from the start that fill about [minutes] (a list for a set time made of a
      * longer one in its order: an energy curve to fall asleep or to wake up).
      */
@@ -685,6 +836,102 @@ class ListGenerator(
         return order.flatMap { albums[it] }.map { candidates[it].id }
     }
 
+    // region Whole albums
+
+    /** A whole album: its tracks in order (indices), its artist, its mean tone and length. */
+    class Album(val tracks: List<Int>, val artist: String, val energy: Float, val positivity: Float, val durationMs: Long) {
+        val first: Int get() = tracks.first()
+        val last: Int get() = tracks.last()
+    }
+
+    /** [groups] (each an album's tracks in order) as albums: [artistOf] its artist; the mean of its tracks' tones. */
+    fun albumsOf(groups: List<List<Int>>, artistOf: (List<Int>) -> String): List<Album> = groups.filter { it.isNotEmpty() }.map { g ->
+        Album(
+            g, artistOf(g).trim().lowercase(),
+            g.map { classification.energy[it] }.average().toFloat(),
+            g.map { classification.positivity[it] }.average().toFloat(),
+            g.sumOf { candidates[it].durationMs.takeIf { d -> d > 0 } ?: UNKNOWN_LENGTH_MS },
+        )
+    }
+
+    /** The artist spacing [asked] in albums, as far as [albums]' artists allow (so the list can go on). */
+    fun albumSpacing(albums: List<Album>, asked: Int): Int = minOf(asked.coerceAtLeast(0), (albums.map { it.artist }.toSet().size - 1).coerceAtLeast(0))
+
+    /**
+     * The album nearest the tone [te], [tp] (as much as [fidelity] says, [positivityWeight] how
+     * much the positivity counts) and leading well from track [last]: not one of [used], no artist
+     * of [recent] (when one is left); about [wantMs] long when given. Its index, or null.
+     */
+    fun pickAlbum(
+        albums: List<Album>,
+        used: Set<Int>,
+        recent: Collection<String>,
+        last: Int?,
+        te: Float,
+        tp: Float,
+        fidelity: Float,
+        wantMs: Long = 0L,
+        positivityWeight: Float = 1f,
+    ): Int? {
+        val toneWeight = 0.5f + 2.5f * fidelity.coerceIn(0f, 1f)
+        for (pass in 0..1) {
+            var best = -1
+            var bestCost = Float.MAX_VALUE
+            for ((i, a) in albums.withIndex()) {
+                if (i in used) continue
+                if (pass == 0 && a.artist.isNotEmpty() && a.artist in recent) continue
+                val tone = (abs(a.energy - te) + positivityWeight * abs(a.positivity - tp)) / ENERGY_STEP * toneWeight
+                val chain = if (last == null) 0f else (1f - link(last, a.first)) * LINK_WEIGHT
+                val length = if (wantMs > 0) abs(a.durationMs - wantMs) / 60_000f * 0.25f else 0f
+                val cost = tone + chain + length
+                if (cost < bestCost) {
+                    bestCost = cost
+                    best = i
+                }
+            }
+            if (best >= 0) return best
+        }
+        return null
+    }
+
+    /** One album for each tone of [energy], [positivity], in order (see [pickAlbum]); each album's track ids. */
+    fun albumsByTones(albums: List<Album>, energy: List<Float>, positivity: List<Float>, fidelity: Float, artistSpacing: Int, positivityWeight: Float = 1f): List<List<String>> {
+        val spacing = albumSpacing(albums, artistSpacing)
+        val out = ArrayList<Album>()
+        val used = HashSet<Int>()
+        for (k in 0 until minOf(energy.size, positivity.size, albums.size)) {
+            val recent = out.takeLast(spacing).map { it.artist }
+            val i = pickAlbum(albums, used, recent, out.lastOrNull()?.last, energy[k], positivity[k], fidelity, positivityWeight = positivityWeight) ?: break
+            used.add(i)
+            out.add(albums[i])
+        }
+        return out.map { a -> a.tracks.map { candidates[it].id } }
+    }
+
+    /** Albums following tones along a time ([toneAt] the tone that far in) until [totalMs] are about filled; each album's track ids. */
+    fun albumsTimeline(albums: List<Album>, toneAt: (elapsedMs: Long) -> Pair<Float, Float>, totalMs: Long, fidelity: Float, artistSpacing: Int, positivityWeight: Float = 1f): List<List<String>> {
+        val spacing = albumSpacing(albums, artistSpacing)
+        val out = ArrayList<Album>()
+        val used = HashSet<Int>()
+        var elapsed = 0L
+        while (elapsed < totalMs && out.size < albums.size) {
+            val left = totalMs - elapsed
+            // (The tone at the middle of a usual album from here; the last one as long as what is left.)
+            val (te, tp) = toneAt(elapsed + minOf(left, ALBUM_LENGTH_MS) / 2)
+            val recent = out.takeLast(spacing).map { it.artist }
+            val want = if (left < ALBUM_LENGTH_MS * 3 / 2) left else 0L
+            val i = pickAlbum(albums, used, recent, out.lastOrNull()?.last, te, tp, fidelity, want, positivityWeight) ?: break
+            // Past the end by more than half the album: better without it.
+            if (out.isNotEmpty() && albums[i].durationMs / 2 > left) break
+            used.add(i)
+            out.add(albums[i])
+            elapsed += albums[i].durationMs
+        }
+        return out.map { a -> a.tracks.map { candidates[it].id } }
+    }
+
+    // endregion
+
     /** How well track [a]'s end leads into [b]'s start (0 … 1; 0 without analysed edges). */
     private fun link(a: Int, b: Int): Float {
         val x = candidates[a]
@@ -754,6 +1001,12 @@ class ListGenerator(
         /** Energy curves: where the rise turns, and the energy step that weighs like a typical distance. */
         private const val PEAK_AT = 0.65f
         private const val ENERGY_STEP = 0.1f
+
+        /** A track of unknown length counts as this long. */
+        private const val UNKNOWN_LENGTH_MS = 240_000L
+
+        /** A usual album's length, for reading tones ahead. */
+        private const val ALBUM_LENGTH_MS = 2_700_000L
 
         /** Energy curves: a link from perfect to none weighs like this many energy steps. */
         private const val LINK_WEIGHT = 2f

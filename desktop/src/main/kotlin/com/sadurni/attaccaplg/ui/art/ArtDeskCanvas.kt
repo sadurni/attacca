@@ -67,22 +67,44 @@ class ArtDeskCanvas {
         viewH: Int,
         subject: ArtSubject = ArtSubject.FREE,
         likeness: Float = 1f,
+        /** A part of a larger painting this song paints (a mosaic's tile or piece, a photo), or null. */
+        part: PictureJobsDesk.Part? = null,
+        /** Paint the song whole at once (a place whose song played with Art-tacca closed). */
+        complete: Boolean = false,
+        /** A mosaic's tile shown close (else the whole mosaic round it), and how its tiles still to paint look. */
+        close: Boolean = false,
+        hint: String = "SOFT",
+        /** A part's painting handed on as its song ends: the part, the painting, its pigment alone, painted to the end. */
+        onPart: (PictureJobsDesk.Part, Image, Image?, Boolean) -> Unit = { _, _, _, _ -> },
         onFinished: (Image, String) -> Unit,
     ): Image? {
         painter.likeness = likeness
-        if (song != null && (song.id != painter.song?.id || style != painter.chosen || subject != painter.subject)) newPainting(song, nowMs, style, paintOver, viewW, viewH, onFinished, subject)
+        val view = part?.takeIf { song != null && it.songId == song.id }
+        // A painting along a list in one style: that one.
+        val style = view?.style ?: style
+        // (A part paints its picture as a cover: compared with the subject set, it would start again every frame.)
+        val subject = if (view != null) ArtSubject.COVER else subject
+        if (song != null && (song.id != painter.song?.id || style != painter.chosen || subject != painter.subject || view?.place != painting?.place || view?.jobId != painting?.jobId)) {
+            newPainting(song, nowMs, style, paintOver, viewW, viewH, onFinished, subject, view, onPart)
+        }
         if (painter.song == null) return null
-        // The painting takes the window's shape when it changes much: laid out again.
+        // The painting takes the window's shape when it changes much: laid out again (not a part: it keeps its own).
         val (w, h) = canvasSizeFor(viewW, viewH)
         val rc = canvasW / canvasH.toFloat()
         val rs = w / h.toFloat()
-        if (max(rc / rs, rs / rc) > 1.25f) {
+        if (painting == null && max(rc / rs, rs / rc) > 1.25f) {
             painter.resize(w.toFloat(), h.toFloat())
             clearSprites()
             makeCanvas(w, h)
             repaint(nowMs)
         }
-        painter.frame(nowMs, max(0.0, songMs), playing && songMs >= 0, level, low, high, onsetAtMs, notes)
+        // A song to paint whole at once: all of it in this frame (from its shape).
+        if (!complete) completedFor = null
+        val current = painter.song
+        val completing = complete && current != null && completedFor != current.id
+        val atMs = if (completing) (current!!.lengthMs.takeIf { it > 20_000 } ?: 240_000L).toDouble() else songMs
+        if (completing) completedFor = current!!.id
+        painter.frame(nowMs, max(0.0, atMs), completing || (playing && songMs >= 0), level, low, high, onsetAtMs, notes)
         pending.clear()
         painter.takeDried(pending)
         val c = canvas?.canvas ?: return null
@@ -96,7 +118,61 @@ class ArtDeskCanvas {
                 drawMark(c, m, nowMs, wet = false)
             }
         }
-        return picture(nowMs, withWet = true)
+        val shown = picture(nowMs, withWet = true) ?: return null
+        val part0 = painting
+        if (part0 != null && part0.mosaic && !close) return composed(shown, part0, viewW, viewH, hint).also { shown.close() }
+        return shown
+    }
+
+    /** The part being painted (see [frame]'s part), or null. */
+    var painting: PictureJobsDesk.Part? = null
+        private set
+
+    /** The song last painted whole at once. */
+    private var completedFor: String? = null
+
+    /** Whether the part being painted reached its song's end. */
+    private fun whole(): Boolean {
+        val len = painter.song?.lengthMs ?: 0L
+        return completedFor != null || (len > 0 && painter.paintedMs >= len - 15_000L)
+    }
+
+    /** The part as it is now (the list ended): handed on to [onPart] (painted to its end or not). */
+    fun handPart(nowMs: Long, onPart: (PictureJobsDesk.Part, Image, Image?, Boolean) -> Unit) {
+        val p = painting ?: return
+        val pic = picture(nowMs, withWet = false) ?: return
+        onPart(p, pic, canvas?.makeImageSnapshot(), whole())
+    }
+
+    /** The mosaic so far fitted in a view [viewW] × [viewH], the tile [shown] in its place (only its piece, stained glass). */
+    private fun composed(shown: Image, part: PictureJobsDesk.Part, viewW: Int, viewH: Int, hint: String): Image {
+        val k0 = min(1f, 1600f / max(viewW, viewH))
+        val vw = max(1, (viewW * k0).toInt())
+        val vh = max(1, (viewH * k0).toInt())
+        val s = Surface.makeRasterN32Premul(vw, vh)
+        val c = s.canvas
+        c.clear(0xFF1C1B19.toInt())
+        val job = PictureJobsDesk.current()
+        val m = job?.let { PictureJobsDesk.mosaic(it, hint) }
+        if (m == null) {
+            c.drawImageRect(shown, Rect.makeWH(shown.width.toFloat(), shown.height.toFloat()), Rect.makeWH(vw.toFloat(), vh.toFloat()), SamplingMode.LINEAR, null, true)
+            return s.makeImageSnapshot().also { s.close() }
+        }
+        val k = min(vw / m.width.toFloat(), vh / m.height.toFloat())
+        val mw = m.width * k
+        val mh = m.height * k
+        val x0 = (vw - mw) / 2
+        val y0 = (vh - mh) / 2
+        val snap = m.makeImageSnapshot()
+        c.drawImageRect(snap, Rect.makeWH(m.width.toFloat(), m.height.toFloat()), Rect.makeXYWH(x0, y0, mw, mh), SamplingMode.LINEAR, null, true)
+        snap.close()
+        val box = part.tile ?: floatArrayOf(0f, 0f, 1f, 1f)
+        c.save()
+        c.translate(x0, y0)
+        part.piece?.let { c.clipPath(PictureJobsDesk.pathOf(it, mw.toInt(), mh.toInt()), true) }
+        c.drawImageRect(shown, Rect.makeWH(shown.width.toFloat(), shown.height.toFloat()), Rect.makeLTRB(box[0] * mw, box[1] * mh, box[2] * mw, box[3] * mh), SamplingMode.LINEAR, null, true)
+        c.restore()
+        return s.makeImageSnapshot().also { s.close() }
     }
 
     /** The painting as it is now (paper, canvas and wet marks), at the canvas's size. */
@@ -113,7 +189,18 @@ class ArtDeskCanvas {
         return shown.makeImageSnapshot()
     }
 
-    private fun newPainting(song: ArtSong, nowMs: Long, style: ArtStyle, paintOver: Boolean, viewW: Int, viewH: Int, onFinished: (Image, String) -> Unit, subject: ArtSubject) {
+    private fun newPainting(
+        song: ArtSong,
+        nowMs: Long,
+        style: ArtStyle,
+        paintOver: Boolean,
+        viewW: Int,
+        viewH: Int,
+        onFinished: (Image, String) -> Unit,
+        subject: ArtSubject,
+        view: PictureJobsDesk.Part? = null,
+        onPart: (PictureJobsDesk.Part, Image, Image?, Boolean) -> Unit = { _, _, _, _ -> },
+    ) {
         val old = painter.song
         val cs = canvas
         if (old != null && cs != null) {
@@ -121,9 +208,25 @@ class ArtDeskCanvas {
             pending.clear()
             painter.takeDried(pending)
             for (m in pending) if (!early.remove(keyOf(m))) drawMark(cs.canvas, m, nowMs, wet = false)
-            if (painter.history.size > 12) picture(nowMs, withWet = false)?.let { onFinished(it, old.id) }
+            val was = painting
+            if (was != null) picture(nowMs, withWet = false)?.let { onPart(was, it, cs.makeImageSnapshot(), whole()) }
+            else if (painter.history.size > 12) picture(nowMs, withWet = false)?.let { onFinished(it, old.id) }
         }
         clearSprites()
+        if (view != null) {
+            // A part of a larger painting: the canvas in its shape, going on over what it has.
+            painting = view
+            base = view.base
+            early.clear()
+            val w = if (view.aspect >= 1f) PART_SIDE else max(1, (PART_SIDE * view.aspect).toInt())
+            val h = if (view.aspect >= 1f) max(1, (PART_SIDE / view.aspect).toInt()) else PART_SIDE
+            val signed = if (view.part.signs) song.withImage(view.target) else song.withImage(view.target, titleImage = null)
+            painter.start(signed, w.toFloat(), h.toFloat(), nowMs, veil = false, style = style, subject = ArtSubject.COVER, part = view.part)
+            makeCanvas(w, h)
+            repaint(nowMs)
+            return
+        }
+        painting = null
         base = if (paintOver && old != null && cs != null) cs.makeImageSnapshot() else null
         early.clear()
         val (w, h) = canvasSizeFor(viewW, viewH)
@@ -305,6 +408,9 @@ class ArtDeskCanvas {
     companion object {
         /** The canvas's longest side, pixels (drawn by the processor). */
         const val MAX_SIDE = 1280f
+
+        /** A part of a larger painting is painted this many pixels its longer way. */
+        const val PART_SIDE = 1024
         const val GRAIN = 700f
 
         private const val NOISE = """

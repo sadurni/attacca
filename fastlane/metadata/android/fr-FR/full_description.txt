@@ -9,6 +9,8 @@
 <li>Enchaînez n'importe quelle liste pour que chaque titre mène au suivant ; les albums entiers aussi, de la fin de l'un au début de l'autre.</li>
 <li>Une liste à partir de n'importe quel titre : les plus proches par le son, enchaînés depuis celui-ci, avec des filtres (années, tempo, énergie, ambiance, voix, durée, ce que vous n'avez pas écouté récemment).</li>
 <li>Listes rapides et aléatoires, courbes d'énergie, un échantillon de vos familles sonores, un pont d'un titre à un autre, des albums entiers comme un seul, une liste pour une durée donnée.</li>
+<li>En route: une liste qui se fait pendant que vous conduisez, selon la route, l'heure et la météo. Votre position ne quitte jamais le téléphone : Attacca n'a pas accès à internet.</li>
+<li>À partir d'un texte: un poème, une page de journal, un message mis en musique : le texte entier du début à la fin, ou chaque vers ou phrase un morceau, qu'Art-tacca peut peindre.</li>
 <li>Ambiances et familles sonores trouvées dans votre propre collection par un réseau de reconnaissance sonore qui tourne sur le téléphone.</li>
 <li>Une liste d'inclusion (autoriser ou bloquer) pour chaque liste créée ; des listes intelligentes selon des conditions ; des listes sans fin.</li>
 </ul>
@@ -31,4 +33,4 @@
 
 <p>Attacca Desktop (Windows, Linux, macOS) analyse de la même façon, partage la bibliothèque et crée des listes pour les lecteurs Rockbox et dans le navigateur.</p>
 
-<p>Pourquoi ces autorisations : accès à tous les fichiers, pour lire vos dossiers et listes là où ils se trouvent ; affichage par-dessus les autres applis, pas d'optimisation de la batterie et appareils à proximité, uniquement pour lancer la lecture quand un appareil Bluetooth se connecte alors que le lecteur est fermé.</p>
+<p>Pourquoi ces autorisations : accès à tous les fichiers, pour lire vos dossiers et listes là où ils se trouvent ; affichage par-dessus les autres applis, pas d'optimisation de la batterie et appareils à proximité, uniquement pour lancer la lecture quand un appareil Bluetooth se connecte alors que le lecteur est fermé. Position, seulement quand « En route » est actif, et elle ne quitte jamais le téléphone.</p>

@@ -9,6 +9,8 @@
 <li>Encadeie qualquer lista para que cada faixa leve à próxima; álbuns inteiros podem ser encadeados do fim ao início.</li>
 <li>Uma lista a partir de qualquer faixa: as faixas mais próximas no som, encadeadas a partir dela, com filtros (anos, andamento, energia, clima, voz, duração, o que você não ouve há tempo).</li>
 <li>Listas rápidas e aleatórias, curvas de energia, uma amostra das suas famílias de som, uma ponte de uma faixa a outra, álbuns inteiros como se fossem um, uma lista para um tempo determinado.</li>
+<li>Na estrada: uma lista que vai se formando enquanto você dirige, conforme a estrada, a hora e o tempo. Sua localização nunca sai do celular: o Attacca não tem acesso à internet.</li>
+<li>A partir de um texto: um poema, uma página de diário, uma mensagem transformados em música: o texto inteiro do começo ao fim, ou cada verso ou frase uma música, que o Art-tacca pode pintar.</li>
 <li>Climas e famílias de som encontrados na sua própria coleção por uma rede de reconhecimento de som que roda no celular.</li>
 <li>Uma lista de inclusão (permitir ou bloquear) para cada lista que ele cria; listas inteligentes feitas a partir de condições; listas infinitas.</li>
 </ul>
@@ -31,4 +33,4 @@
 
 <p>O Attacca Desktop (Windows, Linux, macOS) analisa da mesma forma e compartilha a biblioteca, e cria listas para players Rockbox e no navegador.</p>
 
-<p>Por que as permissões: acesso a todos os arquivos, para tocar suas pastas e playlists onde estão; exibição sobre outros apps, sem otimização de bateria e dispositivos por perto, apenas para começar a tocar quando um dispositivo Bluetooth se conecta com o player fechado.</p>
+<p>Por que as permissões: acesso a todos os arquivos, para tocar suas pastas e playlists onde estão; exibição sobre outros apps, sem otimização de bateria e dispositivos por perto, apenas para começar a tocar quando um dispositivo Bluetooth se conecta com o player fechado. Localização, só enquanto “Na estrada” está ativo, e ela nunca sai do celular.</p>

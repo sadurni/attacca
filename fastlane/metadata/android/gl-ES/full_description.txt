@@ -9,6 +9,8 @@
 <li>Encadea calquera lista para que cada tema leve ao seguinte; tamén álbums enteiros, do final dun ao principio do outro.</li>
 <li>Unha lista desde calquera tema: os máis parecidos en son, encadeados desde el, con filtros (anos, tempo, enerxía, estado de ánimo, voz, duración, o que non escoitaches ultimamente).</li>
 <li>Listas rápidas e ao chou, curvas de enerxía, unha mostra das túas familias de son, un camiño dun tema a outro, álbums enteiros coma un só, unha lista para un tempo.</li>
+<li>En ruta: unha lista que se vai formando mentres conduces, segundo a estrada, a hora e o tempo. A túa localización non sae nunca do móbil: Attacca non ten acceso a internet.</li>
+<li>Desde un texto: un poema, unha páxina de diario, unha mensaxe convertidos en música: o texto enteiro de principio a fin, ou cada verso ou frase unha canción, que Art-tacca pode pintar.</li>
 <li>Estados de ánimo e familias de son atopados na túa propia colección por unha rede de recoñecemento de son que funciona no móbil.</li>
 <li>Unha lista de inclusión (permitir ou bloquear) para todas as listas que fai; listas intelixentes por condicións; listas que non se acaban.</li>
 </ul>
@@ -31,4 +33,4 @@
 
 <p>Attacca Desktop (Windows, Linux, macOS) analiza igual e comparte a biblioteca, e fai listas para reprodutores con Rockbox e no navegador.</p>
 
-<p>Por que os permisos: acceso a todos os arquivos, para reproducir os teus cartafoles e listas onde están; amosar sobre outras apps, sen optimización de batería e dispositivos próximos, só para comezar a soar cando se conecta un dispositivo Bluetooth co reprodutor pechado.</p>
+<p>Por que os permisos: acceso a todos os arquivos, para reproducir os teus cartafoles e listas onde están; amosar sobre outras apps, sen optimización de batería e dispositivos próximos, só para comezar a soar cando se conecta un dispositivo Bluetooth co reprodutor pechado. Localización, só mentres «En ruta» está activo, e nunca sae do móbil.</p>

@@ -253,7 +253,7 @@ private fun CoverageHint(collection: ChainLists.Collection) {
 
 /** Loads the classified collection; shows a spinner meanwhile. */
 @Composable
-private fun rememberCollection(extra: String?): Pair<Boolean, ChainLists.Collection?> {
+internal fun rememberCollection(extra: String?): Pair<Boolean, ChainLists.Collection?> {
     val context = LocalContext.current
     var loading by remember { mutableStateOf(true) }
     var collection by remember { mutableStateOf<ChainLists.Collection?>(null) }

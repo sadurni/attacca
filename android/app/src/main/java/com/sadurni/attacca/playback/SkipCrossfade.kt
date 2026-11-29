@@ -39,6 +39,15 @@ class SkipCrossfade(
     private var ahead: AheadDecoder? = null
     private var aheadPeriod: Any? = null
 
+    /** A blend planned for the end of the playing track (a joint decided while it plays), ms; 0: none. Kept decoded ahead too. */
+    @Volatile var plannedMs = 0
+
+    /** The next blend's length instead of a skip's (that planned joint, when it comes). Main thread. */
+    var nextBlendMs: Int? = null
+
+    /** How long the next blend lasts: the planned one's, else a skip's. */
+    fun wantedMs(): Int = nextBlendMs ?: lengthMs()
+
     init {
         scope.launch {
             while (isActive) {
@@ -130,7 +139,7 @@ class SkipCrossfade(
     /** Keeps the next seconds of the playing track decoded, from where it is heard. Main thread. */
     private suspend fun keepAhead() {
         val item = player.currentMediaItem
-        val length = lengthMs()
+        val length = maxOf(lengthMs(), plannedMs)
         if (item == null || length <= 0 || item.mediaId.contains("://")) {
             closeAhead()
             return
@@ -170,7 +179,7 @@ class SkipCrossfade(
      */
     fun prepare(dipMs: Int, cancelled: () -> Boolean, onReady: (Boolean) -> Unit) {
         val item = player.currentMediaItem
-        val length = lengthMs()
+        val length = nextBlendMs?.also { nextBlendMs = null } ?: lengthMs()
         if (item == null || length <= 0 || item.mediaId.contains("://")) {
             onReady(false)
             return

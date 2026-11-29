@@ -9,6 +9,8 @@
 <li>Înlănțuie orice listă astfel încât fiecare piesă să ducă în următoarea; albume întregi pot fi înlănțuite de la sfârșit la început.</li>
 <li>O listă pornind de la orice piesă: cele mai apropiate piese ca sunet, înlănțuite de la ea, cu filtre (ani, tempo, energie, stare de spirit, voce, durată, ce nu ai mai ascultat de curând).</li>
 <li>Liste rapide și aleatorii, curbe de energie, un eșantion al familiilor tale de sunet, o punte de la o piesă la alta, albume întregi ca una singură, o listă pentru un timp stabilit.</li>
+<li>La drum: o listă care se formează în timp ce conduci, după drum, oră și vreme. Locația ta nu părăsește niciodată telefonul: Attacca nu are acces la internet.</li>
+<li>Dintr-un text: o poezie, o pagină de jurnal, un mesaj transformate în muzică: tot textul de la început la sfârșit sau fiecare vers ori frază o piesă, pe care Art-tacca o poate picta.</li>
 <li>Stări de spirit și familii de sunet găsite în propria ta colecție de o rețea de recunoaștere a sunetului care rulează pe telefon.</li>
 <li>O listă de includere (permite sau blochează) pentru fiecare listă pe care o creează; liste inteligente create din condiții; liste fără sfârșit.</li>
 </ul>
@@ -31,4 +33,4 @@
 
 <p>Attacca Desktop (Windows, Linux, macOS) analizează în același fel și partajează biblioteca, și creează liste pentru playere Rockbox și în browser.</p>
 
-<p>De ce permisiunile: acces la toate fișierele, pentru a reda dosarele și listele tale de redare acolo unde se află; afișare peste alte aplicații, fără optimizarea bateriei și dispozitive din apropiere, doar pentru a începe redarea când se conectează un dispozitiv Bluetooth, cu playerul închis.</p>
+<p>De ce permisiunile: acces la toate fișierele, pentru a reda dosarele și listele tale de redare acolo unde se află; afișare peste alte aplicații, fără optimizarea bateriei și dispozitive din apropiere, doar pentru a începe redarea când se conectează un dispozitiv Bluetooth, cu playerul închis. Locația, doar cât timp „La drum” e pornit, și nu părăsește niciodată telefonul.</p>

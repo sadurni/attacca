@@ -9,6 +9,8 @@
 <li>Encadeia qualquer lista para que cada faixa conduza à seguinte; álbuns inteiros podem ser encadeados do fim ao início.</li>
 <li>Uma lista a partir de qualquer faixa: as faixas mais próximas no som, encadeadas a partir dela, com filtros (anos, andamento, energia, ambiente, voz, duração, o que não ouves há algum tempo).</li>
 <li>Listas rápidas e aleatórias, curvas de energia, uma amostra das tuas famílias de som, uma ponte de uma faixa para outra, álbuns inteiros como se fossem um, uma lista para um tempo definido.</li>
+<li>Em viagem: uma lista que se vai formando enquanto conduz, conforme a estrada, a hora e o tempo. A sua localização nunca sai do telemóvel: o Attacca não tem acesso à internet.</li>
+<li>A partir de um texto: um poema, uma página de diário, uma mensagem transformados em música: o texto inteiro do princípio ao fim, ou cada verso ou frase uma música, que o Art-tacca pode pintar.</li>
 <li>Ambientes e famílias de som encontrados na tua própria coleção por uma rede de reconhecimento de som que corre no telemóvel.</li>
 <li>Uma lista de inclusão (permitir ou bloquear) para cada lista que cria; listas inteligentes feitas a partir de condições; listas infinitas.</li>
 </ul>
@@ -31,4 +33,4 @@
 
 <p>O Attacca Desktop (Windows, Linux, macOS) analisa da mesma forma e partilha a biblioteca, e cria listas para leitores Rockbox e no navegador.</p>
 
-<p>Porquê as permissões: acesso a todos os ficheiros, para reproduzir as tuas pastas e listas onde estão; apresentação sobre outras aplicações, sem otimização da bateria e dispositivos próximos, apenas para começar a reproduzir quando um dispositivo Bluetooth se liga com o leitor fechado.</p>
+<p>Porquê as permissões: acesso a todos os ficheiros, para reproduzir as tuas pastas e listas onde estão; apresentação sobre outras aplicações, sem otimização da bateria e dispositivos próximos, apenas para começar a reproduzir quando um dispositivo Bluetooth se liga com o leitor fechado. Localização, só enquanto «Em viagem» está ativo, e nunca sai do telemóvel.</p>

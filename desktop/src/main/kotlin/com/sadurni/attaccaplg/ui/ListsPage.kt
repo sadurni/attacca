@@ -195,6 +195,23 @@ private fun KindSection(state: AppState, library: Library) {
                     }
                 }
                 NumberField(tr("Tracks", "Pistas"), form.count) { form.count = it }
+                // Whole albums from a list, for the kinds that follow a tone.
+                if (form.moreKind in setOf(Library.MoreKind.RISE_AND_FALL, Library.MoreKind.WARM_UP, Library.MoreKind.WIND_DOWN, Library.MoreKind.PICTURE, Library.MoreKind.TEXT, Library.MoreKind.ROUTE)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(tr("Whole albums from a list", "Álbumes enteros de una lista") + ": " + (form.albumsFrom?.nameWithoutExtension ?: tr("Single songs", "Canciones sueltas")), Modifier.weight(1f))
+                        OutlinedButton(onClick = {
+                            Dialogs.open(tr("Playlist", "Lista"), form.albumsFrom?.path ?: state.prefs["reorder_dir"], "*.m3u8;*.m3u;*.pls;*.xspf")?.let {
+                                form.albumsFrom = it
+                                state.prefs["reorder_dir"] = it.parent
+                            }
+                        }) { Text(tr("Choose…", "Elegir…")) }
+                        if (form.albumsFrom != null) OutlinedButton(onClick = { form.albumsFrom = null }) { Text(tr("Single songs", "Canciones sueltas")) }
+                    }
+                    if (form.albumsFrom != null) Hint(tr(
+                        "The lists below that follow a tone (energy curves, to fall asleep or wake up, On the road, a route, a picture or a text) are made of whole albums from the list chosen, each played in its order; the number of tracks counts albums, and artists stay apart as set, counted in albums.",
+                        "Las listas de abajo que siguen un tono (curvas de energía, para dormirse o despertarse, En ruta, una ruta, una imagen o un texto) se hacen con álbumes enteros de la lista elegida, cada uno en su orden; el número de pistas cuenta álbumes, y los artistas se separan como esté ajustado, contando en álbumes.",
+                    ))
+                }
                 when (form.moreKind) {
                     Library.MoreKind.LIKE -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(form.likeList?.path ?: tr("No list chosen", "Sin lista elegida"), Modifier.weight(1f))
@@ -206,6 +223,9 @@ private fun KindSection(state: AppState, library: Library) {
                         }) { Text(tr("Choose…", "Elegir…")) }
                     }
                     Library.MoreKind.SAMPLER -> Unit
+                    Library.MoreKind.PICTURE -> PictureChoices(state)
+                    Library.MoreKind.ROUTE -> RouteChoices(state)
+                    Library.MoreKind.TEXT -> TextChoices(state)
                     else -> {
                         val label = if (form.moreKind.needsTrack) tr("Track", "Pista") else tr("Start with (else at random)", "Empezar por (si no, al azar)")
                         TrackPicker(library, label, form.seed) { form.seed = it; form.fitted = null }
@@ -469,4 +489,165 @@ private fun MadeCard(state: AppState, library: Library, made: MadeList, expanded
             }
         }
     }
+}
+
+/**
+ * A list from a picture: a mosaic (a grid, or pieces following the picture as stained glass) that
+ * Art-tacca paints tile by tile, photos painted over their songs, or the picture read as a score;
+ * the picture or photos, how closely the songs follow it, and the mosaic's way through its tiles.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PictureChoices(state: AppState) {
+    val form = state.lists
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for ((value, label) in listOf(
+            "MOSAIC" to tr("Mosaic in a grid", "Mosaico en cuadrícula"),
+            "GLASS" to tr("Mosaic as stained glass", "Mosaico como vidriera"),
+            "PHOTOS" to tr("Photos", "Fotos"),
+            "SCORE" to tr("The picture as a score", "La imagen como partitura"),
+        )) {
+            FilterChip(selected = form.pictureMode == value, onClick = { form.pictureMode = value }, label = { Text(label, maxLines = 1) })
+        }
+    }
+    Hint(
+        when (form.pictureMode) {
+            "MOSAIC" -> tr("The picture cut into as many tiles as songs: each song suits its tile, and Art-tacca paints that tile while it plays, until the whole picture is done.", "La imagen partida en tantos trozos como canciones: cada canción va con su trozo, y Art-tacca pinta ese trozo mientras suena, hasta completar la imagen.")
+            "GLASS" -> tr("Following the picture: each piece gathers an area of like colour, its edges straight; the songs go from each piece to a neighbour of like tone.", "Según la imagen: cada trozo reúne una zona de color parecido, con los bordes rectos; las canciones van de cada trozo a un vecino de tono parecido.")
+            "PHOTOS" -> tr("Several photos (a trip, a day), in the order they were taken: each gets songs of its mood, and Art-tacca paints it over them, from broad touches to fine ones.", "Varias fotos (un viaje, un día), en el orden en que se hicieron: a cada una le tocan canciones de su ánimo, y Art-tacca la pinta sobre ellas, de toques gruesos a finos.")
+            else -> tr("Read from left to right: dark to light, calm to vivid, the list moves the same way.", "Leída de izquierda a derecha: de oscura a luminosa, de tranquila a viva, y la lista va igual.")
+        },
+    )
+    // One style for the whole painting (not for the score: nothing is painted).
+    if (form.pictureMode != "SCORE") {
+        Text(tr("The whole picture's style", "Estilo de toda la imagen"))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((value, label) in com.sadurni.attaccaplg.ui.art.STYLES.drop(1) + com.sadurni.attaccaplg.ui.art.STYLES.take(1)) {
+                FilterChip(selected = form.pictureStyle == value, onClick = { form.pictureStyle = value }, label = { Text(label(), maxLines = 1) })
+            }
+        }
+        Hint(tr("Every song paints it in the same style, so the picture holds together. By the song: each tile or each pass in its own.", "Todas las canciones la pintan con el mismo estilo, para que la imagen quede unida. Según la canción: cada trozo o cada pasada con el suyo."))
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            when (form.pictureFiles.size) {
+                0 -> tr("No picture chosen", "Sin imagen elegida")
+                1 -> form.pictureFiles.first().name
+                else -> tr("${form.pictureFiles.size} photos", "${form.pictureFiles.size} fotos")
+            },
+            Modifier.weight(1f),
+        )
+        OutlinedButton(onClick = {
+            val pattern = "*.jpg;*.jpeg;*.png;*.bmp;*.gif"
+            val start = state.prefs["picture_dir"]
+            val chosen = if (form.pictureMode == "PHOTOS") Dialogs.openMany(tr("Choose the photos", "Elegir las fotos"), start, pattern)
+            else listOfNotNull(Dialogs.open(tr("Choose the picture", "Elegir la imagen"), start, pattern))
+            if (chosen.isNotEmpty()) {
+                form.pictureFiles = chosen
+                state.prefs["picture_dir"] = chosen.first().parent
+            }
+        }) { Text(tr("Choose…", "Elegir…")) }
+    }
+    Text(tr("Fidelity to the picture", "Fidelidad a la imagen") + ": ${(form.fidelity * 100).toInt()} %")
+    androidx.compose.material3.Slider(form.fidelity, { v -> form.fidelity = kotlin.math.round(v * 10f) / 10f }, steps = 9, modifier = Modifier.width(320.dp))
+    Hint(tr("High: each song as close to its part of the picture as can be; low: the songs chain more smoothly.", "Alta: cada canción lo más parecida posible a su parte de la imagen; baja: las canciones encadenan mejor."))
+    if (form.pictureMode == "MOSAIC") {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(selected = !form.reading, onClick = { form.reading = false }, label = { Text(tr("Tile by tile, each next to the one before", "Trozo a trozo, cada uno junto al anterior")) })
+            FilterChip(selected = form.reading, onClick = { form.reading = true }, label = { Text(tr("Row by row, from the left", "Fila a fila, desde la izquierda")) })
+        }
+    }
+}
+
+/**
+ * A list for a route: a GPX file (a route planned in any route planner, or a trip recorded), the
+ * weather expected and how the music meets the road; the list fills the drive's time, each track
+ * for the road where it will play.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RouteChoices(state: AppState) {
+    val form = state.lists
+    Hint(tr("A route planned in any route planner, or a trip recorded. A recorded trip keeps its own times; a planned one is timed for the way it is travelled (on foot, by bike or by car, chosen below), leaving now.", "Una ruta trazada en cualquier planificador, o un viaje grabado. Un viaje grabado conserva sus horas; una ruta planificada se calcula según cómo se recorra (a pie, en bici o en coche, elegido abajo), saliendo ahora."))
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(form.routeFile?.name ?: tr("No route chosen", "Sin ruta elegida"), Modifier.weight(1f))
+        OutlinedButton(onClick = {
+            Dialogs.open(tr("Choose the file…", "Elegir el archivo…"), state.prefs["route_dir"], "*.gpx")?.let {
+                form.routeFile = it
+                state.prefs["route_dir"] = it.parent
+            }
+        }) { Text(tr("Choose…", "Elegir…")) }
+    }
+    Text(tr("How the route is travelled", "Cómo se recorre la ruta"))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for ((t, label) in listOf(
+            null to tr("As the file shows", "Según el archivo"),
+            com.sadurni.attacca.road.Travel.FOOT to tr("On foot", "A pie"),
+            com.sadurni.attacca.road.Travel.BIKE to tr("By bike", "En bici"),
+            com.sadurni.attacca.road.Travel.CAR to tr("By car", "En coche"),
+        )) {
+            FilterChip(selected = form.routeTravel == t, onClick = { form.routeTravel = t }, label = { Text(label, maxLines = 1) })
+        }
+    }
+    Hint(tr("A recorded trip shows how it was travelled by its speed; a planned route has no times, so they are worked out for walking (climbs slow it down), cycling or driving.", "Un viaje grabado muestra por su velocidad cómo se hizo; una ruta planificada no tiene horas, así que se calculan para ir a pie (las subidas lo frenan), en bici o en coche."))
+    Text(tr("The weather", "El tiempo"))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for ((w, label) in listOf(
+            com.sadurni.attacca.road.Weather.ANY to tr("Any weather", "Indiferente"),
+            com.sadurni.attacca.road.Weather.SUNNY to tr("Sunny", "Soleado"),
+            com.sadurni.attacca.road.Weather.CLOUDY to tr("Cloudy", "Nublado"),
+            com.sadurni.attacca.road.Weather.RAIN to tr("Rain", "Lluvia"),
+            com.sadurni.attacca.road.Weather.STORM to tr("Storm", "Tormenta"),
+            com.sadurni.attacca.road.Weather.FOG to tr("Fog", "Niebla"),
+            com.sadurni.attacca.road.Weather.SNOW to tr("Snow", "Nieve"),
+        )) {
+            FilterChip(selected = form.routeWeather == w, onClick = { form.routeWeather = w }, label = { Text(label, maxLines = 1) })
+        }
+    }
+    Text(tr("How the music meets the road", "Cómo va la música con la carretera"))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FilterChip(selected = form.routeCharacter == com.sadurni.attacca.road.RoadCharacter.ACCOMPANY, onClick = { form.routeCharacter = com.sadurni.attacca.road.RoadCharacter.ACCOMPANY }, label = { Text(tr("Accompany", "Acompañar")) })
+        FilterChip(selected = form.routeCharacter == com.sadurni.attacca.road.RoadCharacter.BALANCE, onClick = { form.routeCharacter = com.sadurni.attacca.road.RoadCharacter.BALANCE }, label = { Text(tr("Balance the road", "Compensar")) })
+    }
+    Hint(
+        if (form.routeCharacter == com.sadurni.attacca.road.RoadCharacter.ACCOMPANY) tr("The music follows the road: open roads, wide and bright; bends, rhythmic and focused; night, darker; town, calm.", "La música sigue a la carretera: carretera abierta, amplia y luminosa; curvas, rítmica y centrada; de noche, más oscura; ciudad, tranquila.")
+        else tr("Against what tires or upsets: calm and cheerful in jams, livelier little by little on long night drives.", "A la contra de lo que cansa o pone nervioso: tranquila y alegre en los atascos, más viva poco a poco en los viajes largos de noche."),
+    )
+    Text(tr("Fidelity to the road", "Fidelidad a la carretera") + ": ${(form.fidelity * 100).toInt()} %")
+    androidx.compose.material3.Slider(form.fidelity, { v -> form.fidelity = kotlin.math.round(v * 10f) / 10f }, steps = 9, modifier = Modifier.width(320.dp))
+}
+
+/**
+ * A list from a text (a poem, a song, a diary page, a message; typed, pasted or opened): each part
+ * (verse, sentence) a track in order, which Art-tacca can paint, or the whole text followed from
+ * beginning to end.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TextChoices(state: AppState) {
+    val form = state.lists
+    androidx.compose.material3.OutlinedTextField(
+        value = form.textBody,
+        onValueChange = { form.textBody = it.take(20_000) },
+        placeholder = { Text(tr("Write or paste a text: a poem, a song, a diary page, a message…", "Escribe o pega un texto: un poema, una canción, una página de diario, un mensaje…")) },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 280.dp),
+    )
+    OutlinedButton(onClick = {
+        Dialogs.open(tr("Open a text file", "Abrir un archivo de texto"), state.prefs["text_dir"], "*.txt;*.md")?.let {
+            form.textBody = runCatching { it.readText().take(20_000) }.getOrDefault(form.textBody)
+            state.prefs["text_dir"] = it.parent
+        }
+    }) { Text(tr("Open a text file", "Abrir un archivo de texto")) }
+    val parts = remember(form.textBody) { com.sadurni.attacca.text.TextReader.partsOf(form.textBody).size }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FilterChip(selected = form.textParts, onClick = { form.textParts = true }, label = { Text(tr("Part by part", "Parte a parte")) })
+        FilterChip(selected = !form.textParts, onClick = { form.textParts = false }, label = { Text(tr("The whole text", "El texto entero")) })
+        if (form.textParts) FilterChip(selected = form.textPaint, onClick = { form.textPaint = !form.textPaint }, label = { Text(tr("Art-tacca paints each part", "Art-tacca pinta cada parte")) })
+    }
+    Hint(
+        if (form.textParts) tr("Each verse or sentence a song, in order ({0} parts; neighbours are joined when there are more parts than songs).", "Cada verso o frase, una canción, en orden ({0} partes; las vecinas se juntan cuando hay más partes que canciones).").replace("{0}", parts.toString())
+        else tr("The list goes the way the text goes, from its beginning to its end.", "La lista va como va el texto, de su principio a su final."),
+    )
+    Text(tr("Fidelity to the text", "Fidelidad al texto") + ": ${(form.fidelity * 100).toInt()} %")
+    androidx.compose.material3.Slider(form.fidelity, { v -> form.fidelity = kotlin.math.round(v * 10f) / 10f }, steps = 9, modifier = Modifier.width(320.dp))
 }

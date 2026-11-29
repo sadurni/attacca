@@ -9,6 +9,8 @@
 <li>Fuatanisha orodha yoyote ili kila wimbo uongoze kwenye unaofuata; albamu nzima zinaweza kufuatanishwa mwisho kwa mwanzo.</li>
 <li>Orodha kutoka wimbo wowote: nyimbo zilizo karibu zaidi kwa sauti, zimefuatanishwa kuanzia huo, pamoja na vichujio (miaka, tempo, nguvu, hisia, sauti ya kuimba, urefu, usichosikia karibuni).</li>
 <li>Orodha za haraka na za nasibu, mikunjo ya nguvu, sampuli za familia zako za sauti, daraja kutoka wimbo mmoja hadi mwingine, albamu nzima kama moja, orodha kwa muda uliowekwa.</li>
+<li>Safarini: orodha inayojitengeneza unapoendesha, kulingana na barabara, wakati na hali ya hewa. Mahali ulipo hapatoki kamwe kwenye simu: Attacca haina ufikiaji wa intaneti.</li>
+<li>Kutoka kwa maandishi: shairi, ukurasa wa shajara, ujumbe uliogeuzwa kuwa muziki: maandishi yote kuanzia mwanzo hadi mwisho, au kila ubeti au sentensi wimbo mmoja, ambao Art-tacca inaweza kuuchora.</li>
 <li>Hisia na familia za sauti zinazopatikana katika mkusanyiko wako mwenyewe na mtandao wa kutambua sauti unaoendeshwa kwenye simu.</li>
 <li>Orodha ya ujumuishaji (kuruhusu au kuzuia) kwa kila orodha inayounda; orodha mahiri zinazoundwa kutoka masharti; orodha zisizo na mwisho.</li>
 </ul>
@@ -31,4 +33,4 @@
 
 <p>Attacca Desktop (Windows, Linux, macOS) huchambua kwa njia ileile na hushiriki maktaba, na huunda orodha kwa vicheza vya Rockbox na kwenye kivinjari.</p>
 
-<p>Kwa nini ruhusa: ufikiaji wa faili zote, kucheza folda na orodha zako za nyimbo mahali zilipo; kuonyesha juu ya programu nyingine, bila uboreshaji wa betri na vifaa vilivyo karibu, tu ili kuanza kucheza kifaa cha Bluetooth kinapounganishwa kicheza kikiwa kimefungwa.</p>
+<p>Kwa nini ruhusa: ufikiaji wa faili zote, kucheza folda na orodha zako za nyimbo mahali zilipo; kuonyesha juu ya programu nyingine, bila uboreshaji wa betri na vifaa vilivyo karibu, tu ili kuanza kucheza kifaa cha Bluetooth kinapounganishwa kicheza kikiwa kimefungwa. Mahali, wakati Safarini imewashwa tu, na hapatoki kamwe kwenye simu.</p>

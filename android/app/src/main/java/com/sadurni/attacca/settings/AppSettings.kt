@@ -59,6 +59,8 @@ data class UiSettings(
     val artSubject: String = "FREE",
     /** Painting the cover: how closely (0 loose … 1 close). */
     val artLikeness: Float = 1f,
+    /** A mosaic's tiles still to paint: NONE (blank paper), SOFT (a faint tint of their colour), LEAD (stained-glass lead lines between the tiles). */
+    val artTileHint: String = "SOFT",
     val keepScreenOn: KeepScreenOn = KeepScreenOn.OFF,
     /** Tips over each screen the first time it opens after installing a new version. */
     val showTips: Boolean = true,
@@ -467,6 +469,7 @@ class AppSettings(context: Context) {
             artStyle = prefs.getString("art_style", d.artStyle) ?: d.artStyle,
             artSubject = prefs.getString("art_subject", d.artSubject) ?: d.artSubject,
             artLikeness = prefs.getFloat("art_likeness", d.artLikeness),
+            artTileHint = prefs.getString("art_tile_hint", d.artTileHint) ?: d.artTileHint,
             keepScreenOn = prefs.getEnum("keep_screen_on", d.keepScreenOn),
             showTips = prefs.getBoolean("show_tips", d.showTips),
             themeId = prefs.getString("theme_id", null),
@@ -495,6 +498,7 @@ class AppSettings(context: Context) {
             .putString("art_style", s.artStyle)
             .putString("art_subject", s.artSubject)
             .putFloat("art_likeness", s.artLikeness)
+            .putString("art_tile_hint", s.artTileHint)
             .putString("keep_screen_on", s.keepScreenOn.name)
             .putBoolean("show_tips", s.showTips)
             .putString("theme_id", s.themeId)

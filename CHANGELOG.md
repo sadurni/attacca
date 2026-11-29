@@ -3,6 +3,104 @@
 What changed in each version, for every part. The app shows its own part in About → What's new;
 the [releases](https://github.com/sadurni/attacca/releases) have the files.
 
+## Next version (not released yet)
+
+### Attacca (Android)
+
+- **Art-tacca as the wallpaper, with the app closed**: it shows the painting of the last song
+  played to its end, whole (painted at once from the song if it was not kept), never blank or
+  half done; the next time the app plays, it paints on live.
+- **Track n of N on car displays and other Bluetooth devices**: an album played in its order gives
+  its place in the album, a shuffled or chained list its place in the order it plays (it was
+  always 1/1). Typographic quotes, dashes and the ellipsis go to them plain (some car displays
+  showed them as a dot); the app still shows the tags as they are.
+- **Lists from a picture** (Other lists → From a picture): a **mosaic** cuts the picture into as
+  many tiles as songs (a regular grid, the way from each tile to its neighbour), each song chosen
+  for its tile by its light, warmth, colour and detail, and Art-tacca paints each tile in its song's
+  style while it plays, the mosaic round it (the magnifier shows the tile close); songs played with
+  Art-tacca closed get their tiles painted, whole, when it opens again. **Photos** (a trip, a day)
+  share the songs out in the order they were taken, each photo painted over its songs from broad
+  touches to fine ones, and a sheet of all of them at the end. Or **the picture as a score**, read
+  from left to right. How closely the songs follow the picture is chosen. Finished mosaics and
+  photos go to the drawer.
+- A mosaic's pieces can **follow the picture, as stained glass**: each gathers an area of like
+  colour, its edges straight, the songs going from each piece to a neighbour of like tone.
+- **The whole picture's style**: a mosaic or photos are painted all in one style, chosen when the
+  list is made (Art-tacca's own by default), or each song in its own.
+- A track added after the playing one while it plays (On the road, an endless list, one queued
+  next) now gets the crossfade into it as any other joint, planned while the playing one goes on.
+- A mosaic's tile or a photo no longer starts its painting again at every frame when Art-tacca
+  paints freely (not the cover): smooth again, also beside O'rama and World.
+- The tiles still to paint show **blank, as a soft tint of their colour, or with stained-glass lead**
+  between them (Settings → Appearance; the lead stays in the finished mosaic).
+- The **wallpaper paints the mosaic or photos too** while such a list plays, and shows the finished
+  mosaic with the app closed.
+- A photo painted over several songs no longer darkens with each one (its first layer once, lighter
+  touches, the big gesture only in its last song).
+- **On the road** (Other lists, or the car's screen): a list that builds itself as you drive.
+  Shortly before each song ends, the next is chosen for the road as it is then, read on the phone
+  from its own positions: speed and stops (town, jam, road, motorway), bends and climbs (winding
+  road, mountain pass, with the barometer when there is one), the time of day and the sun (worked
+  out on the phone), the weather you say (asked at the start, changed at any time from the list
+  box) and how long you have been driving. **Accompany** follows the road; **Balance** calms jams and
+  keeps you awake on long night drives. On foot, by bike or by car, as chosen; on foot or by bike
+  the way has its own states (strolling, walking, a brisk pace; easy pedalling, cycling, fast;
+  uphill, downhill). Each next song is still chosen shortly before it plays, and its joint
+  (silences, crossfade) is planned meanwhile, as in any list (a route followed live picks it for
+  where it will play). The list's name says how it goes ("On the road · On foot · 29 Nov"). The list is one of
+  your lists from the start ("On the road · 29 Nov"), kept with its choices and growing as it goes:
+  rename it as you like (one for walking, another for the car…) and play it again, from Lists, the
+  recent lists or a device, and the drive goes on adding to it. When a drive ends (End, the
+  notification, another list, or the music stopped for ten minutes) Art-tacca can draw the route
+  in its drawer, each stretch in its song's colour. Your location never leaves
+  the phone (Attacca still has no internet access); it is asked for only when On the road starts.
+- **For a route (GPX)**: a GPX file (a route planned in any route planner, or a trip recorded)
+  makes the whole list before setting off, each song for the road where it will play.
+- **Lists from a text** (Other lists → From a text, or share a text with Attacca from another app):
+  the mood of a poem, a song, a diary page or a message is read on the phone, from its words (a
+  small list of words with a mood in each of Attacca's languages, a "not" turning the next one
+  round), its exclamations, questions, trailing dots, capitals and emoji. **Part by part**, each
+  verse or sentence is a song, in order, and Art-tacca can paint each part's words in its song's
+  style, the whole page going to the drawer at the end; or the list follows **the whole text**
+  from its beginning to its end. Art-tacca writes each part's words over its painting in the
+  style's own line, so they can be read.
+- **Open with Attacca**: a picture (or several, shared), a text file or a GPX route opened or
+  shared from another app opens the dialog that makes a list from it.
+- **Routes on foot or by bike**: a recorded trip shows how it was travelled by its speed; a planned
+  route is timed for walking (climbs slow it down), cycling or driving, as chosen. On foot or by bike
+  the music follows the pace, the climbs and the rests (Accompany), or pushes on the climbs and keeps
+  a long outing going (Balance). The list always fills the route's time.
+- **Music to include** (Other lists): moods and sound families that every list there keeps to,
+  On the road and the lists from a picture, a text or a route too.
+- **A route followed live** (For a route (GPX) → Follow it live with the GPS): the list is made
+  as you go, On the road along the route: where you are on it, each next song for the stretch ahead
+  (its bends and climbs) at your real pace, the last one as long as what is left, nothing after the
+  arrival; the list box shows the km to go and about how long. Off the route it goes on as On the
+  road until it is found again.
+- **Whole albums from a list** (Other lists): the lists that follow a tone (energy curves, to fall
+  asleep or wake up, On the road, a route, a picture or a text) can be made of whole albums from one
+  of your lists, each played in its order, chosen by its mean tone and how its last track leads into
+  the next album's first; artists stay apart as set, counted in albums (fewer when the list has too
+  few artists, and it says so). On the road picks the next album as the last track of the one
+  playing nears its end; a route's last album fits what is left. A picture's tile, photo or text part
+  is painted over its album's tracks, one pass each.
+
+### Attacca Desktop
+
+- **Lists from a picture** (Lists → Other kinds → From a picture), as on the phone: a mosaic (a
+  grid, or pieces following the picture as stained glass), photos, or the picture read as a score;
+  Art-tacca paints each tile or photo while its song plays, all in one style (chosen) or each song
+  in its own, and the finished mosaic goes to the drawer.
+- **For a route (GPX)** (Lists → Other kinds): the whole list for a planned route or a recorded
+  trip, each song for the road where it will play, with the weather expected and Accompany or
+  Balance.
+- **From a text** (Lists → Other kinds), as on the phone: typed, pasted or opened from a file;
+  part by part (Art-tacca painting each part's words) or the whole text.
+- Routes on foot or by bike, as on the phone (how the route is travelled: as the file shows, on
+  foot, by bike or by car).
+- **Whole albums from a list** for energy curves and the lists from a picture, a text or a route, as
+  on the phone (the painting along it spread over each album's tracks).
+
 ## 1.9.0
 
 ### Attacca (Android)
@@ -77,6 +175,11 @@ the [releases](https://github.com/sadurni/attacca/releases) have the files.
 - Paintings signed with the song's title and Art-tacca, the file saying who made it; the drawer's
   paintings zoom with the wheel, drag and double click; the song's mood under Art-tacca's title.
 - A faint lead-in counts as silence when playing and blending (and in the players' lists).
+- **Lists from a picture** (Lists → Other kinds → From a picture): a mosaic in a grid or as stained
+  glass, photos, or the picture as a score, as on the phone; Art-tacca paints each tile, piece or
+  photo while its song plays, the mosaic round it (the magnifier shows it close), the places whose
+  songs played with the page closed painted whole when it opens; the tiles still to paint blank,
+  softly tinted or leaded (the palette menu); finished mosaics and photos into the drawer.
 
 ### Attacca for Rockbox
 

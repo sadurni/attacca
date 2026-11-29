@@ -17,7 +17,12 @@ object ArtStoreDesk {
     val changes = kotlinx.coroutines.flow.MutableStateFlow(0)
 
     /** Pictures/Attacca: the system's own pictures folder (as Linux names it), or Pictures in the home folder. */
-    val dir: File by lazy {
+    /** Where the drawer is: the Pictures folder's Attacca folder (tests put it elsewhere). */
+    var testDir: File? = null
+
+    val dir: File get() = testDir ?: picturesDir
+
+    private val picturesDir: File by lazy {
         val home = File(System.getProperty("user.home"))
         val xdg = runCatching {
             if (!System.getProperty("os.name").orEmpty().lowercase().contains("linux")) null

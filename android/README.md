@@ -387,6 +387,43 @@ plays them so one song flows into the next.
   can also make a list like the whole of it. All of them are chained by how each track ends and
   the next one starts (the bridge and the energy curves weigh that next to their way forward), and
   while a list is being made a notice at the top of the screen says so; its X stops it.
+- **Lists from a picture** (Other lists → From a picture): a mosaic of as many tiles as songs (a
+  grid, or pieces following the picture as stained glass) that Art-tacca paints tile by tile while
+  each song plays, the whole picture in one style (chosen) or each song in its own; photos painted
+  over their songs; or the picture read as a score, from left to right.
+- **On the road** (Other lists, or the car's screen): a list that builds itself as you drive.
+  Shortly before each song ends, the next is chosen for the road as it is then, read on the phone
+  from its own positions (speed and stops: town, jam, road, motorway; bends and climbs: winding
+  road, mountain pass, with the barometer when there is one), the time of day and the sun (worked
+  out on the phone), the weather you say (asked at the start, changed at any time from the list
+  box: any, sunny, cloudy, rain, storm, fog, snow) and how long you have been driving.
+  **Accompany** follows the road; **Balance** goes against what tires or upsets (calm and cheerful
+  in a jam, livelier little by little on a long night drive). The list box shows the way now
+  ("Motorway · dusk · 1 h 20 min · 86 km"), the weather and End. When the drive ends (End, the
+  notification, closing the app, another list, or the music stopped for ten minutes) Art-tacca can
+  draw the route in its drawer, each stretch in its song's colour. On foot, by bike or by car, as
+  chosen (on foot or by bike the way has its own states: strolling, walking, a brisk pace; easy
+  pedalling, cycling, fast; uphill, downhill). The list is one of your lists from the start, kept with its choices and growing as it
+  goes: rename it (one for walking, another for the car…) and play it again, from Lists, the recent
+  lists or a device, and the drive goes on adding to it. **For a route (GPX)** makes the whole list before setting off, from a route
+  planned in any route planner or a trip recorded, on foot, by bike or by car (a recorded trip
+  shows which by its speed; a planned one is timed for it), the list filling the route's time.
+- **A route followed live**: For a route (GPX) → Follow it live with the GPS makes the list as you
+  go (where you are on the route, each next song for the stretch ahead at your real pace, the last
+  one for the arrival; the list box shows the km to go); off the route it goes on as On the road.
+- **Whole albums from a list** (Other lists): energy curves, the lists to fall asleep or wake up,
+  On the road, a route, a picture or a text made of whole albums from one of your lists, each in its
+  order, artists apart counted in albums.
+- **Music to include** (Other lists): moods and sound families every list there keeps to, On the
+  road and the lists from a picture, a text or a route too.
+- **Open with Attacca**: a picture, a text file or a GPX route opened or shared from another app
+  opens the dialog that makes a list from it.
+- **Lists from a text** (Other lists → From a text, or share a text with Attacca): the mood of a
+  poem, a song, a diary page or a message, read on the phone from its words (a small list of words
+  with a mood in each of Attacca's languages; a "not" turns the next one round), its exclamations,
+  questions, trailing dots, capitals and emoji. Part by part, each verse or sentence is a song, in
+  order, and Art-tacca can paint each part's words in its song's style (the whole page goes to the
+  drawer at the end); or the list follows the whole text from its beginning to its end.
 - **Inclusion list**: an M3U8 list read as an allow list or a block list; with “Only included”
   on, lists take only the tracks it allows, and the current list can keep only those. Whether the
   lists Attacca makes (generated, from a track or a group, quick, random, other lists, endless)
@@ -761,6 +798,8 @@ theme editor with the live Now playing preview and a box being edited, and sound
   playlists with their relative paths.
 - Optional: "Nearby devices" permission, "Display over other apps" and no battery optimization,
   only to start a list when a Bluetooth device connects while the player is closed.
+- Optional: location, only while On the road is on (asked when it starts); the positions stay on
+  the phone (Attacca has no internet permission).
 
 ## Building
 

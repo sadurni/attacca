@@ -165,6 +165,9 @@ class Library(db: LibraryDb) {
         ALBUMS("albums", "Albums like a track's", "Álbumes como el de una pista"),
         BRIDGE("bridge", "Bridge from one track to another", "Puente de una pista a otra"),
         LIKE("like", "Like a playlist (without its tracks)", "Como una lista (sin sus pistas)"),
+        PICTURE("picture", "From a picture", "Desde una imagen"),
+        ROUTE("route", "For a route (GPX)", "Para una ruta (GPX)"),
+        TEXT("text", "From a text", "Desde un texto"),
         ;
 
         /** Whether it starts from a track. */
@@ -211,6 +214,7 @@ class Library(db: LibraryDb) {
             }
             MoreKind.LIKE -> playlist?.mapNotNull { matcher.match(it) ?: it.takeIf(byPath::containsKey) }
                 ?.let { paths -> g.fromSeeds(g.indicesOf(paths), filters, false, false, count, spacing) }
+            MoreKind.PICTURE, MoreKind.ROUTE, MoreKind.TEXT -> null
         }
         if (ids.isNullOrEmpty()) return null
         val name = when (kind) {
@@ -221,6 +225,92 @@ class Library(db: LibraryDb) {
             MoreKind.LIKE -> "like_list"
             else -> kind.cli
         }
+        return Playlist(name, ids)
+    }
+
+    /**
+     * A list following a picture: a track for each tone of [energies] and [positivities] (read
+     * from the picture, its tiles or photos), as closely as [fidelity] says, named [name].
+     */
+    /**
+     * A list for a route (a GPX file's [plan]): the road's tone along the drive (leaving at
+     * [departMs], with [weather] and [character]), tracks filling the drive's time, named [name].
+     */
+    fun route(
+        name: String,
+        plan: com.sadurni.attacca.road.RoutePlan,
+        departMs: Long,
+        weather: com.sadurni.attacca.road.Weather,
+        character: com.sadurni.attacca.road.RoadCharacter,
+        fidelity: Float,
+        filters: ChainFilters,
+        spacing: Int,
+    ): Playlist? {
+        val steps = plan.tones(departMs, weather, character)
+        if (steps.isEmpty()) return null
+        val step = com.sadurni.attacca.road.RoutePlan.STEP_MS
+        val ids = generator.followTimeline({ ms -> steps[(ms / step).toInt().coerceIn(0, steps.size - 1)].first.let { it.energy to it.positivity } }, steps.size * step, fidelity, filters, spacing)
+        if (ids.isNullOrEmpty()) return null
+        return Playlist(name, ids)
+    }
+
+    /** The sizes of the albums of the last list made of whole albums (in order); null when made of songs. */
+    var madeAlbums: List<Int>? = null
+        private set
+
+    /**
+     * The whole albums of the playlist [list]: each album (folder) one of its tracks is in, all its
+     * tracks in their order (disc, track); an album kept when most of its tracks fit [filters]'
+     * moods and families.
+     */
+    fun albumPool(list: File, filters: ChainFilters): List<ListGenerator.Album> {
+        val g = generator
+        val listed = Inclusions.readPlaylist(list).mapNotNull { (p, _) -> matcher.match(p) ?: p.takeIf(byPath::containsKey) }
+        val folders = listed.mapTo(HashSet()) { it.substringBeforeLast('/', "") }
+        if (folders.isEmpty()) return emptyList()
+        val narrow = ChainFilters(moods = filters.moods, families = filters.families)
+        val groups = measured.indices.filter { measured[it].path.substringBeforeLast('/', "") in folders }
+            .groupBy { measured[it].path.substringBeforeLast('/', "") }.values
+            .map { a -> a.sortedWith(compareBy({ measured[it].tags.disc ?: 0 }, { measured[it].tags.track ?: 0 }, { measured[it].path })) }
+            .filter { a -> (filters.moods == null && filters.families == null) || a.count { g.passes(it, narrow) } * 2 >= a.size }
+        return g.albumsOf(groups) { a -> measured[a.first()].tags.albumArtist.ifBlank { measured[a.first()].tags.artist } }
+    }
+
+    /** Whole albums ([albums]) as a list named [name], keeping their sizes for the painting along it. */
+    private fun ofAlbums(name: String, albums: List<List<String>>): Playlist? {
+        if (albums.isEmpty()) return null
+        madeAlbums = albums.map { it.size }
+        return Playlist(name, albums.flatten())
+    }
+
+    /** A picture's list of whole albums from [pool], one for each tone. */
+    fun pictureAlbums(name: String, pool: List<ListGenerator.Album>, energies: List<Float>, positivities: List<Float>, fidelity: Float, spacing: Int): Playlist? =
+        ofAlbums(name, generator.albumsByTones(pool, energies, positivities, fidelity, spacing))
+
+    /** A route's list of whole albums from [pool], filling its time. */
+    fun routeAlbums(name: String, pool: List<ListGenerator.Album>, plan: com.sadurni.attacca.road.RoutePlan, departMs: Long, weather: com.sadurni.attacca.road.Weather, character: com.sadurni.attacca.road.RoadCharacter, fidelity: Float, spacing: Int): Playlist? {
+        val steps = plan.tones(departMs, weather, character)
+        if (steps.isEmpty()) return null
+        val step = com.sadurni.attacca.road.RoutePlan.STEP_MS
+        return ofAlbums(name, generator.albumsTimeline(pool, { ms -> steps[(ms / step).toInt().coerceIn(0, steps.size - 1)].first.let { it.energy to it.positivity } }, steps.size * step, fidelity, spacing))
+    }
+
+    /** An energy curve ([kind]) of [count] whole albums from [pool]; null for other kinds. */
+    fun curveAlbums(kind: MoreKind, pool: List<ListGenerator.Album>, count: Int, spacing: Int): Playlist? {
+        val shape = when (kind) {
+            MoreKind.RISE_AND_FALL -> generator.shapeOf(ListGenerator.EnergyShape.RISE_AND_FALL)
+            MoreKind.WARM_UP -> generator.shapeOf(ListGenerator.EnergyShape.WARM_UP)
+            MoreKind.WIND_DOWN -> generator.shapeOf(ListGenerator.EnergyShape.WIND_DOWN)
+            else -> return null
+        }
+        val n = count.coerceAtLeast(1)
+        return ofAlbums(kind.cli + "_albums", generator.albumsByTones(pool, List(n) { shape(if (n == 1) 0f else it / (n - 1f)) }, List(n) { 0.5f }, 0.8f, spacing, positivityWeight = 0f))
+    }
+
+    fun picture(name: String, energies: List<Float>, positivities: List<Float>, fidelity: Float, filters: ChainFilters, spacing: Int): Playlist? {
+        madeAlbums = null
+        val ids = generator.followTones(energies, positivities, fidelity, filters, spacing)
+        if (ids.isNullOrEmpty()) return null
         return Playlist(name, ids)
     }
 

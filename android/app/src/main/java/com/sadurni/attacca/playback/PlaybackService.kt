@@ -108,6 +108,7 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onCreate() {
         super.onCreate()
+        com.sadurni.attacca.ui.art.ArtNow.alive = true
         // The lock screen's picture follows its setting: set from the track playing, or given back.
         scope.launch {
             app.settings.ui.map { it.lockWallpaper }.distinctUntilChanged().drop(1).collect { mode ->
@@ -180,6 +181,8 @@ class PlaybackService : MediaLibraryService() {
             }
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                // The one before played to its end: its painting is the wallpaper's once the app closes.
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) artSong?.let { com.sadurni.attacca.ui.art.ArtNow.finished(this@PlaybackService, it) }
                 publishArt()
                 saveQueue()
                 refreshFavorite()
@@ -207,6 +210,8 @@ class PlaybackService : MediaLibraryService() {
 
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_ENDED) saveQueue()
+                // The last one played to its end too.
+                if (playbackState == Player.STATE_ENDED) artSong?.let { com.sadurni.attacca.ui.art.ArtNow.finished(this@PlaybackService, it) }
                 if (playbackState == Player.STATE_READY) failedInARow = 0
             }
 
@@ -272,7 +277,11 @@ class PlaybackService : MediaLibraryService() {
         }
         scope.launch { app.settings.chain.collect { updateShake() } }
 
-        analysis = AnalysisManager(player, app.analysisDb, extras.effectiveTrim, extras.crossfadeRule, scope, app.analysisResults, engine)
+        analysis = AnalysisManager(
+            player, app.analysisDb, extras.effectiveTrim, extras.crossfadeRule, scope, app.analysisResults, engine,
+            blendToNext = { ms -> fading.blendToNext(ms) },
+            blendPlanned = { ms -> fading.blendPlanned(ms) },
+        )
         analysis.start()
         tails = CrossfadeTails(player, app.dspEngine, scope)
         tails.start()
@@ -363,15 +372,25 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    /** The song playing, as the wallpaper would paint it again (kept when it changes). */
+    private var artSong: com.sadurni.attacca.ui.art.ArtNow.Song? = null
+
     /** What plays and where, for Art-tacca painting the wallpaper. */
     private fun publishArt() {
         val item = player.currentMediaItem
-        com.sadurni.attacca.ui.art.ArtNow.publish(
-            item?.mediaId, player.currentPosition, player.isPlaying,
-            item?.let { com.sadurni.attacca.library.MediaItems.clipStartMs(it) } ?: 0L,
-            item?.let { com.sadurni.attacca.library.MediaItems.clipEndMs(it) },
-            item?.let { MediaItems.displayTitle(it, player.mediaMetadata) },
-        )
+        val title = item?.let { MediaItems.displayTitle(it, player.mediaMetadata) }
+        val start = item?.let { com.sadurni.attacca.library.MediaItems.clipStartMs(it) } ?: 0L
+        val end = item?.let { com.sadurni.attacca.library.MediaItems.clipEndMs(it) }
+        com.sadurni.attacca.ui.art.ArtNow.publish(item?.mediaId, player.currentPosition, player.isPlaying, start, end, title)
+        if (item != null) {
+            // (Its length: the clip's end, else the file's as the player knows it.)
+            val length = end ?: player.duration.takeIf { it > 0 }?.let { start + it } ?: 0L
+            val song = com.sadurni.attacca.ui.art.ArtNow.Song(item.mediaId, title, start, length)
+            if (song.id != artSong?.id || song.clipEndMs != artSong?.clipEndMs || song.title != artSong?.title) {
+                artSong = song
+                com.sadurni.attacca.ui.art.ArtNow.playingNow(this, song)
+            }
+        }
     }
 
     /** The home-screen widget: the playing track's title, artist, album, cover, what comes next, the list and the time. */
@@ -451,6 +470,9 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        // The app closed: the wallpaper turns to the last painting finished.
+        com.sadurni.attacca.ui.art.ArtNow.alive = false
+        com.sadurni.attacca.ui.art.ArtNow.publish(null, 0L, false, 0L, null)
         NowPlayingWidget.updatePlaying(this, false)
         effectGuard.release()
         if (::focusKeeper.isInitialized) focusKeeper.stop()
@@ -790,6 +812,8 @@ class PlaybackService : MediaLibraryService() {
      */
     private fun closeCompletely() {
         handler.removeCallbacks(periodicSave)
+        // Closed: a drive under way ends (its list kept).
+        app.road.stop()
         saveQueue()
         // Without the media button receiver the system offers no resume card either; it comes
         // back when the app is opened or plays again.
@@ -822,6 +846,35 @@ class PlaybackService : MediaLibraryService() {
             return START_NOT_STICKY
         }
         return super.onStartCommand(intent, flags, startId)
+    }
+
+    /** On the road from the car: a drive with the weather last chosen, and its first tracks. */
+    private suspend fun roadFromCar(): MediaItemsWithStartPosition {
+        // A new drive: the one under way (another road list) ends first.
+        if (app.road.active) app.road.stop()
+        app.road.start(app.road.lastWeather)
+        val tone = app.road.nextTone()
+        val ids = kotlinx.coroutines.suspendCancellableCoroutine<List<String>?> { done ->
+            app.chainLists.make(
+                com.sadurni.attacca.chain.ChainLists.Kind.ROAD, emptyList(), 0, 2,
+                extra = com.sadurni.attacca.chain.ChainLists.MakeExtra(energies = listOf(tone.energy, tone.energy), positivities = listOf(tone.positivity, tone.positivity), fidelity = 0.7f),
+            ) { done.resumeWith(Result.success(it)) }
+        }
+        if (ids.isNullOrEmpty()) {
+            app.road.stop(keep = false)
+            throw UnsupportedOperationException("Nothing to play on the road")
+        }
+        val items = withContext(Dispatchers.IO) { analysis.withCachedTrims(MediaItems.withTags(MediaItems.fromFiles(ids.map { java.io.File(it) }))) }
+        // Kept as a list of the user's with its choices, as from the app (played again, it goes on).
+        val name = app.road.listName()
+        val file = withContext(Dispatchers.IO) {
+            runCatching { com.sadurni.attacca.library.UserLists.freeFileFor(name).also { com.sadurni.attacca.library.UserLists.save(it, items) } }.getOrNull()
+        }
+        if (file != null) {
+            app.road.madeList(file)
+            app.setCurrentList(file.nameWithoutExtension, com.sadurni.attacca.library.ListSource.Playlist(file.absolutePath))
+        } else app.setCurrentList(name, null)
+        return MediaItemsWithStartPosition(items, 0, 0L)
     }
 
     private inner class SessionCallback : MediaLibrarySession.Callback {
@@ -868,6 +921,7 @@ class PlaybackService : MediaLibraryService() {
                 return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
             }
             val queue = id.startsWith("Q|")
+            if (id == CarLibrary.ROAD) return scope.future { roadFromCar() }
             return scope.future {
                 val choice = if (queue) {
                     car.choose(id, player)

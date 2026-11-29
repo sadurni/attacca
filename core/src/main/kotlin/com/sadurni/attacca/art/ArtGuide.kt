@@ -157,6 +157,21 @@ internal class ArtGuide {
 
     private var pictureOf: ArtCover? = null
 
+    /** The copy of the canvas taken from [picture] (what is already painted on it, stretched over it). */
+    fun setModel(picture: ArtCover) {
+        if (model.isEmpty()) return
+        for (j in 0 until rows) for (i in 0 until cols) {
+            val px = ((i + 0.5f) / cols * picture.w).toInt().coerceIn(0, picture.w - 1)
+            val py = ((j + 0.5f) / rows * picture.h).toInt().coerceIn(0, picture.h - 1)
+            val p = picture.argb[py * picture.w + px]
+            val k = (j * cols + i) * 3
+            // (On the paper, its grain greying it a little, as the copy's ground.)
+            model[k] = ((p shr 16) and 0xff) / 255f * 0.95f
+            model[k + 1] = ((p shr 8) and 0xff) / 255f * 0.95f
+            model[k + 2] = (p and 0xff) / 255f * 0.95f
+        }
+    }
+
     /** Painting freely: no cover. */
     fun clearCover() {
         levels = null
@@ -164,8 +179,8 @@ internal class ArtGuide {
     }
 
     /** The cover to paint, in its own shape as large as fits (a little margin round it). */
-    fun setCover(cover: ArtCover) {
-        val k = min(width * FILL / cover.w, height * FILL / cover.h)
+    fun setCover(cover: ArtCover, fill: Float = FILL) {
+        val k = min(width * fill / cover.w, height * fill / cover.h)
         val cw = cover.w * k
         val ch = cover.h * k
         setCover(cover, (width - cw) / 2, (height - ch) / 2, (width + cw) / 2, (height + ch) / 2)

@@ -9,6 +9,8 @@
 <li>Seddu yal tabdart akken yal tizlit ad tettawi ɣer tin i d-iteddun; ilbumen merra zemren ad ttwasedduyen seg taggara ɣer tazwara.</li>
 <li>Tabdart seg yal tizlit: tizlatin iqerben ugar s yimesli, ttwasedduyent seg-s, s yimsizdagen (iseggasen, tikli, tazmert, aḥulfu, taɣect, tanzagt, ayen ur tesliḍ ara melmi kan).</li>
 <li>Tibdarin tizribin d tigacurin, tizlagin n tezmert, amedya n twaculin-ik n yimesli, tiqenṭert seg tezlit ɣer tayeḍ, ilbumen merra am yiwen, tabdart i wakud yettwasbadun.</li>
+<li>Deg ubrid: tabdart tettmaggar mi ara tettneɣdeḍ, ɣef ubrid, akud d tegnawt. Adig-ik ur yettefɣ ara seg tiliɣri: Attacca ur yesɛi ara anekcum ɣer internet.</li>
+<li>Seg uḍris: asefru, asebter n uɣmis, izen yuɣalen d aẓawan: aḍris akk seg tazwara ar taggara, neɣ yal afyir neɣ tawinest d tizlit, i yezmer ad yesseɣbel Art-tacca.</li>
 <li>Iḥulfa d tewaculin n yimesli yettwafen deg tegrumma-k s uẓeṭṭa n tikci n yimesli i yetteddun ɣef tiliɣri.</li>
 <li>Tabdart n usekcem (asireg neɣ asewḥel) i yal tabdart i yexdem; tibdarin tiḥerfiyin yettwaxedmen seg tewtilin; tibdarin war taggara.</li>
 </ul>
@@ -31,4 +33,4 @@
 
 <p>Attacca Desktop (Windows, Linux, macOS) yesleḍ s yiwet n tarrayt, yebḍa tamkarḍit, yesnulfuy-d tibdarin i yimeɣriyen Rockbox d deg yiminig.</p>
 
-<p>Ayɣer tisirag: anekcum ɣer yifuyla akk, akken ad urareɣ ikaramen d tebdarin-ik anda llan; abeqqeḍ nnig yisnasen nniḍen, war aseggem n tbatrit d yibenkan iqerben, kan akken ad yebdu urar mi ara yeqqen yibenk Bluetooth s uɣerbaz yemdel.</p>
+<p>Ayɣer tisirag: anekcum ɣer yifuyla akk, akken ad urareɣ ikaramen d tebdarin-ik anda llan; abeqqeḍ nnig yisnasen nniḍen, war aseggem n tbatrit d yibenkan iqerben, kan akken ad yebdu urar mi ara yeqqen yibenk Bluetooth s uɣerbaz yemdel. Adig, ala mi yermed «Deg ubrid», u ur yettefɣ ara seg tiliɣri.</p>

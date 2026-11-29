@@ -35,6 +35,11 @@ plays them so one song flows into the next.
   beats and its voice; alone or beside O'rama and World (also as the phone's wallpaper). Each
   finished painting can be kept in a drawer (Pictures/Attacca) to look through later. Or it paints
   the album cover itself, stroke by stroke, in the chosen style (a record for a song without one).
+- 🚗 **On the road: the music follows the drive.** A list that builds itself as you drive, each
+  next song chosen for the road as it is then (town or motorway, bends and climbs, the time of day
+  and the sun, the weather you say), read on the phone and kept there; or a GPX route, its whole
+  list made ahead or followed live at your real pace (on foot, by bike or by car). Lists from a picture too (a mosaic Art-tacca paints tile by tile) and from a
+  text (a poem, a diary page: each verse a song, its words painted as it plays).
 - 🎭 **Moods and sound families, found by ear.** A sound-recognition network runs on the phone
   itself and groups your music by how it sounds: lists by mood and family, without anyone
   else's tags.

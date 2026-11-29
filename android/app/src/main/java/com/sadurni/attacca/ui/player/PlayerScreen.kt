@@ -1106,6 +1106,8 @@ private fun PlaylistBar(
         cover?.let { BoxCover(viewModel, it) }
         Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)) {
             BoxLines(now, lines, values, viewModel, centered = false)
+            // On the road: the way now, the weather, end.
+            RoadLine()
         }
     }
 }

@@ -9,6 +9,8 @@
 <li>Kedja valfri lista så att varje spår leder in i nästa; hela album kan kedjas från slut till början.</li>
 <li>En lista från vilket spår som helst: de spår som ligger närmast i ljud, kedjade från det, med filter (år, tempo, energi, stämning, röst, längd, sådant du inte lyssnat på nyligen).</li>
 <li>Snabba och slumpmässiga listor, energikurvor, ett smakprov av dina ljudfamiljer, en brygga från ett spår till ett annat, hela album som ett enda, en lista för en bestämd tid.</li>
+<li>På väg: en lista som växer medan du kör, efter vägen, tiden och vädret. Din plats lämnar aldrig telefonen: Attacca har ingen internetåtkomst.</li>
+<li>Från en text: en dikt, en dagbokssida, ett meddelande som blir musik: hela texten från början till slut, eller varje vers eller mening en låt, som Art-tacca kan måla.</li>
 <li>Stämningar och ljudfamiljer som hittas i din egen samling av ett ljudigenkänningsnätverk som körs i telefonen.</li>
 <li>En inkluderingslista (tillåt eller blockera) för varje lista den gör; smarta listor byggda på villkor; ändlösa listor.</li>
 </ul>
@@ -31,4 +33,4 @@
 
 <p>Attacca Desktop (Windows, Linux, macOS) analyserar på samma sätt och delar biblioteket, och gör listor för Rockbox-spelare och i webbläsaren.</p>
 
-<p>Varför behörigheterna: åtkomst till alla filer, för att spela dina mappar och spellistor där de ligger; visning över andra appar, ingen batterioptimering och enheter i närheten, enbart för att börja spela när en Bluetooth-enhet ansluts medan spelaren är stängd.</p>
+<p>Varför behörigheterna: åtkomst till alla filer, för att spela dina mappar och spellistor där de ligger; visning över andra appar, ingen batterioptimering och enheter i närheten, enbart för att börja spela när en Bluetooth-enhet ansluts medan spelaren är stängd. Plats, bara medan På väg är på, och den lämnar aldrig telefonen.</p>

@@ -16,6 +16,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- On the road: the device's own positions while a drive is under way (kept on the device). -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- The list to wake up to, at a set time (the system's alarm clock). -->
     <uses-permission
@@ -55,6 +59,7 @@
     </queries>
 
     <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <application
         android:name=".AttaccaApp"
@@ -243,6 +248,49 @@
                 <data android:pathPattern=".*\\..*\\.WAV" />
                 <data android:pathPattern=".*\\..*\\..*\\.WAV" />
             </intent-filter>
+            <!-- A text shared from another app (a poem, a note): a list from it. -->
+            <intent-filter android:label="@string/text_share_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!-- A picture (or several), a text file or a GPX route opened or shared: a list from it. -->
+            <intent-filter android:label="@string/text_share_label">
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter android:label="@string/text_share_label">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/markdown" />
+            </intent-filter>
+            <intent-filter android:label="@string/text_share_label">
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/gpx+xml" />
+                <data android:mimeType="application/gpx" />
+            </intent-filter>
+            <!-- (File managers often hand a GPX file over as any type: matched by its name.) -->
+            <intent-filter android:label="@string/text_share_label" tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathSuffix=".gpx" />
+                <data android:pathPattern=".*\\.gpx" />
+                <data android:pathPattern=".*\\..*\\.gpx" />
+                <data android:pathSuffix=".GPX" />
+                <data android:pathPattern=".*\\.GPX" />
+            </intent-filter>
             <!-- Lets the system and other apps recognize Attacca as a music player. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -267,6 +315,13 @@
         </service>
 
         <!-- Keeps the app in the foreground while the music folder is scanned or analysed. -->
+        <service
+            android:name=".road.RoadService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+        <receiver
+            android:name=".road.RoadEndReceiver"
+            android:exported="false" />
         <service
             android:name=".WorkService"
             android:exported="false"

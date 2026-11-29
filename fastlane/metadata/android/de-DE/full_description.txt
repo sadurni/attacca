@@ -9,6 +9,8 @@
 <li>Verkette jede Liste, sodass jeder Titel in den nächsten übergeht; auch ganze Alben, vom Ende des einen zum Anfang des anderen.</li>
 <li>Eine Liste ab jedem Titel: die klanglich ähnlichsten Titel, von ihm aus verkettet, mit Filtern (Jahre, Tempo, Energie, Stimmung, Gesang, Länge, was du länger nicht gehört hast).</li>
 <li>Schnelle und zufällige Listen, Energiekurven, ein Querschnitt deiner Klangfamilien, eine Brücke von einem Titel zum anderen, ganze Alben wie eines, eine Liste für eine bestimmte Dauer.</li>
+<li>Unterwegs: eine Liste, die während der Fahrt entsteht, nach Straße, Tageszeit und Wetter. Dein Standort verlässt nie das Handy: Attacca hat keinen Internetzugang.</li>
+<li>Aus einem Text: ein Gedicht, eine Tagebuchseite, eine Nachricht als Musik: der ganze Text von Anfang bis Ende oder jeder Vers oder Satz ein Titel, den Art-tacca malen kann.</li>
 <li>Stimmungen und Klangfamilien, die in deiner eigenen Sammlung von einem Klangerkennungs-Netz gefunden werden, das auf dem Handy läuft.</li>
 <li>Eine Einschlussliste (erlauben oder sperren) für jede Liste, die es erstellt; intelligente Listen nach Bedingungen; endlose Listen.</li>
 </ul>
@@ -31,4 +33,4 @@
 
 <p>Attacca Desktop (Windows, Linux, macOS) analysiert auf dieselbe Weise, teilt die Bibliothek und erstellt Listen für Rockbox-Player und im Browser.</p>
 
-<p>Warum die Berechtigungen: Zugriff auf alle Dateien, um deine Ordner und Playlists dort abzuspielen, wo sie liegen; Anzeige über anderen Apps, keine Akkuoptimierung und Geräte in der Nähe, nur um die Wiedergabe zu starten, wenn sich ein Bluetooth-Gerät verbindet und der Player geschlossen ist.</p>
+<p>Warum die Berechtigungen: Zugriff auf alle Dateien, um deine Ordner und Playlists dort abzuspielen, wo sie liegen; Anzeige über anderen Apps, keine Akkuoptimierung und Geräte in der Nähe, nur um die Wiedergabe zu starten, wenn sich ein Bluetooth-Gerät verbindet und der Player geschlossen ist. Standort, nur solange „Unterwegs“ läuft, und er verlässt nie das Handy.</p>

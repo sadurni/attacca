@@ -9,6 +9,8 @@
 <li>So àkójọ èyíkéyìí pọ̀ bí ẹ̀wọ̀n kí orin kọ̀ọ̀kan lè darí sí èyí tó kàn; a lè so àwo-orin lódindi pọ̀ láti òpin sí ìbẹ̀rẹ̀.</li>
 <li>Àkójọ láti orin èyíkéyìí: àwọn orin tó súnmọ́ ọ jù nínú ohùn, tí a so pọ̀ láti inú rẹ̀, pẹ̀lú àwọn àlẹ̀mọ́ (ọdún, ìyára, agbára, ìmọ̀lára, ohùn, gígùn, ohun tí o kò gbọ́ láìpẹ́).</li>
 <li>Àkójọ kíákíá àti láìlétò, ìtẹ̀ agbára, àpẹẹrẹ àwọn ẹbí ohùn rẹ, afárá láti orin kan sí òmíràn, àwo-orin lódindi bí ọ̀kan, àkójọ fún àkókò kan pàtó.</li>
+<li>Lójú ọ̀nà: àkójọ tó ń dá ara rẹ̀ bí o ṣe ń wakọ̀, gẹ́gẹ́ bí ọ̀nà, àkókò àti ojú ọjọ́. Ipò rẹ kì í kúrò lórí fóònù: Attacca kò ní ààyè sí íńtánẹ́ẹ̀tì.</li>
+<li>Láti inú ọ̀rọ̀ kíkọ: ewì kan, ojú ìwé ìwé-ìrántí kan, ìfiránṣẹ́ kan tó di orin: gbogbo ọ̀rọ̀ náà láti ìbẹ̀rẹ̀ dé òpin, tàbí ẹsẹ tàbí gbólóhùn kọ̀ọ̀kan jẹ́ orin kan, èyí tí Art-tacca lè yà.</li>
 <li>Àwọn ìmọ̀lára àti ẹbí ohùn tí nẹ́tíwọ̀kì ìdámọ̀ ohùn tó ń ṣiṣẹ́ lórí fóònù rí nínú àkójọpọ̀ tìrẹ.</li>
 <li>Àkójọ ìfisí (ìgbàláàyè tàbí ìdènà) fún gbogbo àkójọ tí ó ń ṣe; àkójọ ọlọ́gbọ́n tí a ṣe láti inú àwọn àdéhùn; àkójọ àìlópin.</li>
 </ul>
@@ -31,4 +33,4 @@
 
 <p>Attacca Desktop (Windows, Linux, macOS) ń túpalẹ̀ lọ́nà kan náà, ó sì ń pín ilé-ìkówèésí, ó sì ń ṣe àkójọ fún àwọn ẹ̀rọ orin Rockbox àti nínú aṣàwákiri.</p>
 
-<p>Ìdí fún àwọn àṣẹ: ìwọlé sí gbogbo fáìlì, láti mú àwọn fódà àti àkójọ orin rẹ ṣiṣẹ́ níbi tí wọ́n wà; fífihàn lórí àwọn áàpù míì, àìsí ìṣàtúnṣe bátìrì àti àwọn ẹ̀rọ nítòsí, kìkì láti bẹ̀rẹ̀ sí í dún nígbà tí ẹ̀rọ Bluetooth bá so pọ̀ pẹ̀lú ẹ̀rọ orin ní pípa dé.</p>
+<p>Ìdí fún àwọn àṣẹ: ìwọlé sí gbogbo fáìlì, láti mú àwọn fódà àti àkójọ orin rẹ ṣiṣẹ́ níbi tí wọ́n wà; fífihàn lórí àwọn áàpù míì, àìsí ìṣàtúnṣe bátìrì àti àwọn ẹ̀rọ nítòsí, kìkì láti bẹ̀rẹ̀ sí í dún nígbà tí ẹ̀rọ Bluetooth bá so pọ̀ pẹ̀lú ẹ̀rọ orin ní pípa dé. Ipò, nígbà tí Lójú ọ̀nà bá wà ní títàn nìkan, kò sì ní kúrò lórí fóònù.</p>

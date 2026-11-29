@@ -102,6 +102,53 @@ class FadingPlayer(
         })
     }
 
+    /**
+     * What the session shows of the track (car displays, watches, the notification): its place in
+     * what plays as "track n of N" (an album played in its order: its place in the album; shuffled
+     * or a list: its place in the order it plays), and its words with plain quotes and dashes, which
+     * car displays without the typographic ones (’ “ ” – …) show right. The app shows the tags as
+     * they are, from the items themselves.
+     */
+    override fun getMediaMetadata(): androidx.media3.common.MediaMetadata {
+        val m = super.getMediaMetadata()
+        val b = m.buildUpon()
+        placeInOrder()?.let { (n, total) -> b.setTrackNumber(n).setTotalTrackCount(total) }
+        m.title?.let { b.setTitle(SessionWords.plain(it)) }
+        m.displayTitle?.let { b.setDisplayTitle(SessionWords.plain(it)) }
+        m.artist?.let { b.setArtist(SessionWords.plain(it)) }
+        m.albumTitle?.let { b.setAlbumTitle(SessionWords.plain(it)) }
+        m.albumArtist?.let { b.setAlbumArtist(SessionWords.plain(it)) }
+        return b.build()
+    }
+
+    private var placeKey = -1L
+    private var place: Pair<Int, Int>? = null
+
+    /** The current track's place (1 …) in the order things play and how many there are, or null. */
+    private fun placeInOrder(): Pair<Int, Int>? {
+        val timeline = player.currentTimeline
+        val count = timeline.windowCount
+        val index = player.currentMediaItemIndex
+        if (count == 0 || index !in 0 until count) return null
+        val shuffle = player.shuffleModeEnabled
+        val key = (count.toLong() shl 33) or (index.toLong() shl 1) or (if (shuffle) 1L else 0L)
+        if (key == placeKey && place != null) return place
+        var n = 1
+        if (shuffle) {
+            var i = timeline.getFirstWindowIndex(true)
+            while (i != index && i != androidx.media3.common.C.INDEX_UNSET && n <= count) {
+                i = timeline.getNextWindowIndex(i, Player.REPEAT_MODE_OFF, true)
+                n++
+            }
+            if (i != index) n = index + 1
+        } else {
+            n = index + 1
+        }
+        placeKey = key
+        place = n to count
+        return place
+    }
+
     private fun markPause() {
         if (player.playbackState == Player.STATE_ENDED) return
         pauseStore?.edit()?.putLong(KEY_PAUSED_AT, System.currentTimeMillis())?.apply()
@@ -188,6 +235,29 @@ class FadingPlayer(
         }
     }
 
+    /**
+     * Moves on to the next track blending [lengthMs] into it, as a joint planned while this track
+     * played (its clip was made before its next was known); at another speed or pitch, as it is.
+     */
+    fun blendToNext(lengthMs: Int) {
+        val crossfade = skipCrossfade
+        crossfade?.plannedMs = 0
+        if (crossfade == null || lengthMs <= 0 || !player.hasNextMediaItem() ||
+            player.playbackParameters.speed != 1f || player.playbackParameters.pitch != 1f
+        ) {
+            player.seekToNextMediaItem()
+            return
+        }
+        crossfade.nextBlendMs = lengthMs
+        fadedSkip(true, onlyBlend = true) { super.seekToNextMediaItem() }
+        crossfade.nextBlendMs = null
+    }
+
+    /** A joint planned while the playing track plays is coming (0: none): its blend kept ready. */
+    fun blendPlanned(lengthMs: Int) {
+        skipCrossfade?.plannedMs = lengthMs
+    }
+
     /** Fades out over [durationMs] and pauses (sleep timer). */
     fun fadeOutAndPause(durationMs: Int) {
         if (!player.isPlaying) return
@@ -210,7 +280,7 @@ class FadingPlayer(
             it()
         }
         val crossfade = skipCrossfade
-        if (crossfade != null && toAnotherTrack && player.isPlaying && crossfade.lengthMs() > 0) {
+        if (crossfade != null && toAnotherTrack && player.isPlaying && crossfade.wantedMs() > 0) {
             cancelRamp()
             setFade(1f)
             var done = false

@@ -64,6 +64,15 @@ all those connected, without choosing anything.
   beside O'rama, World or both, melting where they meet. When a song ends its painting hangs a
   moment at the bottom left with a Keep button; the one being painted can be kept as it is. The
   drawer shows the paintings kept, in the Pictures folder's Attacca folder (as on the phone).
+  Lists from a picture (Lists → Other kinds → From a picture): a mosaic of as many tiles as songs
+  (a grid, or pieces following the picture as stained glass), photos, or the picture read as a
+  score; Art-tacca paints each tile or photo while its song plays, the mosaic round it, and the
+  finished mosaic goes to the drawer. For a route (GPX): the whole list for a planned route or a
+  recorded trip, each song for the road where it will play (the weather expected, Accompany or
+  Balance), as the phone's On the road does live. From a text: a poem, a song, a diary page
+  (typed, pasted or opened), part by part with Art-tacca painting each part's words, or the whole
+  text from beginning to end. Energy curves and the lists from a picture, a text or a route can be
+  made of whole albums from a playlist (each in its order, artists apart counted in albums).
 - **O'rama** (in the menu on the left): the playing song as a moving landscape, as Attacca's
   O'rama on the phone. Its land is the song's waveform; its world comes from its mood and sound
   family in the library, and the look takes some of the cover's colours:

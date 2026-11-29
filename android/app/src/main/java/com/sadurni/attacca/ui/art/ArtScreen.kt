@@ -38,6 +38,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.ZoomIn
+import androidx.compose.material.icons.rounded.ZoomOut
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.Landscape
 import androidx.compose.material.icons.rounded.Layers
@@ -154,7 +156,7 @@ private fun ArtContent(
     val clipEnd = now.clipEndMs ?: analysis?.durationMs ?: now.durationMs
     val queue by viewModel.queue.collectAsStateWithLifecycle()
     val nextAnalysis = if (now.index + 1 in queue.indices) analyses[queue[now.index + 1].mediaId] else null
-    val feed = rememberArtFeed(viewModel)
+    val feed = rememberArtFeed(viewModel, pictures = true)
     val main = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
     // The cover, small, by the title (as in O'rama and World).
     val cover by viewModel.cover.collectAsStateWithLifecycle()
@@ -178,13 +180,27 @@ private fun ArtContent(
     var hung by remember { mutableStateOf<Hung?>(null) }
     DisposableEffect(feed) {
         feed.onFinished = { pic ->
-            ArtStore.keepLast(context, pic.bitmap)
-            main.post { hung = Hung(pic.bitmap, pic.songId?.let { words[it] }) }
+            if (pic.part != null) {
+                // A tile or a photo of a painting along the list: into it, not hung on its own.
+                PictureJobs.finish(context, pic)
+            } else {
+                ArtStore.keepLast(context, pic.bitmap)
+                main.post { hung = Hung(pic.bitmap, pic.songId?.let { words[it] }) }
+            }
         }
         onDispose { feed.onFinished = null }
     }
     var keptNote by remember { mutableStateOf(0L) }
     var drawer by remember { mutableStateOf(false) }
+    // Painting a mosaic's tile: whether the mosaic shows (polled: the feed is not Compose state).
+    var pictureMosaic by remember { mutableStateOf(false) }
+    var pictureClose by remember { mutableStateOf(false) }
+    LaunchedEffect(feed) {
+        while (true) {
+            pictureMosaic = feed.picture?.mosaic != null
+            delay(500)
+        }
+    }
     val prefs = remember { context.getSharedPreferences("orama", android.content.Context.MODE_PRIVATE) }
     var fps60 by remember { mutableStateOf(prefs.getBoolean("fps60", false)) }
 
@@ -264,6 +280,9 @@ private fun ArtContent(
                 onStyle = { s -> app.settings.updateUi { it.copy(artStyle = s) } },
                 paintsCover = ui.artSubject == "COVER",
                 onPaintsCover = { on -> app.settings.updateUi { it.copy(artSubject = if (on) "COVER" else "FREE") } },
+                pictureMosaic = pictureMosaic,
+                pictureClose = pictureClose,
+                onPictureClose = { on -> pictureClose = on; feed.pictureClose = on },
                 fps60 = fps60,
                 onFps = { on ->
                     fps60 = on
@@ -317,7 +336,7 @@ private fun ArtContent(
 
 /** What Art-tacca paints from (the song, where it is, what is heard, how to paint), kept up to date. */
 @Composable
-internal fun rememberArtFeed(viewModel: PlayerViewModel): ArtFeed {
+internal fun rememberArtFeed(viewModel: PlayerViewModel, pictures: Boolean = false): ArtFeed {
     val context = LocalContext.current
     val app = context.app
     val now by viewModel.nowPlaying.collectAsStateWithLifecycle()
@@ -332,9 +351,14 @@ internal fun rememberArtFeed(viewModel: PlayerViewModel): ArtFeed {
     // What the painter needs of the song: its key, sound and shape (once its analysis is known, or
     // after a moment without it).
     LaunchedEffect(id, analysis != null, clipEnd) {
-        if (id == null) return@LaunchedEffect
+        if (id == null) {
+            // The list ended: the last part painted (to its song's end) goes into its painting too.
+            if (pictures) feed.picture?.let { v -> feed.snapshot = { pic -> if (pic.part?.place == v.place && pic.part.jobId == v.jobId) PictureJobs.finish(context, pic) } }
+            return@LaunchedEffect
+        }
         if (analysis == null) delay(1500)
         val song = withContext(Dispatchers.IO) { artSongOf(context, id, analysis, now.clipStartMs, clipEnd, now.title) }
+        if (pictures) PictureJobs.feedFor(context, feed, id)
         feed.song = song
     }
     LaunchedEffect(position, now.isPlaying, positionItem) {
@@ -581,6 +605,9 @@ private fun ArtOverlay(
     onPaintsCover: (Boolean) -> Unit,
     fps60: Boolean,
     onFps: (Boolean) -> Unit,
+    pictureMosaic: Boolean,
+    pictureClose: Boolean,
+    onPictureClose: (Boolean) -> Unit,
     partner: String?,
     onPartner: (String?) -> Unit,
     onKeepNow: () -> Unit,
@@ -694,6 +721,12 @@ private fun ArtOverlay(
                 }
                 IconButton(onClick = onOpenOrama) { Icon(Icons.Rounded.Landscape, stringResource(R.string.orama_name), tint = Color.White) }
                 IconButton(onClick = { OramaShared.split.value = false; onOpenWorld() }) { Icon(Icons.Rounded.ViewInAr, stringResource(R.string.world_name), tint = Color.White) }
+                // A mosaic: its tile close, or the whole mosaic round it.
+                if (pictureMosaic) {
+                    IconButton(onClick = { onPictureClose(!pictureClose) }) {
+                        Icon(if (pictureClose) Icons.Rounded.ZoomOut else Icons.Rounded.ZoomIn, stringResource(if (pictureClose) R.string.picture_whole else R.string.picture_close), tint = Color.White)
+                    }
+                }
                 // Frames a second: 30 or 60 (also for O'rama and World beside it).
                 androidx.compose.material3.TextButton(onClick = { onFps(!fps60) }) {
                     Text(stringResource(R.string.orama_fps, if (fps60) 60 else 30), color = Color.White, fontSize = 12.sp)
