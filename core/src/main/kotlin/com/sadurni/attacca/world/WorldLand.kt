@@ -103,6 +103,7 @@ class WorldLand(
     // (Only with this song's own traveller: the vehicle and its world go together.)
     // (Whatever vehicle: what was seen coming is what is there; never into or out of the sea, though.)
     private val startLook: SongLook? by lazy {
+        if (surfacedStart) return@lazy null
         cameIn?.takeIf { it != sectionLookAt(0f) && !otherBefore && (it.world == World.REEF) == (look.world == World.REEF) }
     }
 
@@ -114,12 +115,34 @@ class WorldLand(
             "skip $otherBefore cont ${contRows.toInt()}+${contBlendRows.toInt()} left ${b?.let { "%.0f of %.0f".format(it.atZ, it.land.endZ) } ?: "-"} next ${d(next)}"
     }
 
+    /**
+     * Under the sea in the submarine: the stretch before it dives and the one after it has come up
+     * again are the sea's surface ([com.sadurni.attacca.diorama.Looks.surfaceOf]), not its floor;
+     * the sea's own look comes in as it goes down (and, leaving it, the next song's as it comes up).
+     */
+    private val bySub = look.world == World.REEF && look.traveller == com.sadurni.attacca.diorama.Traveller.SUBMARINE
+    private val surfacedStart get() = bySub && !arrives
+    private val surfacedEnd get() = bySub && leavesSub
+    private val surface: SongLook by lazy { com.sadurni.attacca.diorama.Looks.surfaceOf(look) }
+    private val diveZ get() = startZ + 12f
+    private val riseZ get() = subParkZ - 12f
+
+    /**
+     * The next song's look as it comes in at the end: going under the sea, its surface (its floor
+     * only once the submarine dives, never a sea's floor out in the air with divers flying over it).
+     */
+    private val nextIn: SongLook? by lazy {
+        next?.let { n -> if (n.world == World.REEF && look.world != World.REEF) com.sadurni.attacca.diorama.Looks.surfaceOf(n) else n }
+    }
+
     /** Where (row) the look that arrived has turned halfway into this song's own. */
     private val ownFrom = CONT + CONT_BLEND + SECTION_BLEND / 2
 
     /** The look at row [z]: the song's own, a quiet or loud stretch's (another world for a while, as in O'rama), or near the end the next song's. */
     fun lookAt(z: Float): SongLook {
-        if (next != null && z >= endZ - ARRIVE / 2) return next
+        val nextLook = nextIn
+        if (nextLook != null && z >= (if (surfacedEnd) riseZ else endZ - ARRIVE / 2)) return nextLook
+        if (surfacedStart && z < diveZ) return surface
         if (startLook != null && z < ownFrom) return startLook!!
         return sectionLookAt(z)
     }
@@ -129,10 +152,17 @@ class WorldLand(
 
     private val changes: List<Change> by lazy {
         val list = ArrayList<Change>()
-        val stop = if (next != null) endZ - ARRIVE / 2 else endZ
+        // (Leaving the sea, the next song's world comes as the submarine comes up.)
+        val stop = when {
+            surfacedEnd -> riseZ
+            next != null -> endZ - ARRIVE / 2
+            else -> endZ
+        }
+        // From the sea's surface into its floor as the submarine goes down.
+        if (surfacedStart && diveZ < stop) list += Change(diveZ, surface, sectionLookAt(diveZ), DIVE_BLEND)
         // From the look that arrived into this song's own.
         val came = startLook
-        val from0 = if (came != null && ownFrom < stop) ownFrom else 0f
+        val from0 = if (came != null && ownFrom < stop) ownFrom else if (surfacedStart) diveZ + DIVE_BLEND / 2 else 0f
         if (came != null && ownFrom < stop) list += Change(ownFrom, came, sectionLookAt(ownFrom), SECTION_BLEND)
         if (sections != null) {
             var prev = sectionLookAt(from0)
@@ -146,7 +176,8 @@ class WorldLand(
                 z += 1f
             }
         }
-        if (next != null && endZ < Float.MAX_VALUE) list += Change(stop, sectionLookAt(stop - 1f), next, ARRIVE)
+        val nextLook = nextIn
+        if (nextLook != null && endZ < Float.MAX_VALUE) list += Change(stop, sectionLookAt(stop - 1f), nextLook, if (surfacedEnd) DIVE_BLEND else ARRIVE)
         list
     }
 
@@ -198,6 +229,9 @@ class WorldLand(
 
         /** Rows over which a stretch's world comes in. */
         const val SECTION_BLEND = 80f
+
+        /** Rows over which the sea's surface turns into its floor as the submarine dives (and back). */
+        private const val DIVE_BLEND = 16f
 
         /** Rows over which the next song's world comes in before the end. */
         const val ARRIVE = 90f

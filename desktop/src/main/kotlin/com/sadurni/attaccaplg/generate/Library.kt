@@ -105,6 +105,12 @@ class Library(db: LibraryDb) {
 
     fun moodOf(path: String) = index[path]?.let { generator.moodOf(it) }
 
+    /** The tone of [path]: energy and positivity (0 … 1) and tempo (BPM), or null when not measured. */
+    fun toneOf(path: String): Triple<Float, Float, Float>? = index[path]?.let { i ->
+        val k = generator.classification
+        Triple(k.energy[i], k.positivity[i], generator.candidates[i].features.tempoBpm)
+    }
+
     fun familyOf(path: String) = index[path]?.let { generator.familyOf(it) }
 
     /** A sound family's name in words, e.g. "fast-bright-vocal". */

@@ -272,6 +272,19 @@ object Looks {
         return SongLook(world, traveller, palette, sun, clouds, rain, storm, snow, bpm, pulse, energy, facts, mode)
     }
 
+    /**
+     * The sea's surface for a song under the sea ([look] in [World.REEF]): a seaside look of its own
+     * (its sun, its cover's colours), for while the submarine still floats at the shore and once it
+     * has come up again, never the sea's floor and its divers out in the air.
+     */
+    fun surfaceOf(look: SongLook): SongLook {
+        if (look.world != World.REEF) return look
+        val f = look.facts
+        var palette = weathered(BASE.getValue(World.COAST), look.sun, 0f, World.COAST)
+        f?.cover?.let { palette = tinted(palette, it, f.accent) }
+        return SongLook(World.COAST, look.traveller, palette, look.sun, 0.25f, 0f, 0f, 0f, look.bpm, look.pulse, look.energy, null, look.mode)
+    }
+
     /** Every colour's hue turned by [degrees]: tracks alike, in shades of their own. */
     private fun shifted(p: Palette, degrees: Float): Palette {
         fun t(c: Int): Int {

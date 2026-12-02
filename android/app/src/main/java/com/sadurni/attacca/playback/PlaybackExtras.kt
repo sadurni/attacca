@@ -159,6 +159,8 @@ class PlaybackExtras(
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             // A road list playing again: its drive goes on.
             if (isPlaying) app.road.onListChanged(app.currentListSource.value, chosen = false)
+            // (Gone on with on the last song: the next is still chosen as it nears its end.)
+            if (isPlaying && app.road.active && roadJob?.isActive != true) roadIfEnding()
         }
 
         override fun onRepeatModeChanged(repeatMode: Int) {

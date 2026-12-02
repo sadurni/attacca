@@ -424,7 +424,7 @@ fun WorldPage(state: AppState, embedded: Boolean = false) {
             OramaBar(state, item, nextItem, cutEnd, (wide || split) && !(split && wide), barModifier)
         }
         // Over the whole screen: the song's name as it starts (one, in the middle, when split).
-        if (!embedded) com.sadurni.attaccaplg.ui.SongIntro(item?.path, item?.title ?: "", item?.artist, full, item?.album)
+        if (!embedded) com.sadurni.attaccaplg.ui.SongIntro(item?.path, item?.title ?: "", item?.artist, full, item?.album, p.settings.crossfadeMs)
     }
 }
 

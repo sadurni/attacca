@@ -47,7 +47,8 @@ fun PictureListDialog(count: Int, onDismiss: () -> Unit, initial: List<Uri> = em
     var tracks by rememberSaveable { mutableStateOf(count.coerceAtLeast(2).toString()) }
     var fidelity by rememberSaveable { mutableStateOf(0.6f) }
     var reading by rememberSaveable { mutableStateOf(false) }
-    var glass by rememberSaveable { mutableStateOf(false) }
+    // The mosaic's pieces: GRID, PIECES (following the picture) or WINDOW (a stained-glass window, a colour each).
+    var pieces by rememberSaveable { mutableStateOf("GRID") }
     // One style for the whole painting: Art-tacca's own (watercolour when it goes by the song).
     var style by rememberSaveable {
         mutableStateOf(context.app.settings.ui.value.artStyle.takeIf { it != com.sadurni.attacca.art.ArtStyle.AUTO.name && com.sadurni.attacca.art.ArtStyle.entries.any { s -> s.name == it } } ?: com.sadurni.attacca.art.ArtStyle.WATERCOLOUR.name)
@@ -58,7 +59,7 @@ fun PictureListDialog(count: Int, onDismiss: () -> Unit, initial: List<Uri> = em
         busy = true
         val n = tracks.toIntOrNull()?.coerceIn(2, PictureJobs.MAX_TILES) ?: count
         scope.launch {
-            val prepared = withContext(Dispatchers.IO) { PictureJobs.prepare(context, mode, uris, n, reading, glass, if (style == com.sadurni.attacca.art.ArtStyle.AUTO.name) "" else style) }
+            val prepared = withContext(Dispatchers.IO) { PictureJobs.prepare(context, mode, uris, n, reading, pieces == "PIECES", if (style == com.sadurni.attacca.art.ArtStyle.AUTO.name) "" else style, window = pieces == "WINDOW") }
             busy = false
             if (prepared == null) {
                 android.widget.Toast.makeText(context, R.string.picture_unreadable, android.widget.Toast.LENGTH_SHORT).show()
@@ -86,10 +87,11 @@ fun PictureListDialog(count: Int, onDismiss: () -> Unit, initial: List<Uri> = em
                 Hint(R.string.picture_fidelity_hint)
                 if (mode == PictureJobs.Mode.MOSAIC) {
                     Text(stringResource(R.string.picture_pieces), fontSize = AttaccaType.body, modifier = Modifier.padding(top = 8.dp))
-                    RadioRow(stringResource(R.string.picture_pieces_grid), !glass) { glass = false }
-                    RadioRow(stringResource(R.string.picture_pieces_glass), glass) { glass = true }
-                    Hint(R.string.picture_pieces_hint)
-                    if (!glass) {
+                    RadioRow(stringResource(R.string.picture_pieces_grid), pieces == "GRID") { pieces = "GRID" }
+                    RadioRow(stringResource(R.string.picture_pieces_glass), pieces == "PIECES") { pieces = "PIECES" }
+                    RadioRow(stringResource(R.string.picture_pieces_window), pieces == "WINDOW") { pieces = "WINDOW" }
+                    Hint(if (pieces == "WINDOW") R.string.picture_pieces_window_hint else R.string.picture_pieces_hint)
+                    if (pieces == "GRID") {
                         RadioRow(stringResource(R.string.picture_order_neighbours), !reading) { reading = false }
                         RadioRow(stringResource(R.string.picture_order_reading), reading) { reading = true }
                     }

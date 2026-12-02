@@ -503,7 +503,8 @@ private fun PictureChoices(state: AppState) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         for ((value, label) in listOf(
             "MOSAIC" to tr("Mosaic in a grid", "Mosaico en cuadrícula"),
-            "GLASS" to tr("Mosaic as stained glass", "Mosaico como vidriera"),
+            "GLASS" to tr("Mosaic following the picture", "Mosaico según la imagen"),
+            "WINDOW" to tr("Stained-glass window", "Vidriera"),
             "PHOTOS" to tr("Photos", "Fotos"),
             "SCORE" to tr("The picture as a score", "La imagen como partitura"),
         )) {
@@ -512,8 +513,9 @@ private fun PictureChoices(state: AppState) {
     }
     Hint(
         when (form.pictureMode) {
-            "MOSAIC" -> tr("The picture cut into as many tiles as songs: each song suits its tile, and Art-tacca paints that tile while it plays, until the whole picture is done.", "La imagen partida en tantos trozos como canciones: cada canción va con su trozo, y Art-tacca pinta ese trozo mientras suena, hasta completar la imagen.")
+            "MOSAIC" -> tr("The picture cut into as many tiles as songs: each song suits its tile, and Art-tacca paints that tile while it plays, until the whole picture is done; till then its main lines show faintly.", "La imagen partida en tantos trozos como canciones: cada canción va con su trozo, y Art-tacca pinta ese trozo mientras suena, hasta completar la imagen; mientras, se ven tenues sus líneas principales.")
             "GLASS" -> tr("Following the picture: each piece gathers an area of like colour, its edges straight; the songs go from each piece to a neighbour of like tone.", "Según la imagen: cada trozo reúne una zona de color parecido, con los bordes rectos; las canciones van de cada trozo a un vecino de tono parecido.")
+            "WINDOW" -> tr("Pieces cut along the picture's own lines, smaller where it has detail, each of one solid colour and leaded, so that together they make the picture; each song paints a few neighbouring pieces, and the lead to come shows faintly from the start.", "Trozos cortados por las propias líneas de la imagen, más pequeños donde tiene detalle, cada uno de un solo color y con plomo, para que juntos formen la imagen; cada canción pinta unos cuantos trozos vecinos, y el plomo que vendrá se ve tenue desde el principio.")
             "PHOTOS" -> tr("Several photos (a trip, a day), in the order they were taken: each gets songs of its mood, and Art-tacca paints it over them, from broad touches to fine ones.", "Varias fotos (un viaje, un día), en el orden en que se hicieron: a cada una le tocan canciones de su ánimo, y Art-tacca la pinta sobre ellas, de toques gruesos a finos.")
             else -> tr("Read from left to right: dark to light, calm to vivid, the list moves the same way.", "Leída de izquierda a derecha: de oscura a luminosa, de tranquila a viva, y la lista va igual.")
         },

@@ -51,12 +51,24 @@ object PictureJobsDesk {
         val title: String = "",
         /** The style every song paints it in (an ArtStyle's name); empty: as Art-tacca is set. */
         val style: String = "",
+        /** A stained-glass window (see the phone's): each piece's outlines in [pieces], its colour, each part's pieces. */
+        val pieceRings: List<List<Int>> = emptyList(),
+        val colours: List<Int> = emptyList(),
+        val parts: List<List<Int>> = emptyList(),
+        /** The picture's main lines (0 … 1), drawn faint on the mosaic before it is painted. */
+        val sketch: List<List<Pair<Float, Float>>> = emptyList(),
     ) {
+        val isWindow: Boolean get() = parts.isNotEmpty()
+
+        /** Tile [t]'s outlines: its piece, or a window's part's pieces. */
+        fun ringsOf(t: Int): List<List<Pair<Float, Float>>> =
+            if (isWindow) parts[t].flatMap { p -> pieceRings[p].map { pieces[it] } } else listOf(pieces[t])
+
         val paintStyle: ArtStyle? get() = ArtStyle.entries.firstOrNull { it.name == style }
 
         val isText: Boolean get() = title.isNotEmpty()
         val size: Int get() = if (mode == Mode.MOSAIC) order.size else photoOf.size
-        val tiles: Int get() = if (pieces.isNotEmpty()) pieces.size else cols * rows
+        val tiles: Int get() = if (isWindow) parts.size else if (pieces.isNotEmpty()) pieces.size else cols * rows
         val finished: Boolean get() = size > 0 && done.size >= size
         fun placeOf(trackId: String): Int = tracks.indexOf(trackId)
 
@@ -68,23 +80,33 @@ object PictureJobsDesk {
             .put("pieces", JSONArray(pieces.map { p -> JSONArray(p.flatMap { listOf(it.first.toDouble(), it.second.toDouble()) }) }))
             .put("title", title)
             .put("style", style)
+            .put("pieceRings", JSONArray(pieceRings.map { JSONArray(it) }))
+            .put("colours", JSONArray(colours))
+            .put("parts", JSONArray(parts.map { JSONArray(it) }))
+            .put("sketch", JSONArray(sketch.map { p -> JSONArray(p.flatMap { listOf(it.first.toDouble(), it.second.toDouble()) }) }))
 
         fun with(tracks: List<String> = this.tracks, done: Set<Int> = this.done) =
-            Job(id, mode, cols, rows, order, photos, photoOf, passOf, passes, tracks, done, createdMs, pieces, title, style)
+            Job(id, mode, cols, rows, order, photos, photoOf, passOf, passes, tracks, done, createdMs, pieces, title, style, pieceRings, colours, parts, sketch)
 
         companion object {
             fun of(o: JSONObject): Job {
                 fun ints(name: String) = o.optJSONArray(name)?.let { a -> List(a.length()) { a.getInt(it) } } ?: emptyList()
                 fun strings(name: String) = o.optJSONArray(name)?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList()
+                fun intLists(name: String) = o.optJSONArray(name)?.let { all -> List(all.length()) { i -> all.getJSONArray(i).let { a -> List(a.length()) { a.getInt(it) } } } } ?: emptyList()
+                fun lines(name: String) = o.optJSONArray(name)?.let { all ->
+                    List(all.length()) { i -> all.getJSONArray(i).let { a -> List(a.length() / 2) { k -> a.getDouble(2 * k).toFloat() to a.getDouble(2 * k + 1).toFloat() } } }
+                } ?: emptyList()
                 return Job(
                     o.getString("id"), Mode.valueOf(o.getString("mode")), o.optInt("cols"), o.optInt("rows"),
                     ints("order"), strings("photos"), ints("photoOf"), ints("passOf"), ints("passes"),
                     strings("tracks"), ints("done").toSet(), o.optLong("created"),
-                    o.optJSONArray("pieces")?.let { all ->
-                        List(all.length()) { i -> all.getJSONArray(i).let { a -> List(a.length() / 2) { k -> a.getDouble(2 * k).toFloat() to a.getDouble(2 * k + 1).toFloat() } } }
-                    } ?: emptyList(),
+                    lines("pieces"),
                     o.optString("title", ""),
                     o.optString("style", ""),
+                    intLists("pieceRings"),
+                    ints("colours"),
+                    intLists("parts"),
+                    lines("sketch"),
                 )
             }
         }
@@ -107,7 +129,7 @@ object PictureJobsDesk {
         val part: ArtPainter.Part,
         val mosaic: Boolean,
         val tile: FloatArray? = null,
-        val piece: List<Pair<Float, Float>>? = null,
+        val piece: List<List<Pair<Float, Float>>>? = null,
         val base: Image? = null,
         /** The style the whole painting is made in, or null: as Art-tacca is set. */
         val style: ArtStyle? = null,
@@ -158,9 +180,11 @@ object PictureJobsDesk {
             val k = sizes[place].coerceAtLeast(1)
             repeat(k) { j ->
                 if (job.mode == Mode.MOSAIC) {
+                    // (A text's part may span songs of its own already: each of them an album now.)
                     order.add(job.order[place])
-                    passOf.add(j)
-                    passes.add(k)
+                    val was = job.passes.getOrElse(place) { 1 }.coerceAtLeast(1)
+                    passOf.add(job.passOf.getOrElse(place) { 0 } * k + j)
+                    passes.add(was * k)
                 } else {
                     photoOf.add(job.photoOf[place])
                     val was = job.passes.getOrElse(place) { 1 }.coerceAtLeast(1)
@@ -169,7 +193,7 @@ object PictureJobsDesk {
                 }
             }
         }
-        return Job(job.id, job.mode, job.cols, job.rows, if (job.mode == Mode.MOSAIC) order else job.order, job.photos, if (job.mode == Mode.MOSAIC) job.photoOf else photoOf, passOf, passes, job.tracks, job.done, job.createdMs, job.pieces, job.title, job.style)
+        return Job(job.id, job.mode, job.cols, job.rows, if (job.mode == Mode.MOSAIC) order else job.order, job.photos, if (job.mode == Mode.MOSAIC) job.photoOf else photoOf, passOf, passes, job.tracks, job.done, job.createdMs, job.pieces, job.title, job.style, job.pieceRings, job.colours, job.parts, job.sketch)
     }
 
     private fun markDone(job: Job, place: Int) {
@@ -177,7 +201,7 @@ object PictureJobsDesk {
     }
 
     /** Reads [files] for a list of [count] tracks in [mode] ([glass]: a mosaic in stained-glass pieces). Null when none can be read. Blocking. */
-    fun prepare(mode: Mode, files: List<File>, count: Int, reading: Boolean, glass: Boolean, style: String = ""): Prepared? {
+    fun prepare(mode: Mode, files: List<File>, count: Int, reading: Boolean, glass: Boolean, style: String = "", window: Boolean = false): Prepared? {
         if (files.isEmpty()) return null
         val id = "p" + System.currentTimeMillis()
         val dir = dirOf(id).apply { mkdirs() }
@@ -194,18 +218,25 @@ object PictureJobsDesk {
                 val (cols, rows) = PictureReader.gridFor(n, small.w, small.h)
                 val job: Job
                 val tones: List<PictureTone>
-                if (glass) {
+                val sketch = com.sadurni.attacca.art.PictureSketch.lines(small)
+                if (window) {
+                    // A stained-glass window: pieces of one colour cut along the picture, a few for each song.
+                    val g = com.sadurni.attacca.art.StainedGlass.of(small, n)
+                    tones = RegionReader.tones(small, g.regions)
+                    job = Job(id, mode, 0, 0, RegionReader.path(g.regions, tones), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptySet(), System.currentTimeMillis(), g.rings, style = style, pieceRings = g.pieceRings, colours = g.colours, parts = g.parts)
+                    renderWindow(job)
+                } else if (glass) {
                     val regions = PictureRegions.of(small, n)
                     tones = RegionReader.tones(small, regions)
-                    job = Job(id, mode, 0, 0, RegionReader.path(regions, tones), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptySet(), System.currentTimeMillis(), regions.polygons, style = style)
+                    job = Job(id, mode, 0, 0, RegionReader.path(regions, tones), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptySet(), System.currentTimeMillis(), regions.polygons, style = style, sketch = sketch)
                 } else {
                     tones = PictureReader.tones(small, PictureReader.tiles(small, cols, rows))
-                    job = Job(id, mode, cols, rows, PictureReader.path(cols, rows, reading), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptySet(), System.currentTimeMillis(), style = style)
+                    job = Job(id, mode, cols, rows, PictureReader.path(cols, rows, reading), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptySet(), System.currentTimeMillis(), style = style, sketch = sketch)
                 }
                 save(job)
                 cached = null
                 val inOrder = job.order.map { tones[it] }
-                val name = if (glass) tr("Stained glass of ${job.pieces.size} pieces", "Vidriera de ${job.pieces.size} trozos") else tr("Mosaic of $cols × $rows", "Mosaico de $cols × $rows")
+                val name = titleOf(job)
                 Prepared(inOrder.map { it.energy }, inOrder.map { it.positivity }, name, id)
             }
             Mode.PHOTOS -> {
@@ -253,19 +284,86 @@ object PictureJobsDesk {
         if (!paint) return Prepared(energies, positivities, name, null)
         val id = "t" + System.currentTimeMillis()
         val dir = dirOf(id).apply { mkdirs() }
-        val photos = ArrayList<String>()
-        for ((i, part) in reading.parts.withIndex()) {
-            val tone = reading.tones[reading.partOf.indexOf(i).coerceAtLeast(0)]
-            val file = "photo_$i.png"
-            runCatching { ImageIO.write(TextPageDesk.render(part, tone), "png", File(dir, file)) }
-            // Its words alone, for Art-tacca to write over the painting.
-            runCatching { ImageIO.write(TextPageDesk.words(part), "png", File(dir, "words_$i.png")) }
-            photos.add(file)
+        // The whole text on one page as it reads, each part a piece of it: all of it shows faint
+        // from the start, the part of the song playing lit and painted over its songs (as on the phone).
+        val laid = TextPageDesk.layOut(reading.parts, reading.parts.indices.map { i -> reading.tones[reading.partOf.indexOf(i).coerceAtLeast(0)] })
+        runCatching { ImageIO.write(laid.page, "jpg", File(dir, "picture.jpg")) }
+        runCatching { ImageIO.write(laid.words, "png", File(dir, "words_page.png")) }
+        for ((i, r) in laid.rects.withIndex()) {
+            // Each part's words alone, for Art-tacca to write over its painting.
+            val x0 = (r[0] * laid.words.width).toInt().coerceIn(0, laid.words.width - 1)
+            val y0 = (r[1] * laid.words.height).toInt().coerceIn(0, laid.words.height - 1)
+            val bw = ((r[2] * laid.words.width).toInt() - x0).coerceIn(1, laid.words.width - x0)
+            val bh = ((r[3] * laid.words.height).toInt() - y0).coerceIn(1, laid.words.height - y0)
+            val k = minOf(1f, WORDS_SIDE / maxOf(bw, bh).toFloat())
+            val out = java.awt.image.BufferedImage(maxOf(1, (bw * k).toInt()), maxOf(1, (bh * k).toInt()), java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            val g = out.createGraphics()
+            g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+            g.drawImage(laid.words.getSubimage(x0, y0, bw, bh), 0, 0, out.width, out.height, null)
+            g.dispose()
+            runCatching { ImageIO.write(out, "png", File(dir, "words_$i.png")) }
         }
-        save(Job(id, Mode.PHOTOS, 0, 0, emptyList(), photos, reading.partOf, reading.passOf, reading.passes, emptyList(), emptySet(), System.currentTimeMillis(), title = name))
+        val pieces = laid.rects.map { r -> listOf(r[0] to r[1], r[2] to r[1], r[2] to r[3], r[0] to r[3]) }
+        save(Job(id, Mode.MOSAIC, 0, 0, reading.partOf, emptyList(), emptyList(), reading.passOf, reading.passes, emptyList(), emptySet(), System.currentTimeMillis(), pieces, title = name))
         cached = null
         return Prepared(energies, positivities, name, id)
     }
+
+    /** A mosaic's name: a stained-glass window, pieces following the picture, or a grid. */
+    private fun titleOf(job: Job): String = when {
+        job.isText -> job.title
+        job.isWindow -> tr("Stained-glass window of ${job.pieceRings.size} pieces", "Vidriera de ${job.pieceRings.size} trozos")
+        job.pieces.isNotEmpty() -> tr("${job.pieces.size} pieces following the picture", "${job.pieces.size} trozos según la imagen")
+        else -> tr("Mosaic of ${job.cols} × ${job.rows}", "Mosaico de ${job.cols} × ${job.rows}")
+    }
+
+    /** A window's pieces in their colours, as large as its picture, kept as "glass.png": what its songs paint. */
+    private fun renderWindow(job: Job) {
+        val dir = dirOf(job.id)
+        val pic = runCatching { ImageIO.read(File(dir, "picture.jpg")) }.getOrNull() ?: return
+        val s = Surface.makeRasterN32Premul(pic.width, pic.height)
+        s.canvas.clear(LEAD)
+        for ((p, rings) in job.pieceRings.withIndex()) {
+            s.canvas.drawPath(pathOf(rings.map { job.pieces[it] }, pic.width, pic.height), Paint().apply { color = job.colours[p]; isAntiAlias = true })
+        }
+        val snap = s.makeImageSnapshot()
+        runCatching { File(dir, "glass.png").writeBytes(snap.encodeToData(EncodedImageFormat.PNG)!!.bytes) }
+        snap.close()
+        s.close()
+    }
+
+    /** [lines] (0 … 1) drawn on [c] ([w] × [h]) as a light pencil would, softly rounded. */
+    private fun sketchOn(c: org.jetbrains.skia.Canvas, lines: List<List<Pair<Float, Float>>>, w: Int, h: Int) {
+        val paint = Paint().apply {
+            color = SKETCH
+            isAntiAlias = true
+            mode = PaintMode.STROKE
+            strokeWidth = maxOf(2f, w / 1000f)
+            strokeCap = org.jetbrains.skia.PaintStrokeCap.ROUND
+            strokeJoin = org.jetbrains.skia.PaintStrokeJoin.ROUND
+        }
+        for (line in lines) {
+            if (line.size < 2) continue
+            val path = Path()
+            path.moveTo(line[0].first * w, line[0].second * h)
+            for (k in 1 until line.size - 1) {
+                val (x, y) = line[k]
+                val (nx, ny) = line[k + 1]
+                path.quadTo(x * w, y * h, (x + nx) / 2 * w, (y + ny) / 2 * h)
+            }
+            path.lineTo(line.last().first * w, line.last().second * h)
+            c.drawPath(path, paint)
+        }
+    }
+
+    /** Lines round [rings] on [s]: [colour], [width] wide. */
+    private fun strokeRings(s: Surface, rings: List<List<Pair<Float, Float>>>, colour: Int, width: Float) {
+        val paint = Paint().apply { color = colour; isAntiAlias = true; mode = PaintMode.STROKE; strokeWidth = width; strokeJoin = org.jetbrains.skia.PaintStrokeJoin.ROUND }
+        for (ring in rings) s.canvas.drawPath(pathOf(listOf(ring), s.width, s.height), paint)
+    }
+
+    /** The picture a mosaic's songs aim at: a window's coloured glass, or the picture itself. */
+    private fun sourceOf(job: Job) = if (job.isWindow) "glass.png" else "picture.jpg"
 
     /** [file] read (kept at most [KEEP_SIDE] wide in [keepAs] when given), small for its tones. */
     private fun readSmall(file: File, keepAs: File?): ArtCover? = runCatching {
@@ -323,7 +421,7 @@ object PictureJobsDesk {
     fun mosaic(job: Job, hint: String): Surface? {
         if (job.mode != Mode.MOSAIC) return null
         mosaicSurface?.takeIf { mosaicOf == job.id }?.let { return it }
-        val picture = image(job, "picture.jpg") ?: return null
+        val picture = image(job, sourceOf(job)) ?: return null
         val k = MOSAIC_SIDE / maxOf(picture.width, picture.height).toFloat()
         val w = maxOf(1, (picture.width * k).toInt())
         val h = maxOf(1, (picture.height * k).toInt())
@@ -344,6 +442,13 @@ object PictureJobsDesk {
                 }
                 bmp.close()
             }
+            // What the whole picture will be, faint: its main lines, or the window's lead drawn lightly.
+            if (job.isWindow) strokeRings(s, job.pieces, CARTOON, maxOf(2f, w / 900f))
+            else if (job.isText) image(job, "words_page.png")?.let { words ->
+                // A text: all of it written faint, as it will read.
+                c.drawImageRect(words, Rect.makeWH(words.width.toFloat(), words.height.toFloat()), Rect.makeWH(w.toFloat(), h.toFloat()), SamplingMode.LINEAR, Paint().apply { alpha = FAINT_TEXT }, true)
+            }
+            else sketchOn(c, job.sketch, w, h)
             lead(job, s, hint)
         }
         mosaicSurface = s
@@ -354,7 +459,7 @@ object PictureJobsDesk {
     /** Tile or piece [t]'s box in the picture (0 … 1). */
     private fun tileBox(job: Job, t: Int): FloatArray {
         if (job.pieces.isNotEmpty()) {
-            val p = job.pieces[t]
+            val p = job.ringsOf(t).flatten()
             return floatArrayOf(p.minOf { it.first }, p.minOf { it.second }, p.maxOf { it.first }, p.maxOf { it.second })
         }
         val c = t % job.cols
@@ -364,11 +469,14 @@ object PictureJobsDesk {
 
     private fun scaled(b: FloatArray, w: Int, h: Int) = Rect.makeLTRB(b[0] * w, b[1] * h, b[2] * w, b[3] * h)
 
-    private fun outline(job: Job, t: Int, w: Int, h: Int): Path = pathOf(job.pieces[t], w, h)
+    private fun outline(job: Job, t: Int, w: Int, h: Int): Path = pathOf(job.ringsOf(t), w, h)
 
-    fun pathOf(points: List<Pair<Float, Float>>, w: Int, h: Int): Path = Path().apply {
-        points.forEachIndexed { k, (x, y) -> if (k == 0) moveTo(x * w, y * h) else lineTo(x * w, y * h) }
-        closePath()
+    /** [rings] (0 … 1) as one path on [w] × [h], filled by their winding (a hole in a piece stays clear). */
+    fun pathOf(rings: List<List<Pair<Float, Float>>>, w: Int, h: Int): Path = Path().apply {
+        for (points in rings) {
+            points.forEachIndexed { k, (x, y) -> if (k == 0) moveTo(x * w, y * h) else lineTo(x * w, y * h) }
+            closePath()
+        }
     }
 
     private fun meanOf(b: org.jetbrains.skia.Bitmap, box: FloatArray, w: Int, h: Int): Int {
@@ -389,12 +497,15 @@ object PictureJobsDesk {
     }
 
     private fun lead(job: Job, s: Surface, hint: String) {
-        if (hint != "LEAD") return
+        // (A text's page has no lead between its parts.)
+        if (hint != "LEAD" || job.isText) return
         val w = s.width
         val h = s.height
         val paint = Paint().apply { color = LEAD; isAntiAlias = true; mode = PaintMode.STROKE; strokeWidth = maxOf(3f, w / 400f) }
         val c = s.canvas
-        if (job.pieces.isNotEmpty()) {
+        if (job.isWindow) {
+            for (ring in job.pieces) c.drawPath(pathOf(listOf(ring), w, h), paint)
+        } else if (job.pieces.isNotEmpty()) {
             for (t in 0 until job.tiles) c.drawPath(outline(job, t, w, h), paint)
         } else {
             for (i in 0..job.cols) { val x = i * w / job.cols.toFloat(); c.drawLine(x, 0f, x, h.toFloat(), paint) }
@@ -408,7 +519,7 @@ object PictureJobsDesk {
         if (place !in 0 until job.size) return null
         return when (job.mode) {
             Mode.MOSAIC -> {
-                val picture = image(job, "picture.jpg") ?: return null
+                val picture = image(job, sourceOf(job)) ?: return null
                 val t = job.order[place]
                 val box = tileBox(job, t).let { b -> floatArrayOf(b[0].coerceIn(0f, 1f), b[1].coerceIn(0f, 1f), b[2].coerceIn(0f, 1f), b[3].coerceIn(0f, 1f)) }
                 val target = small(picture, box)
@@ -425,9 +536,9 @@ object PictureJobsDesk {
                 }.getOrNull() else null
                 Part(
                     job.id, place, songId, target, (box[2] - box[0]) * picture.width / ((box[3] - box[1]) * picture.height).coerceAtLeast(1f),
-                    ArtPainter.Part(fill = 1f, from = pass / passes.toFloat(), span = 1f / passes, signs = false, base = sofar?.let { small(it, floatArrayOf(0f, 0f, 1f, 1f)) }),
+                    ArtPainter.Part(fill = 1f, from = pass / passes.toFloat(), span = 1f / passes, signs = false, base = sofar?.let { small(it, floatArrayOf(0f, 0f, 1f, 1f)) }, words = if (job.isText) wordsOf(job, t) else null),
                     mosaic = true, tile = box,
-                    piece = job.pieces.getOrNull(t),
+                    piece = if (job.pieces.isNotEmpty()) job.ringsOf(t) else null,
                     base = sofar,
                     style = job.paintStyle,
                 )
@@ -490,14 +601,21 @@ object PictureJobsDesk {
                 val c = m.canvas
                 c.save()
                 part.piece?.let { c.clipPath(pathOf(it, m.width, m.height), true) }
-                c.drawImageRect(painting, Rect.makeWH(painting.width.toFloat(), painting.height.toFloat()), scaled(box, m.width, m.height), SamplingMode.LINEAR, null, true)
+                val glass = if (job.isWindow) image(job, "glass.png") else null
+                if (glass != null) {
+                    // A window's part set as glass: each piece its own solid colour, the song's brushwork faint over it.
+                    c.drawImageRect(glass, Rect.makeWH(glass.width.toFloat(), glass.height.toFloat()), Rect.makeWH(m.width.toFloat(), m.height.toFloat()), SamplingMode.LINEAR, null, true)
+                    c.drawImageRect(painting, Rect.makeWH(painting.width.toFloat(), painting.height.toFloat()), scaled(box, m.width, m.height), SamplingMode.LINEAR, Paint().apply { alpha = BRUSHWORK }, true)
+                } else c.drawImageRect(painting, Rect.makeWH(painting.width.toFloat(), painting.height.toFloat()), scaled(box, m.width, m.height), SamplingMode.LINEAR, null, true)
                 c.restore()
+                // A window's part leaded as it is set.
+                if (job.isWindow) strokeRings(m, job.ringsOf(job.order[part.place]), LEAD, maxOf(4f, m.width / 240f))
                 lead(job, m, hint)
                 markDone(job, part.place)
                 val snap = m.makeImageSnapshot()
                 runCatching { File(dir, "painting.png").writeBytes(snap.encodeToData(EncodedImageFormat.PNG)!!.bytes) }
                 if (current()?.finished == true) {
-                    val title = if (job.pieces.isNotEmpty()) tr("Stained glass of ${job.pieces.size} pieces", "Vidriera de ${job.pieces.size} trozos") else tr("Mosaic of ${job.cols} × ${job.rows}", "Mosaico de ${job.cols} × ${job.rows}")
+                    val title = titleOf(job)
                     ArtStoreDesk.keep(snap, title, null, null)
                 }
                 snap.close()
@@ -582,4 +700,15 @@ object PictureJobsDesk {
     private const val PAPER = 0xFFF2EEE6.toInt()
     private const val SOFT_ALPHA = 64
     private const val LEAD = 0xFF2E2A26.toInt()
+
+    /** The faint sketch's pencil, and a window's lead drawn lightly before it is leaded. */
+    private const val SKETCH = 0x463C342C
+    private const val CARTOON = 0x5A2E2A26
+
+    /** How much of a song's brushwork shows over a window's glass once set (of 255). */
+    private const val BRUSHWORK = 105
+
+    /** A text's words written faint on its page before they are painted (of 255), and how large a part's words are kept. */
+    private const val FAINT_TEXT = 70
+    private const val WORDS_SIDE = 1100f
 }

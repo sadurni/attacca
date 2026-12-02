@@ -936,6 +936,9 @@ internal fun worldNameRes(w: com.sadurni.attacca.diorama.World): Int = when (w) 
     com.sadurni.attacca.diorama.World.VOLCANO -> R.string.world_volcano
 }
 
+/** How long a new song's name stays over the whole screen after the blend into it has ended. */
+private const val AFTER_BLEND_MS = 5000L
+
 /**
  * Over the whole screen with nothing else on it ([show]): the name of the song starting, in the
  * middle, fading in and out over a few seconds; also when a tap asks for it ([OramaShared.titleAsks]).
@@ -947,15 +950,23 @@ internal fun SongIntro(id: String?, title: String, artist: String?, show: Boolea
     // when the whole screen is taken; not for the song already there when the view opens.
     val first = remember { id }
     val wasShown = remember { mutableStateOf(show) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(id, show) {
         val entering = show && !wasShown.value
         wasShown.value = show
         alpha.snapTo(0f)
         if (id == null) return@LaunchedEffect
         if (id != first || entering) {
+            val began = System.currentTimeMillis()
             if (!entering) kotlinx.coroutines.delay(1800)
             alpha.animateTo(1f, androidx.compose.animation.core.tween(900))
-            kotlinx.coroutines.delay(1900)
+            // A new song's name stays until a while after the blend into it has ended, so that it is
+            // still there when one looks up on noticing the song has changed.
+            val stay = if (entering) 1900L else {
+                val blend = (context.applicationContext as com.sadurni.attacca.AttaccaApp).settings.playback.value.crossfadeMs
+                maxOf(1900L, blend + AFTER_BLEND_MS - (System.currentTimeMillis() - began))
+            }
+            kotlinx.coroutines.delay(stay)
             alpha.animateTo(0f, androidx.compose.animation.core.tween(1200))
         }
         // Over the whole screen, now and then again: softly in, a moment (2-3 s), softly out.

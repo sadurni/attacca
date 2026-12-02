@@ -591,10 +591,11 @@ class ArtPainter {
             }
         }
 
-        // A text's words, written over what is painted (in the part's last song), from a little before its middle.
+        // A text's words, written over what is painted (in the part's last song), from a little before its middle
+        // (a part of a text's page too, which is not signed).
         val length = s.lengthMs
         val words = part.words
-        if (!written && words != null && part.signs && songMs > (if (length > 20_000) length * WRITE_AT else 0.0)) {
+        if (!written && words != null && part.from + part.span > 0.999f && songMs > (if (length > 20_000) length * WRITE_AT else 0.0)) {
             written = true
             write(words, p, nowMs, instant)
         }

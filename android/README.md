@@ -388,7 +388,8 @@ plays them so one song flows into the next.
   the next one starts (the bridge and the energy curves weigh that next to their way forward), and
   while a list is being made a notice at the top of the screen says so; its X stops it.
 - **Lists from a picture** (Other lists → From a picture): a mosaic of as many tiles as songs (a
-  grid, or pieces following the picture as stained glass) that Art-tacca paints tile by tile while
+  grid, pieces following the picture, or a stained-glass window of solid colours, leaded; the
+  picture's main lines faint until it is painted) that Art-tacca paints tile by tile while
   each song plays, the whole picture in one style (chosen) or each song in its own; photos painted
   over their songs; or the picture read as a score, from left to right.
 - **On the road** (Other lists, or the car's screen): a list that builds itself as you drive.
@@ -422,8 +423,9 @@ plays them so one song flows into the next.
   poem, a song, a diary page or a message, read on the phone from its words (a small list of words
   with a mood in each of Attacca's languages; a "not" turns the next one round), its exclamations,
   questions, trailing dots, capitals and emoji. Part by part, each verse or sentence is a song, in
-  order, and Art-tacca can paint each part's words in its song's style (the whole page goes to the
-  drawer at the end); or the list follows the whole text from its beginning to its end.
+  order, and Art-tacca can paint the text on one page, all of it written faintly from the start,
+  each part painted in its song's style while it plays (the whole page goes to the drawer at the
+  end); or the list follows the whole text from its beginning to its end.
 - **Inclusion list**: an M3U8 list read as an allow list or a block list; with “Only included”
   on, lists take only the tracks it allows, and the current list can keep only those. Whether the
   lists Attacca makes (generated, from a track or a group, quick, random, other lists, endless)

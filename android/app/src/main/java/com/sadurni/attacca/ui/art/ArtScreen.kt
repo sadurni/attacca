@@ -240,17 +240,22 @@ private fun ArtContent(
             when {
                 other == null -> ArtCanvas(feed, fps60, full, onFull)
                 other == "BOTH" && wide -> {
-                    // The painting a third on the left; World above and O'rama below in the rest.
-                    world(Modifier.at(w / 3 - melt, 0.dp, w * 2 / 3 + melt, h / 2))
+                    // The painting a third on the left; World above and O'rama below in the rest. Three
+                    // parts are small: each melts into the next only on a narrow band centred on where
+                    // they meet, the seams of World and O'rama in line (O'rama whole a little before
+                    // the edge of what is under it, so no edge shows through).
+                    val m = TRIPLE_MELT
+                    world(Modifier.at(w / 3 - m, 0.dp, w * 2 / 3 + m, h / 2 + m))
                     // The painting fades only where World is under it (above); below, O'rama fades into it.
-                    Box(Modifier.at(0.dp, 0.dp, w / 3 + melt, h)) { ArtCanvas(feed, fps60, full, onFull, fade = Fade(right = melt * 2, rightUntil = 0.5f)) }
-                    orama(Modifier.at(w / 3, h / 2 - melt, w * 2 / 3, h / 2 + melt), melt, melt)
+                    Box(Modifier.at(0.dp, 0.dp, w / 3 + m, h)) { ArtCanvas(feed, fps60, full, onFull, fade = Fade(right = m * 2, rightUntil = 0.5f)) }
+                    orama(Modifier.at(w / 3 - m, h / 2 - m, w * 2 / 3 + m, h / 2 + m), m * 3 / 2, m * 3 / 2)
                 }
                 other == "BOTH" -> {
                     // Three bands: the painting, World, O'rama.
-                    world(Modifier.at(0.dp, h / 3 - melt, w, h / 3 + melt))
-                    Box(Modifier.at(0.dp, 0.dp, w, h / 3 + melt)) { ArtCanvas(feed, fps60, full, onFull, fade = Fade(bottom = melt * 2)) }
-                    orama(Modifier.at(0.dp, h * 2 / 3 - melt, w, h / 3 + melt), 0.dp, melt)
+                    val m = TRIPLE_MELT
+                    world(Modifier.at(0.dp, h / 3 - m, w, h / 3 + m * 2))
+                    Box(Modifier.at(0.dp, 0.dp, w, h / 3 + m)) { ArtCanvas(feed, fps60, full, onFull, fade = Fade(bottom = m * 2)) }
+                    orama(Modifier.at(0.dp, h * 2 / 3 - m, w, h / 3 + m), 0.dp, m * 3 / 2)
                 }
                 other == "WORLD" && wide -> {
                     world(Modifier.at(w / 2 - melt, 0.dp, w / 2 + melt, h))
@@ -567,6 +572,9 @@ private data class Fade(
 
 /** How far the parts of a split screen reach into each other, fading. */
 private val MELT = 56.dp
+
+/** With all three: half the band two parts melt over (smaller parts, less of each hidden). */
+private val TRIPLE_MELT = 20.dp
 
 /** O'rama fading out at its [left] and [top] edges into what is under it (the painting, World). */
 private fun Modifier.meltEdges(left: androidx.compose.ui.unit.Dp, top: androidx.compose.ui.unit.Dp): Modifier = fadeEdges(Fade(left = left, top = top))

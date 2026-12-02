@@ -23,8 +23,14 @@ the [releases](https://github.com/sadurni/attacca/releases) have the files.
   touches to fine ones, and a sheet of all of them at the end. Or **the picture as a score**, read
   from left to right. How closely the songs follow the picture is chosen. Finished mosaics and
   photos go to the drawer.
-- A mosaic's pieces can **follow the picture, as stained glass**: each gathers an area of like
-  colour, its edges straight, the songs going from each piece to a neighbour of like tone.
+- A mosaic's pieces can **follow the picture**: each gathers an area of like colour, its edges
+  straight, the songs going from each piece to a neighbour of like tone.
+- Or the picture becomes a **stained-glass window**: pieces cut along its own lines (smaller where it
+  has detail), each of one solid colour and leaded, so that together they make the picture; each song
+  paints a few neighbouring pieces, and as its song ends a part is set as glass, its brushwork faint
+  over its colours, with dark lead round it. The lead to come shows lightly from the start.
+- A mosaic still to paint shows **the picture's main lines, faint**, as a pencil sketch, so the
+  whole picture can be seen coming instead of blank paper.
 - **The whole picture's style**: a mosaic or photos are painted all in one style, chosen when the
   list is made (Art-tacca's own by default), or each song in its own.
 - A track added after the playing one while it plays (On the road, an endless list, one queued
@@ -50,7 +56,8 @@ the [releases](https://github.com/sadurni/attacca/releases) have the files.
   where it will play). The list's name says how it goes ("On the road · On foot · 29 Nov"). The list is one of
   your lists from the start ("On the road · 29 Nov"), kept with its choices and growing as it goes:
   rename it as you like (one for walking, another for the car…) and play it again, from Lists, the
-  recent lists or a device, and the drive goes on adding to it. When a drive ends (End, the
+  recent lists or a device, and the drive goes on adding to it (another day too, after the app was
+  closed or the last drive ended with End; the route drawn starts anew). When a drive ends (End, the
   notification, another list, or the music stopped for ten minutes) Art-tacca can draw the route
   in its drawer, each stretch in its song's colour. Your location never leaves
   the phone (Attacca still has no internet access); it is asked for only when On the road starts.
@@ -60,8 +67,9 @@ the [releases](https://github.com/sadurni/attacca/releases) have the files.
   the mood of a poem, a song, a diary page or a message is read on the phone, from its words (a
   small list of words with a mood in each of Attacca's languages, a "not" turning the next one
   round), its exclamations, questions, trailing dots, capitals and emoji. **Part by part**, each
-  verse or sentence is a song, in order, and Art-tacca can paint each part's words in its song's
-  style, the whole page going to the drawer at the end; or the list follows **the whole text**
+  verse or sentence is a song, in order, and Art-tacca can paint the text on **one page**, all of
+  it written faintly from the start, each part painted in its song's style while it plays (the
+  magnifier looks at it closely), the whole page going to the drawer at the end; or the list follows **the whole text**
   from its beginning to its end. Art-tacca writes each part's words over its painting in the
   style's own line, so they can be read.
 - **Open with Attacca**: a picture (or several, shared), a text file or a GPX route opened or
@@ -85,21 +93,38 @@ the [releases](https://github.com/sadurni/attacca/releases) have the files.
   playing nears its end; a route's last album fits what is left. A picture's tile, photo or text part
   is painted over its album's tracks, one pass each.
 
+- Over the whole screen (O'rama, Attacca World, Art-tacca), a **new song's name stays longer**: until
+  5 seconds after the blend into it has ended, so it is still there when one looks up on hearing
+  the song change. Asked for with a tap, it shows as before.
+- Art-tacca with World and O'rama together: the three parts melt into each other on a narrow band
+  where they meet, so World no longer reaches far into the painting and O'rama no longer covers the
+  bottom of World (upright and on its side).
+- Attacca World's submarine: the land before it is still the coast (no sea floor under a green sky
+  before the dive); the sea floor comes as the submarine goes down, and the next world as it comes up.
+
 ### Attacca Desktop
 
+- Over the whole screen, a **new song's name stays** until 5 seconds after the blend into it.
 - **Lists from a picture** (Lists → Other kinds → From a picture), as on the phone: a mosaic (a
-  grid, or pieces following the picture as stained glass), photos, or the picture read as a score;
+  grid, pieces following the picture, or a stained-glass window of solid colours, leaded, the
+  picture's main lines faint until it is painted), photos, or the picture read as a score;
   Art-tacca paints each tile or photo while its song plays, all in one style (chosen) or each song
   in its own, and the finished mosaic goes to the drawer.
 - **For a route (GPX)** (Lists → Other kinds): the whole list for a planned route or a recorded
   trip, each song for the road where it will play, with the weather expected and Accompany or
   Balance.
 - **From a text** (Lists → Other kinds), as on the phone: typed, pasted or opened from a file;
-  part by part (Art-tacca painting each part's words) or the whole text.
+  part by part (Art-tacca painting the text on one page, all of it written faintly from the
+  start, each part while its song plays) or the whole text.
 - Routes on foot or by bike, as on the phone (how the route is travelled: as the file shows, on
   foot, by bike or by car).
 - **Whole albums from a list** for energy curves and the lists from a picture, a text or a route, as
   on the phone (the painting along it spread over each album's tracks).
+- Art-tacca with World and O'rama together: the three parts melt into each other on a narrow band
+  where they meet, so World no longer reaches far into the painting and O'rama no longer covers the
+  bottom of World (upright and on its side).
+- Attacca World's submarine: the land before it is still the coast (no sea floor under a green sky
+  before the dive); the sea floor comes as the submarine goes down, and the next world as it comes up.
 
 ## 1.9.0
 

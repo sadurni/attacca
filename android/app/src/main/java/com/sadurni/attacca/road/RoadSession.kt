@@ -105,6 +105,7 @@ class RoadSession(private val app: AttaccaApp) {
 
     /** A road list whose drive was ended by hand: not started again until it is chosen again. */
     @Volatile private var endedFor: String? = null
+    @Volatile private var endedAt = 0L
 
     /** Whole albums from this list (a playlist's path) instead of single songs; null: songs. */
     @Volatile var albumsFrom: String? = null
@@ -296,6 +297,7 @@ class RoadSession(private val app: AttaccaApp) {
         val list = listFile
         listFile = null
         endedFor = list?.absolutePath
+        endedAt = System.currentTimeMillis()
         if (!keep) return
         val tracks: List<String>
         val tones: List<Tone?>
@@ -373,7 +375,8 @@ class RoadSession(private val app: AttaccaApp) {
             if (list != null && file?.absolutePath != list.absolutePath) stop()
             return
         }
-        if (chosen) endedFor = null
+        // (Ended by hand a while ago, another day's outing: it goes on again too.)
+        if (chosen || System.currentTimeMillis() - endedAt > ENDED_FOR_MS) endedFor = null
         if (file == null || !RoadLists.isRoadList(file) || endedFor == file.absolutePath) return
         // Only while it plays (a list restored when the app opens does not start a drive).
         if (app.extras.value?.isPlayingNow() != true) return
@@ -429,6 +432,7 @@ class RoadSession(private val app: AttaccaApp) {
     companion object {
         const val PREFS = "road"
         private const val ROUTE_STEP_M = 40.0
+        private const val ENDED_FOR_MS = 30 * 60_000L
 
         /** A followed route: the stretch ahead read for this long (a song), and the last song when this much is left. */
         private const val AHEAD_MS = 240_000L

@@ -84,10 +84,12 @@ fun main(args: Array<String>) {
             input.songId = "b"; input.look = lookB; input.wave = waveB; input.nextLook = null; input.hasNext = false
             input.positionMs = 0L; input.positionAtNs = System.nanoTime()
         }
-        val wantB = listOf(0.0, 300.0, 1500.0, 4000.0, 9000.0, 16000.0)
+        // ("long": on to a minute, past where a submarine dives.)
+        val longB = "long" in args
+        val wantB = if (longB) listOf(0.0, 4000.0, 12000.0, 20000.0, 28000.0, 34000.0, 40000.0, 48000.0, 60000.0) else listOf(0.0, 300.0, 1500.0, 4000.0, 9000.0, 16000.0)
         t = 0.0
         k = 0
-        while (t < 16_100.0) {
+        while (t < (if (longB) 60_100.0 else 16_100.0)) {
             input.positionMs = if ("stale" in args && t < 400) 118_000L else t.toLong(); input.positionAtNs = System.nanoTime()
             soft.frame(w, h)
             if (wantB.any { kotlin.math.abs(it - t) < 17 }) shot("switch-b-%02d".format(k++))

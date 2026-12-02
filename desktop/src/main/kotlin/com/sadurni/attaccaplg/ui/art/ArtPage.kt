@@ -308,15 +308,19 @@ fun ArtPage(state: AppState) {
         when {
             partner == null -> paint(Modifier.fillMaxSize(), Fade())
             partner == "BOTH" && wide -> {
-                world(Modifier.at(w / 3 - melt, 0.dp, w * 2 / 3 + melt, h / 2))
+                // Three parts are small: each melts into the next only on a narrow band centred on
+                // where they meet, the seams of World and O'rama in line.
+                val m = 20.dp
+                world(Modifier.at(w / 3 - m, 0.dp, w * 2 / 3 + m, h / 2 + m))
                 // The painting fades only where World is under it (above); below, O'rama fades into it.
-                paint(Modifier.at(0.dp, 0.dp, w / 3 + melt, h), Fade(right = melt * 2, rightUntil = 0.5f))
-                orama(Modifier.at(w / 3, h / 2 - melt, w * 2 / 3, h / 2 + melt), melt, melt)
+                paint(Modifier.at(0.dp, 0.dp, w / 3 + m, h), Fade(right = m * 2, rightUntil = 0.5f))
+                orama(Modifier.at(w / 3 - m, h / 2 - m, w * 2 / 3 + m, h / 2 + m), m * 3 / 2, m * 3 / 2)
             }
             partner == "BOTH" -> {
-                world(Modifier.at(0.dp, h / 3 - melt, w, h / 3 + melt))
-                paint(Modifier.at(0.dp, 0.dp, w, h / 3 + melt), Fade(bottom = melt * 2))
-                orama(Modifier.at(0.dp, h * 2 / 3 - melt, w, h / 3 + melt), 0.dp, melt)
+                val m = 20.dp
+                world(Modifier.at(0.dp, h / 3 - m, w, h / 3 + m * 2))
+                paint(Modifier.at(0.dp, 0.dp, w, h / 3 + m), Fade(bottom = m * 2))
+                orama(Modifier.at(0.dp, h * 2 / 3 - m, w, h / 3 + m), 0.dp, m * 3 / 2)
             }
             partner == "WORLD" && wide -> {
                 world(Modifier.at(w / 2 - melt, 0.dp, w / 2 + melt, h))
@@ -433,7 +437,7 @@ fun ArtPage(state: AppState) {
             }
             OramaBar(state, item, nextItem, cutEnd, wide, barModifier)
         }
-        com.sadurni.attaccaplg.ui.SongIntro(item?.path, item?.title ?: "", item?.artist, full, item?.album)
+        com.sadurni.attaccaplg.ui.SongIntro(item?.path, item?.title ?: "", item?.artist, full, item?.album, p.settings.crossfadeMs)
         hung?.let { hh ->
             HungPainting(hh, Modifier.align(Alignment.BottomStart).padding(start = 24.dp, bottom = if (full) 40.dp else 140.dp), onKeep = { done ->
                 scope.launch(Dispatchers.IO) {

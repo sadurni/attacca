@@ -61,7 +61,7 @@ class ListsForm(private val prefs: Prefs) {
     var minutes by mutableStateOf("60")
     var likeList by mutableStateOf<File?>(null)
 
-    // From a picture: how (MOSAIC, GLASS, PHOTOS, SCORE), the picture or photos, how closely, the mosaic's way.
+    // From a picture: how (MOSAIC, GLASS, WINDOW, PHOTOS, SCORE), the picture or photos, how closely, the mosaic's way.
     var pictureMode by mutableStateOf("MOSAIC")
     // The whole picture's style (an ArtStyle's name; AUTO: each song its own).
     var pictureStyle by mutableStateOf("WATERCOLOUR")
@@ -256,7 +256,7 @@ class ListsForm(private val prefs: Prefs) {
                         "SCORE" -> com.sadurni.attaccaplg.ui.art.PictureJobsDesk.Mode.WHOLE
                         else -> com.sadurni.attaccaplg.ui.art.PictureJobsDesk.Mode.MOSAIC
                     }
-                    val prepared = com.sadurni.attaccaplg.ui.art.PictureJobsDesk.prepare(mode, pictureFiles, count ?: DEFAULT_COUNT, reading, pictureMode == "GLASS", pictureStyle.takeIf { it != "AUTO" } ?: "")
+                    val prepared = com.sadurni.attaccaplg.ui.art.PictureJobsDesk.prepare(mode, pictureFiles, count ?: DEFAULT_COUNT, reading, pictureMode == "GLASS", pictureStyle.takeIf { it != "AUTO" } ?: "", window = pictureMode == "WINDOW")
                         ?: error(tr("the picture could not be read", "no se ha podido leer la imagen"))
                     val made = pictureOrAlbums(library, prepared.name, prepared.energies, prepared.positivities, filters, spacing)
                     // A mosaic or photos: the painting along the list knows its tracks (as the player has them).

@@ -314,16 +314,20 @@ fun OramaPage(state: AppState, embedded: Boolean = false) {
         }
         // Over the whole screen: a soft band along the bottom filling with the accent as the song goes on, and the song's name as it starts.
         if (full) ProgressBand(((p.positionMs - p.cutStartMs).toFloat() / (cutEnd - p.cutStartMs).coerceAtLeast(1L)).coerceIn(0f, 1f), false, Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(26.dp))
-        if (!embedded) SongIntro(item?.path, item?.title ?: "", item?.artist, full, item?.album)
+        if (!embedded) SongIntro(item?.path, item?.title ?: "", item?.artist, full, item?.album, p.settings.crossfadeMs)
     }
 }
 
+/** How long a new song's name stays over the whole screen after the blend into it has ended. */
+private const val AFTER_BLEND_MS = 5000L
+
 /**
  * Over the whole screen with nothing else on it ([show]): the name of the song starting, in the
- * middle, fading in and out over a few seconds.
+ * middle, fading in and out over a few seconds (a new song's, until a while after the blend into
+ * it, [blendMs], has ended).
  */
 @Composable
-internal fun SongIntro(id: String?, title: String, artist: String?, show: Boolean, album: String? = null) {
+internal fun SongIntro(id: String?, title: String, artist: String?, show: Boolean, album: String? = null, blendMs: Int = 0) {
     val alpha = remember { androidx.compose.animation.core.Animatable(0f) }
     // The song's name when another song has come in (a moment after it, once it has settled), and
     // when the whole screen is taken; not for the song already there when the view opens.
@@ -335,9 +339,11 @@ internal fun SongIntro(id: String?, title: String, artist: String?, show: Boolea
         alpha.snapTo(0f)
         if (id == null) return@LaunchedEffect
         if (id != first || entering) {
+            val began = System.currentTimeMillis()
             if (!entering) kotlinx.coroutines.delay(1800)
             alpha.animateTo(1f, androidx.compose.animation.core.tween(900))
-            kotlinx.coroutines.delay(1900)
+            // Still there when one looks up on noticing the song has changed.
+            kotlinx.coroutines.delay(if (entering) 1900L else maxOf(1900L, blendMs + AFTER_BLEND_MS - (System.currentTimeMillis() - began)))
             alpha.animateTo(0f, androidx.compose.animation.core.tween(1200))
         }
         // Over the whole screen, now and then again: softly in, a moment (2-3 s), softly out.
