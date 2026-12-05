@@ -3,7 +3,7 @@
 What changed in each version, for every part. The app shows its own part in About → What's new;
 the [releases](https://github.com/sadurni/attacca/releases) have the files.
 
-## Next version (not released yet)
+## 1.10.0
 
 ### Attacca (Android)
 

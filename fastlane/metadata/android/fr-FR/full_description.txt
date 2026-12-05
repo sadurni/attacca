@@ -10,7 +10,7 @@
 <li>Une liste à partir de n'importe quel titre : les plus proches par le son, enchaînés depuis celui-ci, avec des filtres (années, tempo, énergie, ambiance, voix, durée, ce que vous n'avez pas écouté récemment).</li>
 <li>Listes rapides et aléatoires, courbes d'énergie, un échantillon de vos familles sonores, un pont d'un titre à un autre, des albums entiers comme un seul, une liste pour une durée donnée.</li>
 <li>En route: une liste qui se fait pendant que vous conduisez, selon la route, l'heure et la météo. Votre position ne quitte jamais le téléphone : Attacca n'a pas accès à internet.</li>
-<li>À partir d'un texte: un poème, une page de journal, un message mis en musique : le texte entier du début à la fin, ou chaque vers ou phrase un morceau, qu'Art-tacca peut peindre.</li>
+<li>À partir d'un texte: un poème, un journal, un message mis en musique : le texte entier du début à la fin, ou chaque vers ou phrase un morceau, qu'Art-tacca peut peindre.</li>
 <li>Ambiances et familles sonores trouvées dans votre propre collection par un réseau de reconnaissance sonore qui tourne sur le téléphone.</li>
 <li>Une liste d'inclusion (autoriser ou bloquer) pour chaque liste créée ; des listes intelligentes selon des conditions ; des listes sans fin.</li>
 </ul>

@@ -45,8 +45,13 @@ object Changelog {
     private const val DIR = "changelog"
     private const val FALLBACK = "en-US"
 
-    /** 1.2.3 from 123: version codes are major × 100 + minor × 10 + patch. */
-    fun nameOf(code: Int): String = "${code / 100}.${code / 10 % 10}.${code % 10}"
+    /**
+     * 1.2.3 from 123, 1.10.0 from 1100: version codes were major × 100 + minor × 10 + patch until
+     * 1.9.0, and are major × 1000 + minor × 10 + patch from 1.10.0 on.
+     */
+    fun nameOf(code: Int): String =
+        if (code < 1000) "${code / 100}.${code / 10 % 10}.${code % 10}"
+        else "${code / 1000}.${code / 10 % 100}.${code % 10}"
 
     fun load(context: Context, locale: Locale): List<VersionNotes> {
         val assets = context.assets
