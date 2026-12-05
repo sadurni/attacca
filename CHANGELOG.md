@@ -61,6 +61,9 @@ the [releases](https://github.com/sadurni/attacca/releases) have the files.
   notification, another list, or the music stopped for ten minutes) Art-tacca can draw the route
   in its drawer, each stretch in its song's colour. Your location never leaves
   the phone (Attacca still has no internet access); it is asked for only when On the road starts.
+  The drive never runs out of music: when its last song ends before its next was chosen (a
+  repaired track that plays less than its length says, or one that cannot be played) the next is
+  chosen then and plays, and next on its last song chooses one too (it went back to the first).
 - **For a route (GPX)**: a GPX file (a route planned in any route planner, or a trip recorded)
   makes the whole list before setting off, each song for the road where it will play.
 - **Lists from a text** (Other lists → From a text, or share a text with Attacca from another app):

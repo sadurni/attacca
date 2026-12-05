@@ -757,14 +757,24 @@ private val songLooks = object : LinkedHashMap<String, SongLook>(32, 0.75f, true
 internal suspend fun songLook(context: android.content.Context, mediaId: String?): SongLook {
     if (mediaId == null) return Diorama.NEUTRAL
     synchronized(songLooks) { songLooks[mediaId] }?.let { return it }
+    val now = android.os.SystemClock.uptimeMillis()
+    synchronized(guessedLooks) { guessedLooks[mediaId] }?.let { (at, look) -> if (now - at < GUESS_KEEP_MS) return look }
     return withContext(Dispatchers.IO) {
         val cover = runCatching { com.sadurni.attacca.ui.common.Thumbnails.load(mediaId) }.getOrNull()
         val look = lookOf(context, mediaId, cover)
-        // (Kept once its sound is known: before that it may still change.)
+        // Kept once its sound is known; before that it may still change, so looked at again only now
+        // and then (asked for many times a second, by a TV, it was worked out each time).
         if (look.known) synchronized(songLooks) { songLooks[mediaId] = look }
+        else synchronized(guessedLooks) { guessedLooks[mediaId] = now to look }
         look
     }
 }
+
+/** Looks of tracks whose sound is not known yet, with when they were worked out. */
+private val guessedLooks = object : LinkedHashMap<String, Pair<Long, SongLook>>(8, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<Long, SongLook>>?) = size > 8
+}
+private const val GUESS_KEEP_MS = 5000L
 
 /** The track's mood (or two) and sound family, as words: "Calm (or Melancholic) · bright, smooth". */
 internal fun moodLineOf(context: android.content.Context, mediaId: String?): String? {

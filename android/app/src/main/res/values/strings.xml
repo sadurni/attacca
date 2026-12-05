@@ -2154,4 +2154,10 @@
     <string name="help_chain_by_hand">• Chaining by hand (Settings → Chaining): four sliders for how much the beat, the sound, the energy, and the key and notes count when one song leads into the next; the chaining guide sets the same by ear. Save the weights as named profiles (for dancing, for steps in tune…) and choose one next to Live tracks when you make a list: the list keeps it, also for the tracks it adds when endless. Tap a profile to make it your taste. “Steps in tune” sets the key and notes to 40 %: about four steps in five then join keys that go together.</string>
     <string name="draw_curve_reset">Start again</string>
     <string name="list_needs_history">Nothing heard around this time of day yet: this list grows with what you play.</string>
+    <string name="festive_preview">Festive days (this build only)</string>
+    <string name="festive_preview_none">The real days</string>
+    <string name="festive_preview_kings">Christmas, with the Three Kings</string>
+    <string name="festive_preview_show">New Year\'s show now</string>
+    <string name="festive_preview_show_done">The show begins: O\'rama opens</string>
+    <string name="festive_preview_hint">To see them before their days: the theme, O\'rama, World and Art-tacca as on those days. Only in builds made with attacca.festivePreview in local.properties.</string>
 </resources>

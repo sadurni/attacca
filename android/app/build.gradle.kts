@@ -28,6 +28,10 @@ android {
         buildConfigField("String", "JAUDIOTAGGER_VERSION", "\"${libs.versions.jaudiotagger.get()}\"")
         buildConfigField("String", "ANDROIDX_CORE_VERSION", "\"${libs.versions.coreKtx.get()}\"")
         buildConfigField("String", "PALETTE_VERSION", "\"${libs.versions.palette.get()}\"")
+        // A personal build's preview of the festive days (attacca.festivePreview=true in
+        // local.properties, which is never in the repository): off everywhere else.
+        val local = Properties().apply { rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
+        buildConfigField("boolean", "FESTIVE_PREVIEW", (local.getProperty("attacca.festivePreview") == "true").toString())
     }
 
     // Publishing: the release key, from keystore.properties next to this file (never in the

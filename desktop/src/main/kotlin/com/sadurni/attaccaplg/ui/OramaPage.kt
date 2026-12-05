@@ -714,10 +714,21 @@ private val songLooks = object : LinkedHashMap<String, SongLook>(32, 0.75f, true
 internal fun lookOf(lib: Library?, item: PlayItem?): SongLook {
     if (item == null) return Diorama.NEUTRAL
     synchronized(songLooks) { songLooks[item.path] }?.let { return it }
+    val now = System.currentTimeMillis()
+    synchronized(guessedLooks) { guessedLooks[item.path] }?.let { (at, look) -> if (now - at < GUESS_KEEP_MS) return look }
     val look = freshLookOf(lib, item)
+    // Kept once its sound is known; before that it may still change, so looked at again only now and
+    // then (asked for many times a second, by a TV, it was worked out each time).
     if (look.known) synchronized(songLooks) { songLooks[item.path] = look }
+    else synchronized(guessedLooks) { guessedLooks[item.path] = now to look }
     return look
 }
+
+/** Looks of tracks whose sound is not known yet, with when they were worked out. */
+private val guessedLooks = object : LinkedHashMap<String, Pair<Long, SongLook>>(8, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<Long, SongLook>>?) = size > 8
+}
+private const val GUESS_KEEP_MS = 5000L
 
 private fun freshLookOf(lib: Library?, item: PlayItem?): SongLook {
     if (item == null) return Diorama.NEUTRAL

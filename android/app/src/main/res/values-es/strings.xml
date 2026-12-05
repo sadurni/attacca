@@ -2149,4 +2149,10 @@
     <string name="help_chain_by_hand">• Encadenado a mano (Ajustes → Encadenado): cuatro deslizadores para cuánto cuentan el ritmo, el sonido, la energía, y la tonalidad y las notas cuando un tema lleva al siguiente; la guía de encadenado ajusta lo mismo de oído. Guarda los pesos como perfiles con nombre (para bailar, para pasos afinados…) y elige uno junto a Temas en directo al hacer una lista: la lista lo guarda, también para los temas que añade cuando es sin fin. Toca un perfil para que sea tu gusto. «Pasos afinados» pone la tonalidad y las notas al 40 %: así unos cuatro de cada cinco pasos unen tonalidades que casan.</string>
     <string name="draw_curve_reset">Empezar de nuevo</string>
     <string name="list_needs_history">Aún no hay nada escuchado hacia esta hora del día: esta lista crece con lo que oyes.</string>
+    <string name="festive_preview">Días de fiesta (solo esta compilación)</string>
+    <string name="festive_preview_none">Los días reales</string>
+    <string name="festive_preview_kings">Navidad, con los Reyes Magos</string>
+    <string name="festive_preview_show">Fiesta de Año Nuevo ahora</string>
+    <string name="festive_preview_show_done">Empieza la fiesta: se abre O\'rama</string>
+    <string name="festive_preview_hint">Para verlos antes de sus días: el tema, O\'rama, World y Art-tacca como en esos días. Solo en compilaciones hechas con attacca.festivePreview en local.properties.</string>
 </resources>

@@ -287,3 +287,11 @@ tasks.register<JavaExec>("placeShots") {
     mainClass.set("com.sadurni.attaccaplg.ui.world.PlaceShotsKt")
     args = (project.findProperty("shotArgs") as String? ?: "MEADOW - 0 places").split(" ").let { listOf(layout.buildDirectory.dir("place-shots").get().asFile.path) + it }
 }
+
+/** Development: Art-tacca's paintings on each festive day, to look at (build/art-festive). */
+tasks.register<JavaExec>("artFestiveShots") {
+    group = "verification"
+    description = "Development: Art-tacca's paintings on each festive day, to look at (build/art-festive)"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.sadurni.attaccaplg.ArtFestiveShotsKt")
+}

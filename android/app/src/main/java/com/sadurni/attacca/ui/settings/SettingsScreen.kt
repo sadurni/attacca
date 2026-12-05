@@ -862,6 +862,7 @@ private fun LibraryExchangeSection() {
 private fun AppearancePage(settings: com.sadurni.attacca.settings.AppSettings, onEditTheme: (String) -> Unit, onThemeGallery: () -> Unit) {
     val ui by settings.ui.collectAsStateWithLifecycle()
     ThemesSection(settings, onEditTheme, onThemeGallery)
+    if (com.sadurni.attacca.BuildConfig.FESTIVE_PREVIEW) FestivePreviewSection()
     SwitchRow(stringResource(R.string.dynamic_accent), ui.dynamicAccent, { v ->
         settings.updateUi { it.copy(dynamicAccent = v) }
     })
@@ -983,6 +984,36 @@ private fun AppearancePage(settings: com.sadurni.attacca.settings.AppSettings, o
     var visuals by remember { mutableStateOf(false) }
     CategoryRow(Icons.Rounded.Landscape, stringResource(R.string.section_visuals), stringResource(R.string.settings_visuals_summary)) { visuals = true }
     if (visuals) VisualsDialog(settings) { visuals = false }
+}
+
+/** A personal build's preview of the festive days: one of them now, or the new year's show. */
+@Composable
+private fun FestivePreviewSection() {
+    val context = LocalContext.current
+    var tried by remember { mutableStateOf(com.sadurni.attacca.festive.FestiveState.preview()) }
+    SectionTitle(stringResource(R.string.festive_preview))
+    for ((name, label) in listOf(
+        null to R.string.festive_preview_none,
+        "CHRISTMAS" to R.string.festive_christmas,
+        "KINGS" to R.string.festive_preview_kings,
+        "DIWALI" to R.string.festive_diwali,
+        "EID" to R.string.festive_eid,
+        "LUNAR_NEW_YEAR" to R.string.festive_lunar,
+        "SHOGATSU" to R.string.festive_shogatsu,
+    )) {
+        RadioRow(stringResource(label), tried == name) {
+            tried = name
+            com.sadurni.attacca.festive.FestiveState.setPreview(name)
+        }
+    }
+    TextButton(
+        onClick = {
+            com.sadurni.attacca.festive.FestiveState.previewShow()
+            Toast.makeText(context, R.string.festive_preview_show_done, Toast.LENGTH_SHORT).show()
+        },
+        modifier = Modifier.padding(horizontal = 8.dp),
+    ) { Text(stringResource(R.string.festive_preview_show)) }
+    Hint(stringResource(R.string.festive_preview_hint))
 }
 
 /** O'rama, Attacca World and Art-tacca's settings, on a page of their own (from Appearance). */

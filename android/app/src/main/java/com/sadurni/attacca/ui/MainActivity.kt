@@ -252,7 +252,7 @@ class MainActivity : AppCompatActivity() {
                     }
                     val next = com.sadurni.attacca.festive.FestiveState.nextShow()
                     val untilShow = next?.let { java.time.Duration.between(java.time.LocalDateTime.now(), it).toMillis() } ?: Long.MAX_VALUE
-                    kotlinx.coroutines.delay(untilShow.coerceIn(500L, 30_000L))
+                    kotlinx.coroutines.delay(untilShow.coerceIn(500L, if (com.sadurni.attacca.BuildConfig.FESTIVE_PREVIEW) 1_500L else 30_000L))
                 }
             }
             // Built-in themes follow the "accent from the cover" switch; the user's themes say it themselves

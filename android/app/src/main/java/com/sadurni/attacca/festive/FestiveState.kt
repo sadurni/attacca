@@ -52,13 +52,41 @@ object FestiveState {
     /** Works out today's festivity and whether it is on (each day, and when the language changes). */
     fun refresh(today: LocalDate = LocalDate.now()) {
         if (!::app.isInitialized) return
-        val p = Festive.active(today, language(), country())
+        val tried = preview()
+        val p = if (tried != null) previewPeriod(tried, today) else Festive.active(today, language(), country())
         _period.value = p
-        _on.value = p != null && when {
+        _on.value = p != null && tried != null || p != null && when {
             prefs.getBoolean("on_${p.key}", false) -> true
             prefs.getBoolean("off_${p.key}", false) -> false
             else -> !prefs.getBoolean("never", false)
         }
+        FestiveNow.language = language()
+        FestiveNow.country = country()
+        FestiveNow.festivity = if (_on.value) p?.festivity else null
+        FestiveNow.kings = _on.value && p?.kings == true
+    }
+
+    // ---------- A personal build's preview (BuildConfig.FESTIVE_PREVIEW) ----------
+
+    /** The festivity tried now ("CHRISTMAS", "KINGS", …), or null: the real days. */
+    fun preview(): String? = if (com.sadurni.attacca.BuildConfig.FESTIVE_PREVIEW && ::app.isInitialized) prefs.getString("preview", null) else null
+
+    fun setPreview(name: String?) {
+        prefs.edit().apply { if (name == null) remove("preview") else putString("preview", name) }.apply()
+        refresh()
+    }
+
+    private fun previewPeriod(name: String, today: LocalDate): Festive.Period? {
+        val f = if (name == "KINGS") Festivity.CHRISTMAS else Festivity.entries.firstOrNull { it.name == name } ?: return null
+        return Festive.Period(f, today.minusDays(1), today.plusDays(1), kings = name == "KINGS")
+    }
+
+    /** The new year's show, now, for its five minutes. */
+    fun previewShow() {
+        if (!com.sadurni.attacca.BuildConfig.FESTIVE_PREVIEW) return
+        FestiveNow.previewFrom = LocalDateTime.now()
+        FestiveNow.previewUntil = System.currentTimeMillis() + Festive.SHOW_MINUTES * 60_000L
+        checkShow()
     }
 
     /** The switch in O'rama: on or off for this festivity; turned off by hand, it never comes on by itself again. */
@@ -104,6 +132,9 @@ object FestiveState {
     /** The show going on at [now], or null (updates [show]). */
     fun checkShow(now: LocalDateTime = LocalDateTime.now()): Festive.Show? {
         if (!::app.isInitialized) return null
+        if (System.currentTimeMillis() < FestiveNow.previewUntil) {
+            return Festive.Show(NewYear.GREGORIAN, (FestiveNow.previewFrom.year + 1).toString(), FestiveNow.previewFrom).also { if (show.value?.startedAt != it.startedAt) show.value = it }
+        }
         return Festive.showAt(now, language(), country()).also { show.value = it }
     }
 

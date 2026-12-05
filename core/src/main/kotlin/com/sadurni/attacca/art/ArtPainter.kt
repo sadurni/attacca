@@ -199,6 +199,16 @@ class ArtPainter {
     val guided: Boolean get() = guide.painting
     private var songAt = 0.0
     private var fillDebt = 0f
+
+    // The festive days: what this painting gets of them, laid with a chance of its own (so the song's
+    // painting is the same with or without them).
+    private var festivity: com.sadurni.attacca.festive.Festivity? = null
+    private var kings = false
+    private var festRnd = java.util.Random(0)
+    private var festDone = 0
+    private var festCount = 0
+    private var snowDebt = 0f
+    private var fireDebt = 0f
     private var hotAtMs = -1e9
     private var hotX = 0f
     private var hotY = 0f
@@ -288,6 +298,14 @@ class ArtPainter {
         songAt = 0.0
         fillDebt = 0f
         hotAtMs = -1e9
+        val whole = part.signs && part.base == null && part.words == null && part.span >= 1f
+        festivity = if (whole) com.sadurni.attacca.festive.FestiveNow.festivity else null
+        kings = festivity != null && com.sadurni.attacca.festive.FestiveNow.kings
+        festRnd = java.util.Random(song.seed * 31L + 7L)
+        festDone = 0
+        festCount = 0
+        snowDebt = 0f
+        fireDebt = 0f
         if (veil) emit(ArtMark(ArtMark.VEIL, width / 2, height / 2, width, height, 0f, ground[0], ground[1], ground[2], VEIL_ALPHA, 0f, nowMs, 0), instant = true)
     }
 
@@ -606,6 +624,8 @@ class ArtPainter {
             sign(p, nowMs, instant)
         }
 
+        festive(s, songMs, dt, level, onset, nowMs, instant)
+
         // The seal, as the song ends.
         if (!sealed && part.signs && length > 20_000 && songMs > length - 2500) {
             sealed = true
@@ -616,6 +636,255 @@ class ArtPainter {
     }
 
     // ---------- What each style lays for each moment ----------
+
+    // ---------- The festive days ----------
+
+    /**
+     * What the festive days add, each in the style painted: snowflakes and a sprig of holly by the
+     * seal at Christmas (and the Kings' star while they come), little oil lamps along the bottom for
+     * Diwali, the crescent and its star for Eid, red lanterns hanging for the Lunar New Year, a
+     * flowering plum branch for the Japanese New Year's days; fireworks on the beat while a new year
+     * is welcomed (live only).
+     */
+    private fun festive(s: ArtSong, songMs: Double, dt: Float, level: Float, onset: Boolean, nowMs: Long, instant: Boolean) {
+        val whole = part.signs && part.base == null && part.words == null && part.span >= 1f
+        if (!whole) return
+        val length = s.lengthMs.toDouble()
+        val k = if (length > 0) songMs / length else 0.0
+        val longEnough = length > 20_000
+        when (festivity) {
+            com.sadurni.attacca.festive.Festivity.CHRISTMAS, com.sadurni.attacca.festive.Festivity.ORTHODOX_CHRISTMAS -> {
+                snowDebt += dt * (0.5f + 1.4f * (1f - level).coerceIn(0f, 1f))
+                while (snowDebt >= 1f) {
+                    snowDebt -= 1f
+                    flake(nowMs, instant)
+                }
+                if (kings && k > 0.72 && once(1)) kingsStar(nowMs, instant)
+                if (longEnough && songMs > length - 4500 && once(2)) holly(nowMs, instant)
+            }
+            com.sadurni.attacca.festive.Festivity.DIWALI -> {
+                if (k > 0.65 && festCount < DIYAS && (onset || festRnd.nextFloat() < dt * 0.5f)) diya(festCount++, nowMs, instant)
+            }
+            com.sadurni.attacca.festive.Festivity.EID -> if (k > 0.72 && once(1)) crescent(nowMs, instant)
+            com.sadurni.attacca.festive.Festivity.LUNAR_NEW_YEAR -> if (k > 0.7 && festCount < 3 && (onset || festRnd.nextFloat() < dt)) lantern(festCount++, nowMs, instant)
+            com.sadurni.attacca.festive.Festivity.SHOGATSU -> if (longEnough && songMs > length - 4500 && once(2)) plum(nowMs, instant)
+            null -> {}
+        }
+        // A new year welcomed: a firework on each strong beat (and now and then without one).
+        if (!instant && com.sadurni.attacca.festive.FestiveNow.show() != null) {
+            fireDebt += dt * 0.7f
+            if (onset || fireDebt >= 1f) {
+                fireDebt = 0f
+                firework(nowMs)
+            }
+        }
+    }
+
+    private fun once(bit: Int): Boolean {
+        if (festDone and bit != 0) return false
+        festDone = festDone or bit
+        return true
+    }
+
+    private fun fmark(kind: Int, x: Float, y: Float, rx: Float, ry: Float, angle: Float, c: FloatArray, alpha: Float, bornMs: Long, growMs: Int, instant: Boolean) =
+        emit(ArtMark(kind, x, y, rx, ry, angle, c[0], c[1], c[2], alpha, festRnd.nextFloat(), bornMs, growMs), instant)
+
+    /** A stroke from (x0, y0) to (x1, y1) in the style's line. */
+    private fun fstroke(x0: Float, y0: Float, x1: Float, y1: Float, w: Float, c: FloatArray, alpha: Float, bornMs: Long, instant: Boolean, thin: Boolean = false) {
+        val d = hypot(x1 - x0, y1 - y0)
+        if (d <= 0f) return
+        val kind = when (style) {
+            ArtStyle.OIL -> if (thin) ArtMark.LINE else ArtMark.OIL
+            ArtStyle.PEN -> ArtMark.PEN
+            ArtStyle.INK -> if (thin) ArtMark.LINE else ArtMark.INK
+            else -> if (thin) ArtMark.LINE else ArtMark.DAB
+        }
+        fmark(kind, (x0 + x1) / 2, (y0 + y1) / 2, d / 2 + w / 2, w / 2, atan2(y1 - y0, x1 - x0), c, alpha, bornMs, 250, instant)
+    }
+
+    /** A soft patch of colour (a blot, a thick touch, pencil shading). */
+    private fun fblob(x: Float, y: Float, rx: Float, ry: Float, angle: Float, c: FloatArray, alpha: Float, bornMs: Long, instant: Boolean) {
+        val kind = when (style) {
+            ArtStyle.OIL -> ArtMark.DOT
+            ArtStyle.PEN -> ArtMark.PENCIL
+            else -> ArtMark.BLOOM
+        }
+        fmark(kind, x, y, rx, ry, angle, c, if (style == ArtStyle.OIL) min(1f, alpha + 0.15f) else alpha, bornMs, 500, instant)
+    }
+
+    private fun fdrop(x: Float, y: Float, r: Float, c: FloatArray, alpha: Float, bornMs: Long, instant: Boolean) =
+        fmark(if (style == ArtStyle.OIL) ArtMark.DOT else ArtMark.DROP, x, y, r, r, festRnd.nextFloat() * 6.3f, c, alpha, bornMs, 200, instant)
+
+    private fun flake(nowMs: Long, instant: Boolean) {
+        val minDim = min(width, height)
+        val x = width * (0.03f + festRnd.nextFloat() * 0.94f)
+        val y = height * (0.03f + Math.pow(festRnd.nextDouble(), 1.3).toFloat() * 0.85f)
+        val r = minDim * (0.011f + festRnd.nextFloat() * 0.012f)
+        if (style == ArtStyle.OIL) {
+            fdrop(x, y, r * 0.8f, floatArrayOf(0.97f, 0.97f, 1f), 0.9f, nowMs, instant)
+            return
+        }
+        // (On paper, white would not show: a small six-armed star in a pale blue.)
+        val c = floatArrayOf(0.42f, 0.6f, 0.85f)
+        val a0 = festRnd.nextFloat()
+        for (i in 0 until 3) {
+            val a = a0 + i * PI.toFloat() / 3f
+            fstroke(x - cos(a) * r, y - sin(a) * r, x + cos(a) * r, y + sin(a) * r, max(1.5f, penWidth() * 1.4f), c, 0.85f, nowMs + i * 40L, instant, thin = true)
+        }
+    }
+
+    private fun kingsStar(nowMs: Long, instant: Boolean) {
+        val minDim = min(width, height)
+        val x = width * (if (focalX < width / 2) 0.72f else 0.28f) + (festRnd.nextFloat() - 0.5f) * width * 0.08f
+        val y = height * (0.1f + festRnd.nextFloat() * 0.06f)
+        val gold = floatArrayOf(1f, 0.8f, 0.28f)
+        val w = max(2f, minDim * 0.008f)
+        fblob(x, y, minDim * 0.022f, minDim * 0.022f, 0f, floatArrayOf(1f, 0.85f, 0.4f), 0.9f, nowMs, instant)
+        for (i in 0 until 8) {
+            val a = i * PI.toFloat() / 4f - PI.toFloat() / 2f
+            val len = minDim * (if (i % 2 == 0) 0.13f else 0.06f) * (if (i == 4) 1.6f else 1f)
+            fstroke(x, y, x + cos(a) * len, y + sin(a) * len, w, gold, 0.85f, nowMs + i * 60L, instant, thin = i % 2 == 1)
+        }
+        // Its tail, towards the ground.
+        for (i in 0 until 5) {
+            val t0 = 0.05f + i * 0.035f
+            fstroke(x + minDim * t0 * 0.6f, y + minDim * t0, x + minDim * (t0 + 0.03f) * 0.6f, y + minDim * (t0 + 0.03f), w * 0.8f, gold, 0.6f - i * 0.09f, nowMs + 500L + i * 80L, instant, thin = true)
+        }
+    }
+
+    private fun holly(nowMs: Long, instant: Boolean) {
+        val minDim = min(width, height)
+        val seal = minDim * 0.032f
+        val m = minDim * 0.05f
+        val cx = width - m - seal
+        val cy = height - m - seal * 2f - minDim * 0.09f
+        val green = floatArrayOf(0.1f, 0.42f, 0.2f)
+        val leaf = minDim * 0.05f
+        for ((i, a) in listOf(-2.6f, -0.5f, 1.9f).withIndex()) {
+            val lx = cx + cos(a) * leaf * 0.9f
+            val ly = cy + sin(a) * leaf * 0.9f
+            if (style == ArtStyle.INK || style == ArtStyle.PEN) {
+                // (A leaf drawn: its two edges and its vein.)
+                val tx = cx + cos(a) * leaf * 1.9f
+                val ty = cy + sin(a) * leaf * 1.9f
+                val nx = -sin(a) * leaf * 0.45f
+                val ny = cos(a) * leaf * 0.45f
+                val w = penWidth()
+                fstroke(cx, cy, lx + nx, ly + ny, w, green, 0.9f, nowMs + i * 120L, instant)
+                fstroke(lx + nx, ly + ny, tx, ty, w, green, 0.9f, nowMs + i * 120L + 30, instant)
+                fstroke(cx, cy, lx - nx, ly - ny, w, green, 0.9f, nowMs + i * 120L + 60, instant)
+                fstroke(lx - nx, ly - ny, tx, ty, w, green, 0.9f, nowMs + i * 120L + 90, instant)
+                fblob(lx, ly, leaf * 0.8f, leaf * 0.35f, a, mixed(green, floatArrayOf(0.4f, 0.7f, 0.4f), 0.4f), 0.35f, nowMs + i * 120L, instant)
+            } else {
+                fmark(if (style == ArtStyle.OIL) ArtMark.OIL else ArtMark.DAB, lx, ly, leaf, leaf * 0.42f, a, green, 0.9f, nowMs + i * 120L, 300, instant)
+            }
+        }
+        val red = floatArrayOf(0.82f, 0.08f, 0.1f)
+        for (i in 0 until 3) {
+            val a = i * 2.1f + 0.4f
+            fdrop(cx + cos(a) * leaf * 0.28f, cy + sin(a) * leaf * 0.28f, leaf * 0.2f, red, 0.95f, nowMs + 400L + i * 90L, instant)
+        }
+    }
+
+    private fun diya(i: Int, nowMs: Long, instant: Boolean) {
+        val minDim = min(width, height)
+        val x = width * (0.14f + i * (0.72f / (DIYAS - 1))) + (festRnd.nextFloat() - 0.5f) * width * 0.03f
+        val y = height * (0.9f + (festRnd.nextFloat() - 0.5f) * 0.02f)
+        val clay = floatArrayOf(0.62f, 0.32f, 0.14f)
+        fblob(x, y + minDim * 0.0060f, minDim * 0.1200f, minDim * 0.0450f, 0f, floatArrayOf(1f, 0.75f, 0.35f), 0.12f, nowMs, instant)
+        fmark(if (style == ArtStyle.OIL) ArtMark.OIL else ArtMark.DAB, x, y, minDim * 0.0390f, minDim * 0.0165f, 0f, clay, 0.95f, nowMs, 250, instant)
+        fmark(if (style == ArtStyle.OIL) ArtMark.DOT else ArtMark.BLOOM, x, y - minDim * 0.0390f, minDim * 0.0255f, minDim * 0.0135f, -PI.toFloat() / 2f,
+            floatArrayOf(1f, 0.55f, 0.12f), 0.9f, nowMs + 120L, 300, instant)
+        fdrop(x, y - minDim * 0.0360f, minDim * 0.0075f, floatArrayOf(1f, 0.93f, 0.5f), 0.95f, nowMs + 260L, instant)
+    }
+
+    private fun crescent(nowMs: Long, instant: Boolean) {
+        val minDim = min(width, height)
+        val x = width * (if (focalX < width / 2) 0.76f else 0.24f)
+        val y = height * 0.17f
+        val r = minDim * 0.09f
+        val gold = floatArrayOf(0.98f, 0.8f, 0.3f)
+        val n = 12
+        for (i in 0 until n) {
+            val a0 = -2.3f + 4.6f * i / n
+            val a1 = -2.3f + 4.6f * (i + 1) / n
+            val thick = r * 0.38f * sin(PI.toFloat() * (i + 0.5f) / n)
+            // (The crescent opens to the right: its points up and down, its back to the left.)
+            fstroke(x - cos(a0) * r, y + sin(a0) * r, x - cos(a1) * r, y + sin(a1) * r, max(penWidth(), thick), gold, 0.9f, nowMs + i * 50L, instant)
+        }
+        val sx = x + r * 0.55f
+        for (i in 0 until 5) {
+            val a = i * 2f * PI.toFloat() / 5f - PI.toFloat() / 2f
+            fstroke(sx, y, sx + cos(a) * r * 0.32f, y + sin(a) * r * 0.32f, max(penWidth(), r * 0.07f), gold, 0.9f, nowMs + 700L + i * 60L, instant)
+        }
+    }
+
+    private fun lantern(i: Int, nowMs: Long, instant: Boolean) {
+        val minDim = min(width, height)
+        val left = focalX > width / 2
+        val x = width * (if (left) 0.12f + i * 0.13f else 0.88f - i * 0.13f)
+        val hang = height * (0.06f + (i % 2) * 0.06f)
+        val r = minDim * (0.065f - i * 0.007f)
+        val red = floatArrayOf(0.85f, 0.1f, 0.08f)
+        val gold = floatArrayOf(0.95f, 0.75f, 0.25f)
+        fstroke(x, 0f, x, hang, max(1f, penWidth()), floatArrayOf(0.25f, 0.18f, 0.12f), 0.8f, nowMs, instant, thin = true)
+        val cy = hang + r * 0.95f
+        fblob(x, cy, r * 1.05f, r * 0.85f, 0f, red, 0.9f, nowMs + 100L, instant)
+        if (style == ArtStyle.WATERCOLOUR || style == ArtStyle.OIL) fblob(x - r * 0.3f, cy - r * 0.2f, r * 0.35f, r * 0.25f, 0f, floatArrayOf(1f, 0.45f, 0.3f), 0.5f, nowMs + 200L, instant)
+        fstroke(x - r * 0.45f, hang + r * 0.05f, x + r * 0.45f, hang + r * 0.05f, r * 0.18f, gold, 0.95f, nowMs + 300L, instant)
+        fstroke(x - r * 0.45f, cy + r * 0.85f, x + r * 0.45f, cy + r * 0.85f, r * 0.18f, gold, 0.95f, nowMs + 350L, instant)
+        for (j in -1..1) fstroke(x + j * r * 0.15f, cy + r * 0.95f, x + j * r * 0.22f, cy + r * 1.7f, max(1f, penWidth() * 0.8f), red, 0.85f, nowMs + 450L + j * 30L, instant, thin = true)
+    }
+
+    private fun plum(nowMs: Long, instant: Boolean) {
+        val minDim = min(width, height)
+        val seal = minDim * 0.032f
+        val m = minDim * 0.05f
+        var x = width - m - seal * 0.5f
+        var y = height - m - seal * 2.5f
+        val bark = floatArrayOf(0.22f, 0.14f, 0.1f)
+        val pink = floatArrayOf(0.95f, 0.55f, 0.68f)
+        var a = -2.2f
+        val tips = ArrayList<Pair<Float, Float>>()
+        for (i in 0 until 4) {
+            val len = minDim * (0.0850f - i * 0.007f)
+            val nx = x + cos(a) * len
+            val ny = y + sin(a) * len
+            fstroke(x, y, nx, ny, max(penWidth(), minDim * (0.0119f - i * 0.0012f)), bark, 0.9f, nowMs + i * 120L, instant)
+            tips.add(nx to ny)
+            x = nx
+            y = ny
+            a += if (i % 2 == 0) 0.5f else -0.35f
+        }
+        for ((j, t) in tips.withIndex()) {
+            val r = minDim * 0.0102f
+            for (q in 0 until 5) {
+                val b = q * 2f * PI.toFloat() / 5f + j
+                fdrop(t.first + cos(b) * r * 1.4f, t.second + sin(b) * r * 1.4f, r, pink, 0.9f, nowMs + 600L + j * 150L + q * 30L, instant)
+            }
+            fdrop(t.first, t.second, r * 0.5f, floatArrayOf(1f, 0.85f, 0.3f), 0.95f, nowMs + 760L + j * 150L, instant)
+        }
+    }
+
+    private fun firework(nowMs: Long) {
+        val minDim = min(width, height)
+        val x = width * (0.15f + festRnd.nextFloat() * 0.7f)
+        val y = max(height * 0.08f, horizon * (0.15f + festRnd.nextFloat() * 0.55f))
+        val r = minDim * (0.06f + festRnd.nextFloat() * 0.07f)
+        val colours = listOf(
+            floatArrayOf(1f, 0.8f, 0.25f), floatArrayOf(0.95f, 0.2f, 0.25f), floatArrayOf(0.3f, 0.6f, 1f),
+            floatArrayOf(0.35f, 0.9f, 0.45f), floatArrayOf(1f, 0.45f, 0.8f), floatArrayOf(0.75f, 0.5f, 1f),
+        )
+        val c = colours[festRnd.nextInt(colours.size)]
+        val n = 14 + festRnd.nextInt(6)
+        val w = max(1.2f, minDim * 0.003f)
+        val a0 = festRnd.nextFloat()
+        for (i in 0 until n) {
+            val a = a0 + i * 2f * PI.toFloat() / n
+            fstroke(x + cos(a) * r * 0.3f, y + sin(a) * r * 0.3f, x + cos(a) * r, y + sin(a) * r, w, c, 0.85f, nowMs + i * 12L, instant = false, thin = true)
+            if (i % 2 == 0) fdrop(x + cos(a) * r * 1.15f, y + sin(a) * r * 1.15f, w * 1.3f, c, 0.9f, nowMs + 200L + i * 12L, instant = false)
+        }
+    }
 
     /** The first layer: pale washes (watercolour, ink), the blocked-in sky and ground (oil), a little colour on the horizon (ballpoint). */
     private fun firstWashes(p: ArtPalette, nowMs: Long, instant: Boolean) {
@@ -1225,6 +1494,9 @@ class ArtPainter {
 
     companion object {
         private const val GRID = 16
+
+        /** How many little oil lamps Diwali lights along the bottom. */
+        private const val DIYAS = 7
 
         /** The signature's line height, of the canvas' shorter side (its picture written about [SIGN_LINE_PX] a line), and how long it takes to write (ms). */
         private const val SIGN_HEIGHT = 0.03f

@@ -38,6 +38,10 @@ object FestiveDesk {
             prefs.getBoolean("off_${p.key}", false) -> false
             else -> !prefs.getBoolean("never", false)
         }
+        com.sadurni.attacca.festive.FestiveNow.language = Lang.code
+        com.sadurni.attacca.festive.FestiveNow.country = country()
+        com.sadurni.attacca.festive.FestiveNow.festivity = if (on) p?.festivity else null
+        com.sadurni.attacca.festive.FestiveNow.kings = on && p?.kings == true
     }
 
     fun toggle() {

@@ -242,6 +242,8 @@ class PlaybackService : MediaLibraryService() {
                 }
                 if (!player.hasNextMediaItem() || failedInARow >= player.mediaItemCount) {
                     failedInARow = 0
+                    // On the road the music goes on with a song chosen now.
+                    if (!player.hasNextMediaItem()) extras.roadNow()
                     return
                 }
                 failedInARow++
@@ -268,6 +270,9 @@ class PlaybackService : MediaLibraryService() {
         )
         extras = PlaybackExtras(app, player, fading, scope)
         extras.start()
+        // Next on the last song of a road list: the road's next chosen then.
+        fading.onNoNext = { extras.roadNow() }
+        fading.nextAlways = { extras.roadGoesOn() }
         focusKeeper = AudioFocusKeeper(this, player, { app.settings.playback.value.focusDuck }, { app.settings.playback.value.focusResume })
         focusKeeper.start()
         app.extras.value = extras

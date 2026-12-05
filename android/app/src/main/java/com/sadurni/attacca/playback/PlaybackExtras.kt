@@ -177,7 +177,11 @@ class PlaybackExtras(
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
-            if (playbackState == Player.STATE_ENDED) continueWithFolder()
+            if (playbackState == Player.STATE_ENDED) {
+                continueWithFolder()
+                // On the road the music goes on: the next chosen now, if it was not yet.
+                roadNow()
+            }
         }
 
         override fun onTracksChanged(tracks: Tracks) = loadLyrics(tracks)
@@ -811,12 +815,45 @@ class PlaybackExtras(
                 val duration = player.duration
                 val left = if (duration == C.TIME_UNSET) ROAD_AHEAD_MS * 2 else duration - player.currentPosition
                 if (left <= ROAD_AHEAD_MS) break
+                // A damaged track may end long before its length says (its broken parts skipped):
+                // its next chosen at once.
+                if (player.currentMediaItem?.mediaId?.let(com.sadurni.attacca.library.DamagedTracks::isDamaged) == true) break
                 delay((left - ROAD_AHEAD_MS).coerceIn(500L, 5_000L))
             }
             // When the song chosen now will start: after the playing one and the one queued.
             val startsIn = (player.duration.takeIf { it != C.TIME_UNSET }?.let { it - player.currentPosition } ?: 0L).coerceAtLeast(0L) + queuedAfterMs()
+            roadAdd(startsIn)
+        }
+    }
+
+    /**
+     * On the road, the list ran out before its next was chosen (the last song ended early, as a
+     * repaired one whose length says more than it plays, or could not be played; or next was
+     * pressed on it): the next song chosen now and played. Whether it is being chosen.
+     */
+    fun roadNow(): Boolean {
+        if (!roadGoesOn() || player.hasNextMediaItem()) return false
+        roadJob?.cancel()
+        roadJob = scope.launch {
+            val count = player.mediaItemCount
+            if (!roadAdd(0L) || player.mediaItemCount <= count) return@launch
+            player.seekToDefaultPosition(count)
+            player.prepare()
+            player.playWhenReady = true
+            android.util.Log.d("Road", "list ran out: next chosen and played")
+        }
+        return true
+    }
+
+    /** Whether the road list goes on past its last song (its next chosen when needed). */
+    fun roadGoesOn(): Boolean = app.road.active && !app.road.arrived && player.mediaItemCount > 0 &&
+        !player.shuffleModeEnabled && player.repeatMode == Player.REPEAT_MODE_OFF
+
+    /** The next song for the road as it will be in [startsIn] ms, added at the end; whether one was. */
+    private suspend fun roadAdd(startsIn: Long): Boolean {
+        run {
             // A followed route that ends before then: none after.
-            if (app.road.endsWith(startsIn)) return@launch
+            if (app.road.endsWith(startsIn)) return false
             // Chained from the last one in the list (what it will follow).
             val last = player.getMediaItemAt(player.mediaItemCount - 1).mediaId
             val seed = last.takeIf { !it.contains("://") }
@@ -855,8 +892,8 @@ class PlaybackExtras(
                     ?: g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut, inclusion = inclusion, moods = moods, families = families), spacing, want)
                     ?: g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut, inclusion = inclusion), spacing, want)
                     )?.let { listOf(it) }
-            } ?: return@launch
-            if (!app.road.active || player.mediaItemCount == 0 || player.getMediaItemAt(player.mediaItemCount - 1).mediaId != last) return@launch
+            } ?: return false
+            if (!app.road.active || player.mediaItemCount == 0 || player.getMediaItemAt(player.mediaItemCount - 1).mediaId != last) return false
             val items = withContext(com.sadurni.attacca.Background.dispatcher) {
                 com.sadurni.attacca.library.MediaItems.withTags(com.sadurni.attacca.library.MediaItems.fromFiles(next.map { java.io.File(it) }))
                     // (The drive's own list keeps them: part of it, saved with it.)
@@ -864,6 +901,7 @@ class PlaybackExtras(
             }
             player.addMediaItems(items)
             android.util.Log.d("Road", "added ${next.size} (${java.io.File(next.first()).name}) for ${app.road.live.value?.state?.kind} e=${tone.energy} p=${tone.positivity} left=${app.road.follow?.leftM?.toInt()} want=$want")
+            return true
         }
     }
 

@@ -216,9 +216,29 @@ class FadingPlayer(
         if (playWhenReady) play() else pause()
     }
 
-    override fun seekToNext() = fadedSkip(player.hasNextMediaItem()) { super.seekToNext() }
+    /** Next pressed with nothing after the playing track: whether it was taken care of (a road list chooses one). */
+    var onNoNext: (() -> Boolean)? = null
 
-    override fun seekToNextMediaItem() = fadedSkip(player.hasNextMediaItem()) { super.seekToNextMediaItem() }
+    /** Whether next is offered even on the last track (a road list, whose next is chosen then). */
+    var nextAlways: () -> Boolean = { false }
+
+    override fun getAvailableCommands(): Player.Commands {
+        val commands = super.getAvailableCommands()
+        if (commands.contains(Player.COMMAND_SEEK_TO_NEXT) || !nextAlways()) return commands
+        return commands.buildUpon().addAll(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM).build()
+    }
+
+    override fun isCommandAvailable(command: Int): Boolean = availableCommands.contains(command)
+
+    override fun seekToNext() {
+        if (!player.hasNextMediaItem() && onNoNext?.invoke() == true) return
+        fadedSkip(player.hasNextMediaItem()) { super.seekToNext() }
+    }
+
+    override fun seekToNextMediaItem() {
+        if (!player.hasNextMediaItem() && onNoNext?.invoke() == true) return
+        fadedSkip(player.hasNextMediaItem()) { super.seekToNextMediaItem() }
+    }
 
     override fun seekToPrevious() =
         // Past the first seconds, previous goes back to the start of the same track.
