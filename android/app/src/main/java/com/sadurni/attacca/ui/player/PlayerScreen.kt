@@ -1308,7 +1308,10 @@ private fun Progress(
     onOpenArt: (partner: String?) -> Unit = {},
 ) {
     val now by viewModel.nowPlaying.collectAsStateWithLifecycle()
-    val position by viewModel.positionMs.collectAsStateWithLifecycle()
+    // With a strip of the views below, the time moves on its frames (one change of the screen per
+    // frame, at a steady pace, instead of the strip's and the time's at their own moments).
+    val position by if (uiSettings.oramaStrip) com.sadurni.attacca.ui.common.FramePace.rememberPosition(viewModel.positionMs)
+    else viewModel.positionMs.collectAsStateWithLifecycle()
     val waveform by viewModel.waveform.collectAsStateWithLifecycle()
     val ab by viewModel.abRepeat.collectAsStateWithLifecycle()
     val colors = LocalAttaccaColors.current
@@ -1335,7 +1338,9 @@ private fun Progress(
         val wide = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
         Box(Modifier.fillMaxWidth()) {
             // O'rama, Attacca World, or both side by side (as chosen in Settings).
-            val stripShape = Modifier.fillMaxWidth().aspectRatio(if (wide) 6f else 3.6f).clip(com.sadurni.attacca.ui.theme.AttaccaShapes.small)
+            // (While it moves, the screen is asked to keep calm too, as with the views.)
+            val calm = com.sadurni.attacca.ui.common.CalmScreenRate(covers = false)
+            val stripShape = calm.fillMaxWidth().aspectRatio(if (wide) 6f else 3.6f).clip(com.sadurni.attacca.ui.theme.AttaccaShapes.small)
             when (uiSettings.stripView) {
                 "WORLD" -> com.sadurni.attacca.ui.world.WorldStrip(viewModel, stripShape, onOpenWorld)
                 "SPLIT" -> Row(stripShape) {

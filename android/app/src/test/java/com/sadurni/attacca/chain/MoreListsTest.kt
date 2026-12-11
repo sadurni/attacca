@@ -79,6 +79,25 @@ class MoreListsTest {
     }
 
     @Test
+    fun aListOfTracksAndALengthKeepsBoth() {
+        // 15 tracks of about 4 minutes would last an hour: asked longer and shorter.
+        for (minutes in listOf(70, 66, 52)) {
+            val pool = g.fromSeed(100, ChainFilters(), false, false, g.poolFor(15), 2)!!
+            val list = g.fitLength(pool, 15, minutes)
+            val total = list.sumOf { collection[g.indexOf(it)].durationMs }
+            assertEquals(15, list.size)
+            assertTrue("$minutes min: total $total", total in minutes * 60_000L - 90_000L..minutes * 60_000L + 90_000L)
+            assertEquals("t100", list.first())
+            // In the order of the longer list.
+            assertEquals(list, pool.filter { it in list })
+        }
+        // Impossible (15 tracks of at most 5 minutes in 2 hours): as close as they can.
+        val pool = g.fromSeed(100, ChainFilters(), false, false, g.poolFor(15), 2)!!
+        val longest = g.fitLength(pool, 15, 120).sumOf { collection[g.indexOf(it)].durationMs }
+        assertTrue("longest $longest", longest >= 70 * 60_000L)
+    }
+
+    @Test
     fun drawnCurveIsFollowed() {
         // Down, then up: a valley in the middle.
         val valley: (Float) -> Float = { p -> if (p < 0.5f) 0.9f - 1.6f * p else 0.1f + 1.6f * (p - 0.5f) }

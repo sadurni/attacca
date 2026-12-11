@@ -343,8 +343,8 @@ class CrossfadeProcessor(private val engine: DspEngine) : BaseAudioProcessor() {
         skipFade = true
         engine.skipBlending = true
         if (channels > 0 && (fadeChannels != channels || fadeRate != sampleRate)) convertFade()
-        Log.d(TAG, "skip by hand: blending ${frames * 1000L / tail.sampleRate} ms of where it was")
-        TransitionLog.note("skip by hand: blending ${frames * 1000L / tail.sampleRate} ms of where it was")
+        Log.d(TAG, "${skip.what}: blending ${frames * 1000L / tail.sampleRate} ms of where it was")
+        TransitionLog.note("${skip.what}: blending ${frames * 1000L / tail.sampleRate} ms of where it was")
     }
 
     /** The next track has another format: bring what is left of the tail to it. */

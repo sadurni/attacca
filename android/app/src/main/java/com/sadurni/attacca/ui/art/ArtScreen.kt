@@ -118,6 +118,8 @@ fun ArtScreen(viewModel: PlayerViewModel, onDismiss: () -> Unit, onOpenOrama: ()
             view.keepScreenOn = true
             onDispose { view.keepScreenOn = false }
         }
+        // (Drawn 30 or 60 times a second: the screen need not refresh faster.)
+        val calm = com.sadurni.attacca.ui.common.CalmScreenRate()
         val window = (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
         DisposableEffect(window, full) {
             val controller = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
@@ -129,7 +131,7 @@ fun ArtScreen(viewModel: PlayerViewModel, onDismiss: () -> Unit, onOpenOrama: ()
             }
             onDispose { }
         }
-        ArtContent(viewModel, full, { full = it }, onDismiss, onOpenOrama, onOpenWorld, onOpenQueue)
+        androidx.compose.foundation.layout.Box(calm) { ArtContent(viewModel, full, { full = it }, onDismiss, onOpenOrama, onOpenWorld, onOpenQueue) }
     }
 }
 
@@ -147,7 +149,8 @@ private fun ArtContent(
     val app = context.app
     val scope = rememberCoroutineScope()
     val now by viewModel.nowPlaying.collectAsStateWithLifecycle()
-    val position by viewModel.positionMs.collectAsStateWithLifecycle()
+    // (On the views' frames, so the player's time changes with them, not between them.)
+    val position by com.sadurni.attacca.ui.common.FramePace.rememberPosition(viewModel.positionMs)
     val positionItem by viewModel.positionItem.collectAsStateWithLifecycle()
     val analyses by app.analysisResults.collectAsStateWithLifecycle()
     val ui by app.settings.ui.collectAsState()
@@ -512,12 +515,30 @@ private suspend fun coverColoursOf(id: String): IntArray? = runCatching {
 private fun ArtCanvas(feed: ArtFeed, fps60: Boolean, full: Boolean, onFull: (Boolean) -> Unit, onTap: (() -> Unit)? = null, fade: Fade = Fade()) {
     var surface by remember { mutableStateOf<GLSurfaceView?>(null) }
     var texture by remember { mutableStateOf<GLTextureView?>(null) }
-    // The whole Art-tacca: drawn as part of the window (not a surface of its own), so its edges fade
-    // into World or O'rama beside it as any view's do. The strip keeps a surface of its own.
-    Box(Modifier.fillMaxSize().fadeEdges(fade)) {
+    // The whole Art-tacca: drawn as part of the window (not a surface of its own), so it shows with
+    // World or O'rama beside it as any view does; its edges fade out in its own drawing (no layer of
+    // the window's to make each frame for it). The strip keeps a surface of its own.
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.SideEffect {
+        with(density) {
+            feed.fadePx[0] = fade.left.toPx()
+            feed.fadePx[1] = fade.top.toPx()
+            feed.fadePx[2] = fade.right.toPx()
+            feed.fadePx[3] = fade.bottom.toPx()
+        }
+        feed.fadeRightUntil = fade.rightUntil
+    }
+    Box(Modifier.fillMaxSize().let { if (onTap == null) it.clipToBounds() else it.fadeEdges(fade) }) {
         if (onTap == null) {
             AndroidView(
-                factory = { c -> GLTextureView(c).apply { setRenderer(ArtRenderer(feed)); texture = this } },
+                factory = { c ->
+                    GLTextureView(c).apply {
+                        setRenderer(ArtRenderer(feed, translucent = true))
+                        // (The rest of the window follows its frames.)
+                        onFrame = com.sadurni.attacca.ui.common.FramePace::artFrame
+                        texture = this
+                    }
+                },
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
@@ -542,14 +563,12 @@ private fun ArtCanvas(feed: ArtFeed, fps60: Boolean, full: Boolean, onFull: (Boo
     }
     LaunchedEffect(surface, texture, fps60) {
         feed.cap = if (fps60) 60 else 30
-        val step = if (fps60) 16_000_000L else 32_000_000L
-        var last = 0L
         while (true) {
             androidx.compose.runtime.withFrameNanos { t ->
-                if (t - last >= step - 4_000_000L) {
+                // (On the same screen frames as the views beside it.)
+                if (com.sadurni.attacca.ui.common.FramePace.due(t, fps60)) {
                     surface?.requestRender()
                     texture?.requestRender()
-                    last = t
                 }
             }
         }

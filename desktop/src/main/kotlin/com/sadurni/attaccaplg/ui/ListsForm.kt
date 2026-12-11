@@ -48,6 +48,8 @@ class ListsForm(private val prefs: Prefs) {
     // Per kind.
     var name by mutableStateOf("")
     var count by mutableStateOf(DEFAULT_COUNT.toString())
+    // The list's length in minutes (empty: any); with the tracks, both met as far as the tracks allow.
+    var length by mutableStateOf("")
     var start by mutableStateOf<String?>(null)
     var template by mutableStateOf("{mood}_{family}")
     var minTracks by mutableStateOf("8")
@@ -192,6 +194,7 @@ class ListsForm(private val prefs: Prefs) {
     /** Makes the lists the form asks for (not written yet). Blocking. */
     fun make(library: Library, inclusionList: String?, inclusionMode: InclusionMode) {
         val filters = filters(library, inclusionList, inclusionMode)
+        val length = length.trim().toIntOrNull()?.coerceIn(0, 6000) ?: 0
         val count = count.trim().toIntOrNull()?.takeIf { it > 0 }
         var note: String? = null
         val lists: List<Playlist> = when (kind) {
@@ -203,13 +206,13 @@ class ListsForm(private val prefs: Prefs) {
                         filters.genre, filters.artist,
                     ).joinToString("_").ifBlank { "playlist" }
                 }
-                listOfNotNull(library.filtered(title, filters, spacing, count, start, Random.Default))
+                listOfNotNull(library.filtered(title, filters, spacing, count, start, Random.Default, length))
             }
-            ListKind.TEMPLATE -> library.byTemplate(template, filters, spacing, count, Random.Default)
-            ListKind.AUTO -> library.automatic(filters, spacing, count, minTracks.trim().toIntOrNull() ?: 8)
+            ListKind.TEMPLATE -> library.byTemplate(template, filters, spacing, count, Random.Default, length)
+            ListKind.AUTO -> library.automatic(filters, spacing, count, minTracks.trim().toIntOrNull() ?: 8, length)
             ListKind.SEED -> {
                 val track = seed?.let(library.byPath::get) ?: error(tr("choose a track", "elige una pista"))
-                listOfNotNull(library.fromSeed(track, filters, sameMood, sameFamily, seedCount.trim().toIntOrNull() ?: DEFAULT_COUNT, spacing))
+                listOfNotNull(library.fromSeed(track, filters, sameMood, sameFamily, seedCount.trim().toIntOrNull() ?: if (length > 0) 0 else DEFAULT_COUNT, spacing, length))
             }
             ListKind.MORE -> {
                 val track = seed?.let(library.byPath::get)
@@ -269,7 +272,7 @@ class ListsForm(private val prefs: Prefs) {
                     albumsFrom?.takeIf { moreKind in setOf(Library.MoreKind.RISE_AND_FALL, Library.MoreKind.WARM_UP, Library.MoreKind.WIND_DOWN) }?.let { f ->
                         val pool = library.albumPool(f, filters).ifEmpty { error(tr("No whole albums in that list", "No hay álbumes enteros en esa lista")) }
                         library.curveAlbums(moreKind, pool, count ?: DEFAULT_COUNT, spacing)
-                    } ?: library.more(moreKind, track, other, minutes.trim().toIntOrNull() ?: 60, list, filters, count ?: DEFAULT_COUNT, spacing),
+                    } ?: library.more(moreKind, track, other, minutes.trim().toIntOrNull() ?: 60, list, filters, count ?: if (length > 0) 0 else DEFAULT_COUNT, spacing, length),
                 )
             }
             ListKind.REORDER -> {

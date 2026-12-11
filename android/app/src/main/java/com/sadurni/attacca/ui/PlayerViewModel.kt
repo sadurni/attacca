@@ -354,6 +354,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         onlyIncluded: Boolean = app.chainLists.onlyIncludedByDefault(),
         withOptions: Boolean = false,
         choices: com.sadurni.attacca.settings.ListChoices = app.chainLists.choicesByDefault(),
+        minutes: Int = app.chainLists.listMinutes,
     ) {
         val id = mediaId?.takeIf { !it.contains("://") } ?: return
         if (listBusy.value) return
@@ -367,7 +368,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         val name = context.getString(com.sadurni.attacca.R.string.seed_list_name, title)
         android.widget.Toast.makeText(context, context.getString(com.sadurni.attacca.R.string.quick_list_making, title), android.widget.Toast.LENGTH_SHORT).show()
         startingList.value = true
-        app.chainLists.quickFromSeed(id, count, onlyIncluded, choices) { ids ->
+        app.chainLists.quickFromSeed(id, count, onlyIncluded, choices, minutes) { ids ->
             when {
                 ids == null -> android.widget.Toast.makeText(context, com.sadurni.attacca.R.string.seed_not_analysable, android.widget.Toast.LENGTH_SHORT).show()
                 ids.size < 2 -> android.widget.Toast.makeText(context, com.sadurni.attacca.R.string.seed_list_empty, android.widget.Toast.LENGTH_SHORT).show()
@@ -437,6 +438,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         count: Int = app.chainLists.listCount,
         choices: com.sadurni.attacca.settings.ListChoices = app.chainLists.choicesByDefault(),
         extra: com.sadurni.attacca.chain.ChainLists.MakeExtra = com.sadurni.attacca.chain.ChainLists.MakeExtra(),
+        minutes: Int = app.chainLists.listMinutes,
     ) {
         if (listBusy.value) {
             com.sadurni.attacca.ExitLog.note(getApplication(), "List ($kind) asked while another is being made")
@@ -505,7 +507,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 com.sadurni.attacca.chain.ChainLists.Kind.ROAD -> app.road.listName()
                 com.sadurni.attacca.chain.ChainLists.Kind.ROUTE -> extra.name ?: context.getString(com.sadurni.attacca.R.string.more_lists_route)
             }
-            app.chainLists.make(kind, chosen, value, count, onlyIncluded, choices, extra) { ids ->
+            app.chainLists.make(kind, chosen, value, count, onlyIncluded, choices, extra, minutes) { ids ->
                 when {
                     // Nothing heard around this hour yet: say so, not that it cannot be analysed.
                     ids == null && kind == com.sadurni.attacca.chain.ChainLists.Kind.THIS_HOUR ->
@@ -547,9 +549,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         onlyIncluded: Boolean = app.chainLists.onlyIncludedByDefault(),
         count: Int = app.chainLists.listCount,
         choices: com.sadurni.attacca.settings.ListChoices = app.chainLists.choicesByDefault(),
+        minutes: Int = app.chainLists.listMinutes,
     ) {
         if (listBusy.value) return
-        com.sadurni.attacca.chain.RandomList.start(app, mood, nowPlaying.value.mediaId, onlyIncluded, count, choices) { name, ids -> playIds(name, ids) }
+        com.sadurni.attacca.chain.RandomList.start(app, mood, nowPlaying.value.mediaId, onlyIncluded, count, choices, minutes) { name, ids -> playIds(name, ids) }
     }
 
     /**

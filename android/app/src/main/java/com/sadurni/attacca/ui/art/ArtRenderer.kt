@@ -101,6 +101,10 @@ class ArtFeed {
     /** The edges (left, top, right, bottom, pixels) where the painting fades out into what is under it. */
     val fadePx = FloatArray(4)
 
+    /** How far down (a share of the height) the right edge fades: where something else is under it. */
+    @Volatile
+    var fadeRightUntil = 1f
+
     /** For a strip: the size a painting is made at (the phone's screen), shown cropped to the strip. */
     @Volatile
     var canvasHintW = 0
@@ -234,6 +238,7 @@ class ArtRenderer(
             GLES30.glClearColor(WALL[0], WALL[1], WALL[2], 1f)
             GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT)
             feed.rest?.takeIf { !it.isRecycled }?.let { drawRest(it) }
+            if (translucent) melt()
             return
         }
         val view = feed.picture?.takeIf { song != null && it.songId == song.id }
@@ -248,6 +253,7 @@ class ArtRenderer(
             GLES30.glClearColor(WALL[0], WALL[1], WALL[2], 1f)
             GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT)
             feed.rest?.takeIf { !it.isRecycled }?.let { drawRest(it) }
+            if (translucent) melt()
             return
         }
         if (canvasFbo == 0 || needReplay) replay()
@@ -344,6 +350,7 @@ class ArtRenderer(
         GLES30.glVertexAttribPointer(0, 4, GLES30.GL_FLOAT, false, 16, 0)
         GLES30.glUniform2f(GLES30.glGetUniformLocation(fadeProgram, "uSize"), surfaceW.toFloat(), surfaceH.toFloat())
         GLES30.glUniform4f(GLES30.glGetUniformLocation(fadeProgram, "uFade"), f[0], f[1], f[2], f[3])
+        GLES30.glUniform1f(GLES30.glGetUniformLocation(fadeProgram, "uRightUntil"), feed.fadeRightUntil)
         GLES30.glEnable(GLES30.GL_BLEND)
         GLES30.glBlendFuncSeparate(GLES30.GL_ZERO, GLES30.GL_SRC_ALPHA, GLES30.GL_ZERO, GLES30.GL_SRC_ALPHA)
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 6)
@@ -1038,15 +1045,17 @@ void main() {
 precision highp float;
 uniform vec2 uSize;
 uniform vec4 uFade;
+uniform float uRightUntil;
 out vec4 outColour;
 void main() {
     float x = gl_FragCoord.x;
     float y = gl_FragCoord.y;
     float f = 1.0;
-    if (uFade.x > 0.0) f *= smoothstep(0.0, uFade.x, x);
-    if (uFade.y > 0.0) f *= smoothstep(0.0, uFade.y, uSize.y - y);
-    if (uFade.z > 0.0) f *= smoothstep(0.0, uFade.z, uSize.x - x);
-    if (uFade.w > 0.0) f *= smoothstep(0.0, uFade.w, y);
+    // Straight ramps, as a gradient laid over the edges would be.
+    if (uFade.x > 0.0) f *= clamp(x / uFade.x, 0.0, 1.0);
+    if (uFade.y > 0.0) f *= clamp((uSize.y - y) / uFade.y, 0.0, 1.0);
+    if (uFade.z > 0.0 && uSize.y - y <= uSize.y * uRightUntil) f *= clamp((uSize.x - x) / uFade.z, 0.0, 1.0);
+    if (uFade.w > 0.0) f *= clamp(y / uFade.w, 0.0, 1.0);
     outColour = vec4(0.0, 0.0, 0.0, f);
 }
 """

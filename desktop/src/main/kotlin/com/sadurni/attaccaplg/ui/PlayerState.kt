@@ -263,6 +263,22 @@ class PlayerState(private val prefs: Prefs, private val library: () -> Library?)
         save()
     }
 
+    /**
+     * The song [offset] ahead in the queue next, and on to it now (Attacca'em'up by bases: a way on
+     * chosen); the songs it passes stay, after it.
+     */
+    fun goAhead(offset: Int) {
+        val from = index + offset
+        if (offset < 1 || from !in queue.indices) return
+        if (offset > 1) {
+            val updated = queue.toMutableList().apply { add(index + 1, removeAt(from)) }
+            queue = updated
+            engine.setQueue(updated, index)
+            save()
+        }
+        engine.next()
+    }
+
     fun clear() = stop()
 
     private fun stop() {

@@ -686,7 +686,7 @@ class MainActivity : AppCompatActivity() {
                 val randomMood by app.randomMoodRequest.collectAsStateWithLifecycle()
                 if (randomMood) {
                     com.sadurni.attacca.ui.chain.RandomListDialog(
-                        onStart = { mood, onlyIncluded, count, choices -> viewModel.randomList(mood, onlyIncluded, count, choices) },
+                        onStart = { mood, onlyIncluded, count, choices, minutes -> viewModel.randomList(mood, onlyIncluded, count, choices, minutes) },
                         onDismiss = { app.randomMoodRequest.value = false },
                     )
                 }
@@ -744,16 +744,16 @@ class MainActivity : AppCompatActivity() {
                     is PlayerViewModel.OptionsRequest.Quick -> com.sadurni.attacca.ui.chain.ListOptionsDialog(
                         title = stringResource(R.string.quick_list),
                         onDismiss = { viewModel.optionsRequest.value = null },
-                        onMake = { count, onlyIncluded, choices ->
-                            viewModel.quickSeedList(request.mediaId, count, onlyIncluded, withOptions = true, choices = choices)
+                        onMake = { count, onlyIncluded, choices, minutes ->
+                            viewModel.quickSeedList(request.mediaId, count, onlyIncluded, withOptions = true, choices = choices, minutes = minutes)
                             toPlayer()
                         },
                     )
                     is PlayerViewModel.OptionsRequest.Bridge -> com.sadurni.attacca.ui.chain.BridgeDialog(
                         request.stops,
                         onDismiss = { viewModel.optionsRequest.value = null },
-                        onMake = { stops, count, onlyIncluded, choices ->
-                            viewModel.makeList(com.sadurni.attacca.chain.ChainLists.Kind.BRIDGE, seeds = stops, onlyIncluded = onlyIncluded, count = count, choices = choices)
+                        onMake = { stops, count, onlyIncluded, choices, minutes ->
+                            viewModel.makeList(com.sadurni.attacca.chain.ChainLists.Kind.BRIDGE, seeds = stops, onlyIncluded = onlyIncluded, count = count, choices = choices, minutes = minutes)
                             toPlayer()
                         },
                     )

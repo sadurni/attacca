@@ -288,15 +288,17 @@ class RoadSession(private val app: AttaccaApp) {
 
     /**
      * Ends the drive: the location service stops, and (when [keep]) the tracks heard become a list
-     * named after the drive, and the route (when kept) a drawing in Art-tacca's drawer.
+     * named after the drive, and the route (when kept) a drawing in Art-tacca's drawer. Ended
+     * [byHand], its list does not start a drive again until chosen again (or a while later); ended
+     * by itself (the music stopped a long while: a long stop on the way), playing it on goes on.
      */
-    fun stop(keep: Boolean = true) {
+    fun stop(keep: Boolean = true, byHand: Boolean = true) {
         val live = _live.value ?: return
         _live.value = null
         app.stopService(Intent(app, RoadService::class.java))
         val list = listFile
         listFile = null
-        endedFor = list?.absolutePath
+        endedFor = list?.absolutePath?.takeIf { byHand }
         endedAt = System.currentTimeMillis()
         if (!keep) return
         val tracks: List<String>

@@ -169,7 +169,9 @@ all those connected, without choosing anything.
   album, a bridge from one track to another, tracks like a whole playlist without its own), or an
   existing playlist reordered. Filters by mood, sound family, artist, genre, years, BPM, track
   length (1 to 20 minutes unless changed), energy, positivity, voice and the inclusion list (an
-  M3U8, or Attacca's rules file, worked out again each time); 150 tracks per list unless changed.
+  M3U8, or Attacca's rules file, worked out again each time); 150 tracks per list unless changed,
+  and a list length in minutes if wanted (both met as far as the tracks allow: longer or shorter
+  tracks taken to fit the time; with the length alone, as many tracks as it usually takes).
   Live tracks any, none or only those (told by their sound, as on the phone: the scan listens to
   the ends of each track for an audience); a song found on several albums is kept once, the best
   copy (the copies the tags propose are compared by their sound after a scan).
@@ -245,7 +247,9 @@ attacca-desktop import-beets-include BEETS.db            that list from beets' "
 Filters: `--mood`, `--family`, `--artist`, `--genre`, `--year 1990-1999`, `--bpm 90-130`,
 `--energy 50-100` and `--positivity 0-40` (percent of the library), `--voice voice|instrumental`,
 `--included`, `--minutes 1-20` (track length: that is the default; `--minutes any` for every
-length). `--count N`: tracks per list, 150 unless given (`--count all`: every track that passes). Output: `--out DIR`, `--format m3u8|xspf|rockbox`, `--path-to BASE` (where the music
+length). `--count N`: tracks per list, 150 unless given (`--count all`: every track that passes).
+`--total N`: the list's length, about N minutes (with `--count`, that many tracks lasting about
+that long in all; alone, as many tracks as it usually takes; for `more time`, its minutes). Output: `--out DIR`, `--format m3u8|xspf|rockbox`, `--path-to BASE` (where the music
 is on the device that plays the lists), `--spacing N` (tracks before an artist repeats). Lists
 chain each track's end into a similar start, skip the silence at the edges (M3U8 and XSPF, as VLC,
 AIMP and Attacca read them) and avoid repeating an artist too soon (a list from a song takes no

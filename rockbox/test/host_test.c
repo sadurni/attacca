@@ -176,6 +176,7 @@ int main(int argc, char **argv)
     int seed = record_of(argv[2], seed_path);
     strcpy(current.path, seed_path);
     cfg.count = atoi(argv[3]);
+    cfg.length = getenv("LENGTH") ? atoi(getenv("LENGTH")) : 0;   /* a list's length, minutes */
     cfg.same_mood = argc > 4 && !strcmp(argv[4], "same_mood");
     cfg.same_family = 0;
     cfg.play = 0;

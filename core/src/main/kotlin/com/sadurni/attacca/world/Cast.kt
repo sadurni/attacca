@@ -295,6 +295,9 @@ class Cast(private val land: WorldLand, val kind: Traveller, private val firstPe
      */
     var throughEyes = false
 
+    /** No dogs at all (the game in the World: nothing of ours in the line of fire). */
+    var noDogs = false
+
     /**
      * The traveller's eyes (x, y, z) after [frame], 1 in [3] when known (0 inside the submarine),
      * and in [4] where the mount or the vehicle points (NaN on foot).
@@ -834,6 +837,7 @@ class Cast(private val land: WorldLand, val kind: Traveller, private val firstPe
         lead += ((if (throughEyes) DOGS_LEAD else 0f) - lead) * min(1f, dt * 0.6f)
         dogsNearCount = 0
         for ((i, pair) in dogs.withIndex()) {
+            if (noDogs) break
             val (rig, _) = pair
             val p = poseOf("dog$i", rig)
             p.yaw[Quad.TAIL] = sin(t * 9.0 + i).toFloat() * 0.45f

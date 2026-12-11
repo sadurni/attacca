@@ -35,12 +35,13 @@ object RandomList {
         onlyIncluded: Boolean,
         count: Int,
         choices: com.sadurni.attacca.settings.ListChoices = app.chainLists.choicesByDefault(),
+        minutes: Int = app.chainLists.listMinutes,
         play: (String, List<String>) -> Unit,
     ) {
         if (mood != app.settings.chain.value.randomMood) app.settings.updateChain { it.copy(randomMood = mood) }
         val moodName = app.getString(if (mood == null) R.string.random_list_any else com.sadurni.attacca.ui.chain.moodRes(mood))
         toast(app, app.getString(R.string.random_list_making, moodName))
-        app.chainLists.quickRandom(mood, count, avoid?.takeIf { !it.contains("://") }, onlyIncluded, choices) { result ->
+        app.chainLists.quickRandom(mood, count, avoid?.takeIf { !it.contains("://") }, onlyIncluded, choices, minutes) { result ->
             when {
                 result == null -> toast(app, app.getString(R.string.random_list_none))
                 result.second.size < 2 -> toast(app, app.getString(R.string.seed_list_empty))

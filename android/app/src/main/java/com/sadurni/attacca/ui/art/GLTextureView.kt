@@ -29,13 +29,26 @@ class GLTextureView(context: Context) : TextureView(context), TextureView.Surfac
         renderer = r
     }
 
+    /** Called on the main thread after each frame drawn, once it is on its way to the window. */
+    var onFrame: (() -> Unit)? = null
+    // (Asynchronous: the painting's arrival makes the window wait for the next screen frame, and a
+    // plain message would wait behind it too, so the rest of the views would draw a frame later,
+    // in a frame of their own; this way they draw on the same one.)
+    private val main = androidx.core.os.HandlerCompat.createAsync(android.os.Looper.getMainLooper())
+    private val frameDone = Runnable { onFrame?.invoke() }
+
     fun requestRender() {
         thread?.request()
     }
 
     override fun onSurfaceTextureAvailable(st: SurfaceTexture, width: Int, height: Int) {
         val r = renderer ?: return
-        thread = RenderThread(st, width, height, r).also { it.start() }
+        thread = RenderThread(st, width, height, r) { main.post(frameDone) }.also { it.start() }
+        // (Where the system asks views how often they change: as often as they are drawn.)
+        if (android.os.Build.VERSION.SDK_INT >= 35) runCatching {
+            requestedFrameRate = if (context.getSharedPreferences("orama", Context.MODE_PRIVATE).getBoolean("fps60", false)) 60f else 30f
+        }
+        com.sadurni.attacca.ui.common.FramePace.artLeads++
     }
 
     override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, width: Int, height: Int) {
@@ -43,8 +56,10 @@ class GLTextureView(context: Context) : TextureView(context), TextureView.Surfac
     }
 
     override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
+        if (thread != null) com.sadurni.attacca.ui.common.FramePace.artLeads--
         thread?.quit()
         thread = null
+        main.removeCallbacks(frameDone)
         return true
     }
 
@@ -55,6 +70,7 @@ class GLTextureView(context: Context) : TextureView(context), TextureView.Surfac
         @Volatile private var width: Int,
         @Volatile private var height: Int,
         private val renderer: GLSurfaceView.Renderer,
+        private val drawn: () -> Unit,
     ) : Thread("Art-tacca GL") {
         private val lock = Object()
         private var wanted = true
@@ -111,6 +127,7 @@ class GLTextureView(context: Context) : TextureView(context), TextureView.Surfac
                     if (resized) renderer.onSurfaceChanged(null, width, height)
                     renderer.onDrawFrame(null)
                     EGL14.eglSwapBuffers(display, surface)
+                    drawn()
                 }
             } finally {
                 EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)

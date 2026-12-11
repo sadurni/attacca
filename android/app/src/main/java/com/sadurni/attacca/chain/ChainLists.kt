@@ -40,6 +40,24 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
             if (value > 0) prefs.edit().putInt("count", value).apply()
         }
 
+    /** A list's length in minutes as last asked in the dialogs (0: any), with the tracks per list (the quick list takes it too). */
+    var listMinutes: Int
+        get() = prefs.getInt("minutes", 0)
+        set(value) {
+            prefs.edit().putInt("minutes", value.coerceAtLeast(0)).apply()
+        }
+
+    /**
+     * Tracks made by [make] for a list of [count] (0: as many as [minutes] usually take) that, with
+     * [minutes], must also last that long: more are made and both are met as far as the tracks
+     * allow (see [ListGenerator.fitLength]).
+     */
+    private inline fun sized(g: ListGenerator, count: Int, minutes: Int, make: (Int) -> List<String>?): List<String>? {
+        if (minutes <= 0) return make(count)
+        val n = if (count > 0) count else g.countFor(minutes)
+        return make(g.poolFor(n))?.let { g.fitLength(it, n, minutes) }
+    }
+
     private val _working = MutableStateFlow(false)
 
     /** True while lists are being built. */
@@ -418,13 +436,21 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         count: Int?,
         name: (GeneratedList, Collection) -> String,
         choices: ListChoices = choicesByDefault(),
+        minutes: Int = 0,
         onDone: (Int?) -> Unit,
     ) {
         val madeWith = inclusionNow(filters.inclusion != null, choices)
         making(filters.inclusion != null, choices, onDone) { isCancelled ->
             val collection = collection() ?: return@making null
-            val lists = collection.generator.general(withLive(filters, collection.generator, choices.live), app.settings.chain.value.artistSpacing, count, isCancelled = isCancelled)
-                ?: return@making null
+            val g = collection.generator
+            val lists = if (minutes <= 0) {
+                g.general(withLive(filters, g, choices.live), app.settings.chain.value.artistSpacing, count, isCancelled = isCancelled)
+            } else {
+                // Each list fitted to its tracks and its length from the whole chain of its group.
+                val n = count?.takeIf { it > 0 } ?: g.countFor(minutes)
+                g.general(withLive(filters, g, choices.live), app.settings.chain.value.artistSpacing, null, isCancelled = isCancelled)
+                    ?.map { GeneratedList(it.mood, it.family, g.fitLength(it.ids.take(g.poolFor(n)), n, minutes)) }
+            } ?: return@making null
             val dir = generatedDirectory
             dir.mkdirs()
             generated().forEach { it.delete() }
@@ -454,14 +480,17 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         sameFamily: Boolean,
         count: Int,
         choices: ListChoices = choicesByDefault(),
+        minutes: Int = 0,
         onDone: (List<String>?) -> Unit,
     ) {
         making(filters.inclusion != null, choices, onDone) { isCancelled ->
             val known = libraryId(seed)
             val collection = collection(extra = known) ?: return@making null
-            val index = collection.generator.indexOf(known)
+            val g = collection.generator
+            val index = g.indexOf(known)
             if (index < 0) return@making null
-            asAsked(collection.generator.fromSeed(index, withLive(filters, collection.generator, choices.live, listOf(known)), sameMood, sameFamily, count, app.settings.chain.value.artistSpacing, isCancelled), listOf(seed), listOf(known))
+            val f = withLive(filters, g, choices.live, listOf(known))
+            asAsked(sized(g, count, minutes) { n -> g.fromSeed(index, f, sameMood, sameFamily, n, app.settings.chain.value.artistSpacing, isCancelled) }, listOf(seed), listOf(known))
         }
     }
 
@@ -470,14 +499,14 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
      * (see [ListGenerator.fitToSeed]), widened (any mood, then any family) while that leaves fewer
      * than half the tracks asked for. [onDone] gets the ids, or null when the seed could not be analysed.
      */
-    fun quickFromSeed(seed: String, count: Int, onlyIncluded: Boolean = onlyIncludedByDefault(), choices: ListChoices = choicesByDefault(), onDone: (List<String>?) -> Unit) {
+    fun quickFromSeed(seed: String, count: Int, onlyIncluded: Boolean = onlyIncludedByDefault(), choices: ListChoices = choicesByDefault(), minutes: Int = listMinutes, onDone: (List<String>?) -> Unit) {
         making(onlyIncluded, choices, onDone, "quick") { isCancelled ->
             val known = libraryId(seed)
             val collection = collection(extra = known) ?: return@making null
             val index = collection.generator.indexOf(known)
             if (index < 0) return@making null
             val liveOut = liveLeftOut(collection.generator.candidates.map { it.id }, choices.live, listOf(known))
-            asAsked(step("chain") { quickIds(collection.generator, index, count, inclusion = inclusionIf(onlyIncluded), liveOut = liveOut, isCancelled = isCancelled) }, listOf(seed), listOf(known))
+            asAsked(step("chain") { quickIds(collection.generator, index, count, inclusion = inclusionIf(onlyIncluded), liveOut = liveOut, minutes = minutes, isCancelled = isCancelled) }, listOf(seed), listOf(known))
         }
     }
 
@@ -495,18 +524,20 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         played: Set<String>? = playedLately(),
         inclusion: com.sadurni.attacca.library.Inclusion? = null,
         liveOut: Set<String> = emptySet(),
+        minutes: Int = 0,
         isCancelled: () -> Boolean = { false },
     ): List<String> {
         val excluded = if (liveOut.isEmpty()) played else played.orEmpty() + liveOut
         val base = ChainFilters(durationMinS = QUICK_MIN_SECONDS, durationMaxS = QUICK_MAX_SECONDS, excluded = excluded, inclusion = inclusion)
         val spacing = app.settings.chain.value.artistSpacing
         // Wider until at least half the tracks asked for; else the widest that gave most.
-        val enough = maxOf(QUICK_MIN_TRACKS, count / 2)
+        val wanted = if (count > 0) count else g.countFor(minutes)
+        val enough = maxOf(QUICK_MIN_TRACKS, wanted / 2)
         var best = emptyList<String>()
         for ((mood, family) in listOf(true to true, false to true, false to false)) {
-            val fit = g.fitToSeed(index, base, mood, family, count)
+            val fit = g.fitToSeed(index, base, mood, family, wanted)
             if (isCancelled()) return emptyList()
-            val ids = g.fromSeed(index, fit.filters, mood, family, count, spacing, isCancelled).orEmpty()
+            val ids = sized(g, wanted, minutes) { n -> g.fromSeed(index, fit.filters, mood, family, n, spacing, isCancelled) }.orEmpty()
             if (ids.size >= enough) return ids
             if (ids.size > best.size) best = ids
         }
@@ -524,6 +555,7 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         avoid: String?,
         onlyIncluded: Boolean = onlyIncludedByDefault(),
         choices: ListChoices = choicesByDefault(),
+        minutes: Int = listMinutes,
         onDone: (Pair<String, List<String>>?) -> Unit,
     ) {
         making(onlyIncluded, choices, onDone, "random") { isCancelled ->
@@ -540,7 +572,7 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
             val pool = all.filter { mood == null || g.classification.hasMood(it, setOf(mood)) }.ifEmpty { all }
             // A file still there (only those tried are looked at).
             val index = pool.shuffled().firstOrNull { File(g.candidates[it].id).isFile } ?: return@making null
-            g.candidates[index].id to step("chain") { quickIds(g, index, count, played, inclusion, liveOut, isCancelled) }
+            g.candidates[index].id to step("chain") { quickIds(g, index, count, played, inclusion, liveOut, minutes, isCancelled) }
         }
     }
 
@@ -555,14 +587,17 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         sameFamily: Boolean,
         count: Int,
         choices: ListChoices = choicesByDefault(),
+        minutes: Int = 0,
         onDone: (List<String>?) -> Unit,
     ) {
         making(filters.inclusion != null, choices, onDone) { isCancelled ->
             val collection = collection() ?: return@making null
+            val g = collection.generator
             val known = seeds.map { libraryId(it) }
-            val indices = collection.generator.indicesOf(known)
+            val indices = g.indicesOf(known)
             if (indices.isEmpty()) return@making null
-            asAsked(collection.generator.fromSeeds(indices, withLive(filters, collection.generator, choices.live, known), sameMood, sameFamily, count, app.settings.chain.value.artistSpacing, isCancelled), seeds, known)
+            val f = withLive(filters, g, choices.live, known)
+            asAsked(sized(g, count, minutes) { n -> g.fromSeeds(indices, f, sameMood, sameFamily, n, app.settings.chain.value.artistSpacing, isCancelled) }, seeds, known)
         }
     }
 
@@ -629,7 +664,7 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         val g = collection()?.generator ?: return@withContext null
         val liveOut = liveLeftOut(g.candidates.map { it.id }, choices.live)
         withContext(EdgeFeatures.listTaste.asContextElement(app.settings.tasteOf(choices.profile))) {
-            build(g, Kind.WAKE, emptyList(), minutes, 0, inclusionIf(onlyIncludedByDefault()), liveOut, MakeExtra(), choices) { false }
+            build(g, Kind.WAKE, emptyList(), minutes, 0, inclusionIf(onlyIncludedByDefault()), liveOut, MakeExtra(), choices, 0) { false }
         }
     }
 
@@ -685,6 +720,7 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         onlyIncluded: Boolean = onlyIncludedByDefault(),
         choices: ListChoices = choicesByDefault(),
         extra: MakeExtra = MakeExtra(),
+        minutes: Int = 0,
         onDone: (List<String>?) -> Unit,
     ) {
         making(onlyIncluded, choices, onDone, kind.name.lowercase()) { isCancelled ->
@@ -695,13 +731,13 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
                 val heard = step("heard") { heardAroundNow(collection.generator) }
                 step("${heard.size} heard") {}
                 val liveOut = liveLeftOut(collection.generator.candidates.map { it.id }, choices.live)
-                return@making step("chain") { build(collection.generator, kind, heard, value, count, inclusionIf(onlyIncluded), liveOut, extra, choices, isCancelled) }
+                return@making step("chain") { build(collection.generator, kind, heard, value, count, inclusionIf(onlyIncluded), liveOut, extra, choices, minutes, isCancelled) }
             }
             val asked = seeds
             val known = asked.map { libraryId(it) }
             val collection = collection(extras = if (kind == Kind.BRIDGE || asked.size == 1) known else emptyList()) ?: return@making null
             val liveOut = liveLeftOut(collection.generator.candidates.map { it.id }, choices.live, if (kind == Kind.VARIANT) emptyList() else known)
-            asAsked(step("chain") { build(collection.generator, kind, known, value, count, inclusionIf(onlyIncluded), liveOut, extra, choices, isCancelled) }, asked, known)
+            asAsked(step("chain") { build(collection.generator, kind, known, value, count, inclusionIf(onlyIncluded), liveOut, extra, choices, minutes, isCancelled) }, asked, known)
         }
     }
 
@@ -715,6 +751,7 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         liveOut: Set<String>,
         extra: MakeExtra,
         narrow: ListChoices,
+        minutes: Int,
         isCancelled: () -> Boolean,
     ): List<String>? {
         val spacing = app.settings.chain.value.artistSpacing
@@ -777,7 +814,13 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
             return albums.flatten()
         }
         val first = seeds.firstOrNull()?.let(g::indexOf)?.takeIf { it >= 0 }
-        return when (kind) {
+        // With a length too: more tracks made, then fitted to both (the kinds asked by a number of
+        // tracks; whole albums cut after the album closest to both).
+        val timed = minutes > 0 && kind in LENGTH_KINDS
+        val wanted = if (count > 0) count else g.countFor(minutes.coerceAtLeast(1))
+        val made = run {
+            val count = if (timed) g.poolFor(wanted) else wanted
+            when (kind) {
             Kind.RISE_AND_FALL -> g.energyCurve(ListGenerator.EnergyShape.RISE_AND_FALL, first, base, count, spacing, isCancelled = isCancelled)
             Kind.WARM_UP -> g.energyCurve(ListGenerator.EnergyShape.WARM_UP, first, base, count, spacing, isCancelled = isCancelled)
             Kind.WIND_DOWN -> g.energyCurve(ListGenerator.EnergyShape.WIND_DOWN, first, base, count, spacing, isCancelled = isCancelled)
@@ -839,6 +882,12 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
                 g.fromSeeds(g.indicesOf(favorites), ChainFilters(excluded = heard + favorites + liveOut, inclusion = inclusion, moods = moods, families = families), false, false, count, spacing, isCancelled)
             }
             Kind.ALBUMS_LIKE -> albumsLike(g, seeds, base, count, isCancelled)
+            }
+        }
+        return when {
+            !timed || made == null -> made
+            kind == Kind.ALBUMS_LIKE -> g.fitAlbumsLength(made, wanted, minutes) { id -> id.substring(0, maxOf(0, maxOf(id.lastIndexOf('/'), id.lastIndexOf('\\')))) }
+            else -> g.fitLength(made, wanted, minutes, keep = if (kind == Kind.BRIDGE) seeds.toSet() else emptySet())
         }
     }
 
@@ -921,6 +970,12 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         const val MIN_SLEEP_MINUTES = 5
 
         /** The kinds that can be made of whole albums (they follow a tone). */
+        /** The kinds asked by a number of tracks, which can be asked a length too (the others go by their own time). */
+        val LENGTH_KINDS = setOf(
+            Kind.RISE_AND_FALL, Kind.WARM_UP, Kind.WIND_DOWN, Kind.SAMPLER, Kind.CONTRAST, Kind.BRIDGE, Kind.DRAWN,
+            Kind.FOR_TWO, Kind.THIS_HOUR, Kind.REDISCOVER, Kind.ALBUMS_LIKE,
+        )
+
         val ALBUM_KINDS = setOf(Kind.PICTURE, Kind.ROUTE, Kind.ROAD, Kind.RISE_AND_FALL, Kind.WARM_UP, Kind.WIND_DOWN, Kind.DRAWN, Kind.SLEEP, Kind.WAKE)
     }
 

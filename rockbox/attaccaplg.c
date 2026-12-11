@@ -96,7 +96,7 @@ enum {
     S_BRIDGE, S_MINUTES, S_CURVE_START, S_PICK_ARTIST, S_PICK_SONG,
     S_BRIDGE_TO, S_RANDOM, S_XF, S_XF_LEN, S_XF_OLD_DB, S_XF_ON, S_XF_OFF, S_XF_JUMP,
     S_KEEP_ALBUMS, S_LIBRARY, S_SET, S_EVERYTHING, S_SKIP_FADE,
-    S_LIVE, S_LIVE_OUT, S_LIVE_ONLY,
+    S_LIVE, S_LIVE_OUT, S_LIVE_ONLY, S_LIST_LENGTH,
     S_COUNT_
 };
 
@@ -133,6 +133,7 @@ static const char *const texts_en[S_COUNT_] = {
     "Live songs",
     "Leave them out",
     "Only those",
+    "List length (minutes)",
 };
 
 static const char *const texts_es[S_COUNT_] = {
@@ -170,6 +171,7 @@ static const char *const texts_es[S_COUNT_] = {
     "Canciones en directo",
     "Dejarlas fuera",
     "Solo esas",
+    "Duración de la lista (minutos)",
 };
 
 /* BEGIN generated texts: the other languages of Attacca (dev tooling writes this part) */
@@ -258,6 +260,7 @@ static const char *const texts_ca[S_COUNT_] = {
     "Cançons en directe",
     "Deixar-les fora",
     "Només aquestes",
+    "Durada de la llista (minuts)",
 };
 static const char *const texts_gl[S_COUNT_] = {
     "Attacca",
@@ -344,6 +347,7 @@ static const char *const texts_gl[S_COUNT_] = {
     "Cancións en directo",
     "Deixalas fóra",
     "Só esas",
+    "Duración da lista (minutos)",
 };
 static const char *const texts_eu[S_COUNT_] = {
     "Attacca",
@@ -430,6 +434,7 @@ static const char *const texts_eu[S_COUNT_] = {
     "Zuzeneko abestiak",
     "Kanpoan utzi",
     "Horiek soilik",
+    "Zerrendaren iraupena (minutuak)",
 };
 static const char *const texts_pt[S_COUNT_] = {
     "Attacca",
@@ -516,6 +521,7 @@ static const char *const texts_pt[S_COUNT_] = {
     "Músicas ao vivo",
     "Deixá-las de fora",
     "Só essas",
+    "Duração da lista (minutos)",
 };
 static const char *const texts_pt_br[S_COUNT_] = {
     "Attacca",
@@ -602,6 +608,7 @@ static const char *const texts_pt_br[S_COUNT_] = {
     "Músicas ao vivo",
     "Deixar de fora",
     "Só essas",
+    "Duração da lista (minutos)",
 };
 static const char *const texts_fr[S_COUNT_] = {
     "Attacca",
@@ -688,6 +695,7 @@ static const char *const texts_fr[S_COUNT_] = {
     "Chansons live",
     "Les laisser de côté",
     "Seulement celles-là",
+    "Durée de la liste (minutes)",
 };
 static const char *const texts_it[S_COUNT_] = {
     "Attacca",
@@ -774,6 +782,7 @@ static const char *const texts_it[S_COUNT_] = {
     "Brani dal vivo",
     "Lasciarli fuori",
     "Solo quelli",
+    "Durata della lista (minuti)",
 };
 static const char *const texts_de[S_COUNT_] = {
     "Attacca",
@@ -860,6 +869,7 @@ static const char *const texts_de[S_COUNT_] = {
     "Live-Titel",
     "Weglassen",
     "Nur diese",
+    "Länge der Liste (Minuten)",
 };
 static const char *const texts_nl[S_COUNT_] = {
     "Attacca",
@@ -946,6 +956,7 @@ static const char *const texts_nl[S_COUNT_] = {
     "Livenummers",
     "Weglaten",
     "Alleen die",
+    "Lengte van de lijst (minuten)",
 };
 static const char *const texts_sv[S_COUNT_] = {
     "Attacca",
@@ -1032,6 +1043,7 @@ static const char *const texts_sv[S_COUNT_] = {
     "Livelåtar",
     "Utelämna dem",
     "Bara dem",
+    "Listans längd (minuter)",
 };
 static const char *const texts_pl[S_COUNT_] = {
     "Attacca",
@@ -1118,6 +1130,7 @@ static const char *const texts_pl[S_COUNT_] = {
     "Utwory na żywo",
     "Pomijaj je",
     "Tylko one",
+    "Długość listy (minuty)",
 };
 static const char *const texts_ro[S_COUNT_] = {
     "Attacca",
@@ -1204,6 +1217,7 @@ static const char *const texts_ro[S_COUNT_] = {
     "Piese live",
     "Lasă-le deoparte",
     "Doar acestea",
+    "Durata listei (minute)",
 };
 static const char *const texts_ru[S_COUNT_] = {
     "Attacca",
@@ -1290,6 +1304,7 @@ static const char *const texts_ru[S_COUNT_] = {
     "Концертные песни",
     "Не включать",
     "Только они",
+    "Длительность списка (минуты)",
 };
 static const char *const texts_uk[S_COUNT_] = {
     "Attacca",
@@ -1376,6 +1391,7 @@ static const char *const texts_uk[S_COUNT_] = {
     "Концертні пісні",
     "Не включати",
     "Лише вони",
+    "Тривалість списку (хвилини)",
 };
 static const char *const texts_el[S_COUNT_] = {
     "Attacca",
@@ -1462,6 +1478,7 @@ static const char *const texts_el[S_COUNT_] = {
     "Ζωντανά τραγούδια",
     "Να μένουν έξω",
     "Μόνο αυτά",
+    "Διάρκεια λίστας (λεπτά)",
 };
 static const char *const texts_tr[S_COUNT_] = {
     "Attacca",
@@ -1548,6 +1565,7 @@ static const char *const texts_tr[S_COUNT_] = {
     "Canlı şarkılar",
     "Dışarıda bırak",
     "Yalnızca onlar",
+    "Liste süresi (dakika)",
 };
 static const char *const texts_ja[S_COUNT_] = {
     "Attacca",
@@ -1634,6 +1652,7 @@ static const char *const texts_ja[S_COUNT_] = {
     "ライブ曲",
     "除外する",
     "ライブ曲のみ",
+    "リストの長さ（分）",
 };
 static const char *const texts_ko[S_COUNT_] = {
     "Attacca",
@@ -1720,6 +1739,7 @@ static const char *const texts_ko[S_COUNT_] = {
     "라이브 곡",
     "빼기",
     "라이브 곡만",
+    "목록 길이(분)",
 };
 static const char *const texts_zh_cn[S_COUNT_] = {
     "Attacca",
@@ -1806,6 +1826,7 @@ static const char *const texts_zh_cn[S_COUNT_] = {
     "现场歌曲",
     "排除",
     "仅现场",
+    "列表时长（分钟）",
 };
 static const char *const texts_zh_tw[S_COUNT_] = {
     "Attacca",
@@ -1892,6 +1913,7 @@ static const char *const texts_zh_tw[S_COUNT_] = {
     "現場歌曲",
     "排除",
     "僅現場",
+    "清單長度（分鐘）",
 };
 static const struct { const char *lang; const char *const *texts; } more_texts[] = {
     { "catala", texts_ca },
@@ -1975,7 +1997,8 @@ static struct {
     int xf_mode_set;                            /* the crossfade mode the plugin set, + 1 (0: none) */
     int skip_fade;                              /* skips by hand blend (with the user's own crossfade) */
     int live;                                   /* live songs: 0 any, 1 left out, 2 only those */
-} cfg = { 150, -1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 100, 0, 100, 0, 1, 20, 60, 0, 0, 10, 0, { 0 }, 0, 0, 0, 0, 0 };
+    int length;                                 /* a list's length besides its songs, minutes; 0 = any */
+} cfg = { 150, -1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 100, 0, 100, 0, 1, 20, 60, 0, 0, 10, 0, { 0 }, 0, 0, 0, 0, 0, 0 };
 
 /* Category filters by name, so they survive a new library; resolved to indexes on load. */
 static char cat_name[4][NAME_LEN];          /* artist, genre, mood, family (as the dictionaries) */
@@ -2001,6 +2024,7 @@ static struct configdata config[] = {
     { TYPE_INT, 0, 600, { .int_p = &cfg.min_minutes }, "min minutes", NULL },
     { TYPE_INT, 0, 600, { .int_p = &cfg.max_minutes }, "max minutes", NULL },
     { TYPE_INT, 1, 600, { .int_p = &cfg.minutes }, "list minutes", NULL },
+    { TYPE_INT, 0, 6000, { .int_p = &cfg.length }, "list length", NULL },
     { TYPE_INT, 0, 1, { .int_p = &cfg.curve_current }, "curve current", NULL },
     { TYPE_INT, 0, 1, { .int_p = &cfg.xf_on }, "auto crossfade", NULL },
     { TYPE_INT, 1, 15, { .int_p = &cfg.xf_len }, "crossfade length", NULL },
@@ -3905,6 +3929,9 @@ static bool spread(struct cand *c, int n, int take, int count, uint16_t in1, uin
 }
 
 static int margin_for(int count) { return count < 1 ? 1 : (count + 9) / 10; }
+static int asked_count(void);
+static int fit_length(struct song *s, int n, bool keep_last);
+static uint32_t mean_link(const struct song *s, int n);
 
 /**
  * As Attacca's ListGenerator.fromSeed: the `count` songs closest to the seed (filters, same mood /
@@ -3975,7 +4002,11 @@ static void from_current(void)
         rb->splash(HZ * 2, T(S_BAD_DB));
         return;
     }
-    int got = seed_list(seed_rec, &seed, cfg.count, &s, &avg);
+    int got = seed_list(seed_rec, &seed, asked_count(), &s, &avg);
+    if (got > 0 && cfg.length > 0) {
+        got = fit_length(s, got, false);
+        avg = mean_link(s, got);
+    }
     if (got > 0) {
         char title[120], name[140];
         rb->snprintf(name, sizeof(name), "seed_%s", get_str(seed.title, title, sizeof(title)));
@@ -4027,7 +4058,11 @@ static void random_list(void)
         rb->splash(HZ * 2, T(S_BAD_DB));
         return;
     }
-    int got = seed_list(seed_rec, &seed, cfg.count, &s, &avg);
+    int got = seed_list(seed_rec, &seed, asked_count(), &s, &avg);
+    if (got > 0 && cfg.length > 0) {
+        got = fit_length(s, got, false);
+        avg = mean_link(s, got);
+    }
     if (got > 0) {
         char title[120], name[140];
         rb->snprintf(name, sizeof(name), "random_%s", get_str(seed.title, title, sizeof(title)));
@@ -4148,7 +4183,11 @@ static void by_filters(void)
     } else {
         struct song *s = load_songs(c, n, NULL, NULL);
         uint32_t avg = 0;
-        int got = s ? chain(s, n, -1, cfg.count, spacing(), &avg) : 0;
+        int got = s ? chain(s, n, -1, asked_count(), spacing(), &avg) : 0;
+        if (got > 0 && cfg.length > 0) {
+            got = fit_length(s, got, false);
+            avg = mean_link(s, got);
+        }
         if (got < 0)
             rb->splash(HZ, T(S_CANCELLED));
         else if (got > 0) {
@@ -4350,7 +4389,7 @@ static void energy_curve(int shape, int start_rec)
     uint16_t *en;
     struct song *s = load_songs(c, n, &vec, &en);
     if (!s) goto out;
-    int total = n < cfg.count ? n : cfg.count;
+    int total = n < asked_count() ? n : asked_count();
     uint8_t *used = alloc(n);
     int *path = alloc(total * sizeof(*path));
     struct song *list = alloc(total * sizeof(*list));
@@ -4420,6 +4459,7 @@ static void energy_curve(int shape, int start_rec)
     }
     for (int k = 0; k < len; k++)
         list[k] = s[path[k]];
+    len = fit_length(list, len, false);
     output(list, len, names[shape], mean_link(list, len));
     goto out;
 cancelled:
@@ -4503,7 +4543,7 @@ static void sampler(void)
     for (int i = n - 1; i >= 0; i--)
         at[c[i].key >> 24] = i;          /* where each family's run starts */
     rb->memset(taken, 0, FAMILIES * sizeof(*taken));
-    int want = cfg.count > families ? cfg.count : families, m = 0;
+    int want = asked_count() > families ? asked_count() : families, m = 0;
     while (m < want && m < n)
         for (int f = 0; f < FAMILIES && m < want; f++)
             if (taken[f] < size[f])
@@ -4528,6 +4568,10 @@ static void sampler(void)
     uint32_t avg = 0;
     int got = chain(s, m, start, m, spacing(), &avg);
     if (got < 0) goto cancelled;
+    if (cfg.length > 0) {
+        got = fit_length(s, got, false);
+        avg = mean_link(s, got);
+    }
     output(s, got, "sampler", avg);
     goto out;
 cancelled:
@@ -4552,7 +4596,7 @@ static void opposite(int seed_rec)
         rb->splash(HZ * 2, T(S_NO_SONGS));
         goto out;
     }
-    int count = cfg.count, take = MIN(n, count + margin_for(count));
+    int count = asked_count(), take = MIN(n, count + margin_for(count));
     rb->qsort(c, n, sizeof(*c), cmp_cand_key);
     if (!spread(c, n, take, count, NONE16, NONE16)) {
         rb->splash(HZ * 2, T(S_NO_MEMORY));
@@ -4569,6 +4613,10 @@ static void opposite(int seed_rec)
     int got = chain(s, take, start, count, spacing(), &avg);
     if (got < 0) goto cancelled;
     char title[120], name[140];
+    if (cfg.length > 0) {
+        got = fit_length(s, got, false);
+        avg = mean_link(s, got);
+    }
     rb->snprintf(name, sizeof(name), "opposite_%s", get_str(seed.title, title, sizeof(title)));
     output(s, got, name, avg);
     goto out;
@@ -4581,6 +4629,145 @@ out:
 #define TIME_SLACK 60          /* seconds the list may be off */
 #define DEFAULT_LENGTH 240     /* seconds assumed for a song of unknown length */
 #define MAX_TIME_SONGS 2000
+
+/* ---------- A list's length (as Attacca's ListGenerator.fitLength) ---------- */
+
+#define LEN_MAX(a, b) ((a) > (b) ? (a) : (b))
+#define LEN_ABS(a) ((a) < 0 ? -(a) : (a))
+
+/** The library's usual song length, seconds (for songs of unknown length); worked out once. */
+static int32_t average_length(void)
+{
+    static int32_t average;
+    static uint32_t for_n = NONE32;
+    if (for_n == H.n && average > 0)
+        return average;
+    struct record r;
+    uint64_t known = 0;
+    uint32_t with_length = 0;
+    for (uint32_t i = 0; i < H.n; i++) {
+        if (!get_record(i, &r))
+            break;
+        if (r.duration) {
+            known += r.duration;
+            with_length++;
+        }
+    }
+    average = with_length ? (int32_t)(known / with_length) : DEFAULT_LENGTH;
+    if (average < 30)
+        average = 30;
+    for_n = H.n;
+    return average;
+}
+
+/** The songs to make for a list: with a length, more than asked, to choose from (fit_length). */
+static int asked_count(void)
+{
+    if (cfg.length <= 0)
+        return cfg.count;
+    int n = LEN_MAX(cfg.count * 3, cfg.count + 10);
+    return MIN(n, LEN_MAX(cfg.count, 1500));
+}
+
+static int32_t song_length(uint32_t rec, int32_t average)
+{
+    struct record r;
+    return read_record(rec, &r) && r.duration ? r.duration : average;
+}
+
+/**
+ * `cfg.count` of the `n` songs in `s` (a longer list, its order kept) lasting about `cfg.length`
+ * minutes in all, both met as far as the songs allow: the first ones to begin with; then, while the
+ * length is off, one swapped for one further on (longer when short of the time, shorter when over),
+ * each time the swap that brings it closest for the least moved down the list. The first song and,
+ * with `keep_last`, the last one always stay. Compacts `s`; returns how many are left.
+ */
+static int fit_length(struct song *s, int n, bool keep_last)
+{
+    if (cfg.length <= 0 || n <= 1)
+        return MIN(n, cfg.count);
+    int want = MIN(cfg.count, n);
+    int32_t average = average_length(), target = cfg.length * 60;
+    int32_t *len = alloc(n * sizeof(*len));
+    uint8_t *chosen = alloc(n);
+    int *spare = alloc(n * sizeof(*spare));
+    if (!len || !chosen || !spare)
+        return want;
+    int taken = 0, ns = 0;
+    int32_t total = 0;
+    for (int i = 0; i < n; i++) {
+        len[i] = song_length(s[i].rec, average);
+        chosen[i] = i == 0 || (keep_last && i == n - 1);
+        taken += chosen[i];
+    }
+    for (int i = 0; i < n && taken < want; i++)
+        if (!chosen[i]) {
+            chosen[i] = 1;
+            taken++;
+        }
+    for (int i = 0; i < n; i++) {
+        if (chosen[i])
+            total += len[i];
+        else {
+            /* Those left out, shortest first (insertion keeps it sorted). */
+            int at = ns++;
+            while (at > 0 && len[spare[at - 1]] > len[i]) {
+                spare[at] = spare[at - 1];
+                at--;
+            }
+            spare[at] = i;
+        }
+    }
+    int32_t tolerance = LEN_MAX(60, target / 50);
+    for (int swaps = 0; LEN_ABS(total - target) > tolerance && ns > 0 && swaps < 400; swaps++) {
+        int32_t off = total - target;
+        int best_out = -1, best_spare = -1;
+        int64_t best_score = 0;
+        for (int out = 1; out < n; out++) {
+            if (!chosen[out] || (keep_last && out == n - 1))
+                continue;
+            int32_t wanted = len[out] - off;
+            int lo = 0, hi = ns;
+            while (lo < hi) {
+                int mid = (lo + hi) / 2;
+                if (len[spare[mid]] < wanted) lo = mid + 1; else hi = mid;
+            }
+            for (int k = LEN_MAX(0, lo - 6); k < MIN(ns, lo + 6); k++) {
+                int inn = spare[k];
+                int32_t gain = LEN_ABS(off) - LEN_ABS(off - len[out] + len[inn]);
+                if (gain <= 0)
+                    continue;
+                /* gain / 60 s - 0.25 x how far down the list, in thousandths. */
+                int64_t score = (int64_t)gain * 1000 / 60 - 250LL * (inn - out) / n;
+                if (score > best_score) {
+                    best_score = score;
+                    best_out = out;
+                    best_spare = k;
+                }
+            }
+        }
+        if (best_out < 0)
+            break;
+        int inn = spare[best_spare];
+        for (int k = best_spare; k < ns - 1; k++)
+            spare[k] = spare[k + 1];
+        ns--;
+        chosen[best_out] = 0;
+        chosen[inn] = 1;
+        total += len[inn] - len[best_out];
+        int at = ns++;
+        while (at > 0 && len[spare[at - 1]] > len[best_out]) {
+            spare[at] = spare[at - 1];
+            at--;
+        }
+        spare[at] = best_out;
+    }
+    int k = 0;
+    for (int i = 0; i < n; i++)
+        if (chosen[i])
+            s[k++] = s[i];
+    return k;
+}
 
 /**
  * Songs like the seed (as "From the current song"), chained from it, lasting about `minutes`:
@@ -4803,7 +4990,24 @@ static void albums_like(int seed_rec)
     rb->qsort(al, na, sizeof(*al), cmp_album);
     int albums = 0, songs = 0;
     uint32_t biggest = 0;
-    while (albums < na && songs < cfg.count) {
+    /* With a length too: as many albums as come closest to both the songs and the minutes. */
+    int up_to = na;
+    if (cfg.length > 0) {
+        int32_t average = average_length(), target = cfg.length * 60, total = 0;
+        int64_t best = 0x7fffffffffffffffLL;
+        int many = 0;
+        for (int g = 0; g < na && many < asked_count(); g++) {
+            for (uint32_t k = 0; k < al[g].size; k++)
+                total += song_length(t[al[g].start + k].rec, average);
+            many += al[g].size;
+            int64_t off = (int64_t)LEN_ABS(many - cfg.count) * 1000 / LEN_MAX(1, cfg.count) + (int64_t)LEN_ABS(total - target) * 1000 / target;
+            if (off < best) {
+                best = off;
+                up_to = g + 1;
+            }
+        }
+    }
+    while (albums < up_to && (cfg.length > 0 || songs < cfg.count)) {
         songs += al[albums].size;
         if (al[albums].size > biggest)
             biggest = al[albums].size;
@@ -4918,7 +5122,7 @@ static void bridge(int from_rec, int to_rec)
         if ((i & 255) == 0 && !progress(T(S_READING), i, H.n))
             goto cancelled;
     }
-    int count = cfg.count, take = MIN(n, count > 2 ? count - 2 : 0);
+    int count = asked_count(), take = MIN(n, count > 2 ? count - 2 : 0);
     rb->qsort(c, n, sizeof(*c), cmp_cand_key);
     if (!spread(c, n, take, count, ra.artist, rz.artist)) {
         rb->splash(HZ * 2, T(S_NO_MEMORY));
@@ -4979,6 +5183,7 @@ static void bridge(int from_rec, int to_rec)
             goto cancelled;
     }
     list[len++] = s[m - 1];
+    len = fit_length(list, len, true);
     char ta[60], tz[60], name[140];
     rb->snprintf(name, sizeof(name), "bridge_%s_to_%s", get_str(ra.title, ta, sizeof(ta)), get_str(rz.title, tz, sizeof(tz)));
     output(list, len, name, mean_link(list, len));
@@ -8441,7 +8646,7 @@ static void tuning_menu(void)
 
 #endif /* !HOST_TEST */
 
-#define MAIN_ITEMS 21
+#define MAIN_ITEMS 22
 #define MAX_LIBS 16
 static char lib_paths[MAX_LIBS][MAX_PATH];
 static int lib_count;
@@ -8486,22 +8691,26 @@ static const char *main_label(int i, char *buf, size_t len)
     case 7: return label_value(buf, len, S_SAME_MOOD, cfg.same_mood ? T(S_YES) : T(S_NO));
     case 8: return label_value(buf, len, S_SAME_FAMILY, cfg.same_family ? T(S_YES) : T(S_NO));
     case 9: rb->snprintf(v, sizeof(v), "%d", cfg.count); return label_value(buf, len, S_COUNT, v);
-    case 10: rb->snprintf(v, sizeof(v), "%d", spacing()); return label_value(buf, len, S_SPACING, v);
-    case 11: return label_value(buf, len, S_AFTER, cfg.play ? T(S_PLAY) : T(S_SAVE_ONLY));
-    case 12: return label_value(buf, len, S_START_CURRENT, cfg.start_current ? T(S_YES) : T(S_NO));
-    case 13: return label_value(buf, len, S_XF, cfg.xf_on ? T(S_YES) : T(S_NO));
-    case 14: rb->snprintf(v, sizeof(v), "%d s", cfg.xf_len); return label_value(buf, len, S_XF_LEN, v);
-    case 15: return label_value(buf, len, S_XF_JUMP, cfg.xf_jump ? T(S_YES) : T(S_NO));
-    case 16: return label_value(buf, len, S_KEEP_ALBUMS, cfg.blend_albums ? T(S_NO) : T(S_YES));
-    case 17: {
+    case 10:
+        if (cfg.length > 0) rb->snprintf(v, sizeof(v), "%d", cfg.length);
+        else rb->strlcpy(v, T(S_ANY), sizeof(v));
+        return label_value(buf, len, S_LIST_LENGTH, v);
+    case 11: rb->snprintf(v, sizeof(v), "%d", spacing()); return label_value(buf, len, S_SPACING, v);
+    case 12: return label_value(buf, len, S_AFTER, cfg.play ? T(S_PLAY) : T(S_SAVE_ONLY));
+    case 13: return label_value(buf, len, S_START_CURRENT, cfg.start_current ? T(S_YES) : T(S_NO));
+    case 14: return label_value(buf, len, S_XF, cfg.xf_on ? T(S_YES) : T(S_NO));
+    case 15: rb->snprintf(v, sizeof(v), "%d s", cfg.xf_len); return label_value(buf, len, S_XF_LEN, v);
+    case 16: return label_value(buf, len, S_XF_JUMP, cfg.xf_jump ? T(S_YES) : T(S_NO));
+    case 17: return label_value(buf, len, S_KEEP_ALBUMS, cfg.blend_albums ? T(S_NO) : T(S_YES));
+    case 18: {
         const char *slash = rb->strrchr(dbpath, '/');
         return label_value(buf, len, S_LIBRARY, slash ? slash + 1 : dbpath);
     }
-    case 18: return label_value(buf, len, S_SKIP_FADE, cfg.skip_fade ? T(S_YES) : T(S_NO));
+    case 19: return label_value(buf, len, S_SKIP_FADE, cfg.skip_fade ? T(S_YES) : T(S_NO));
 #ifndef HOST_TEST
-    case 19: return G(G_MENU);
+    case 20: return G(G_MENU);
 #else
-    case 19: return "";
+    case 20: return "";
 #endif
     default: return T(S_INFO);
     }
@@ -8641,15 +8850,16 @@ enum plugin_status plugin_start(const void *parameter)
         case 7: cfg.same_mood = !cfg.same_mood; break;
         case 8: cfg.same_family = !cfg.same_family; break;
         case 9: rb->set_int(T(S_COUNT), "", UNIT_INT, &cfg.count, NULL, 10, 10, 1000, NULL); break;
-        case 10: {
+        case 10: rb->set_int(T(S_LIST_LENGTH), "", UNIT_INT, &cfg.length, NULL, 5, 0, 6000, NULL); break;
+        case 11: {
             int v = spacing();
             rb->set_int(T(S_SPACING), "", UNIT_INT, &v, NULL, 1, 0, 50, NULL);
             cfg.spacing = v;
             break;
         }
-        case 11: cfg.play = !cfg.play; break;
-        case 12: cfg.start_current = !cfg.start_current; break;
-        case 13:
+        case 12: cfg.play = !cfg.play; break;
+        case 13: cfg.start_current = !cfg.start_current; break;
+        case 14:
             cfg.xf_on = !cfg.xf_on;
 #ifdef XF_RESIDENT
             if (cfg.xf_on && !has_ends()) {
@@ -8663,8 +8873,8 @@ enum plugin_status plugin_start(const void *parameter)
             }
 #endif
             break;
-        case 14: rb->set_int(T(S_XF_LEN), "s", UNIT_INT, &cfg.xf_len, NULL, 1, 1, XF_MAX_DURATION, NULL); break;
-        case 15:
+        case 15: rb->set_int(T(S_XF_LEN), "s", UNIT_INT, &cfg.xf_len, NULL, 1, 1, XF_MAX_DURATION, NULL); break;
+        case 16:
             cfg.xf_jump = !cfg.xf_jump;
 #ifdef XF_RESIDENT
             /* Back to the user's crossfade mode when it stops jumping (set again on leaving if on). */
@@ -8675,7 +8885,7 @@ enum plugin_status plugin_start(const void *parameter)
             }
 #endif
             break;
-        case 16:
+        case 17:
             cfg.blend_albums = !cfg.blend_albums;
 #ifdef XF_RESIDENT
             /* Nothing left for the helper: the user's own crossfade back. */
@@ -8683,8 +8893,8 @@ enum plugin_status plugin_start(const void *parameter)
                 xf_give_back();
 #endif
             break;
-        case 17: choose_library(before_db); break;
-        case 18:
+        case 18: choose_library(before_db); break;
+        case 19:
             cfg.skip_fade = !cfg.skip_fade;
 #ifdef XF_RESIDENT
             /* Rockbox's mode follows when the plugin goes on in the background. */
@@ -8696,7 +8906,7 @@ enum plugin_status plugin_start(const void *parameter)
 #endif
             break;
 #ifndef HOST_TEST
-        case 19: tuning_menu(); break;
+        case 20: tuning_menu(); break;
 #endif
         default: info(); break;
         }

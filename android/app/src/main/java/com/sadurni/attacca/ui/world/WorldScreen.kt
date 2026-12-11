@@ -110,6 +110,8 @@ fun WorldScreen(viewModel: PlayerViewModel, onDismiss: () -> Unit, onOpenOrama: 
             view.keepScreenOn = true
             onDispose { view.keepScreenOn = false }
         }
+        // (Drawn 30 or 60 times a second: the screen need not refresh faster.)
+        val calm = com.sadurni.attacca.ui.common.CalmScreenRate()
         // Over the whole screen the system bars hide too (a swipe from the edge shows them for a moment), as in O'rama.
         val window = (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
         DisposableEffect(window, full) {
@@ -122,7 +124,7 @@ fun WorldScreen(viewModel: PlayerViewModel, onDismiss: () -> Unit, onOpenOrama: 
             }
             onDispose { }
         }
-        WorldContent(viewModel, full, { full = it }, onDismiss, onOpenOrama, onOpenQueue, onOpenArt)
+        androidx.compose.foundation.layout.Box(calm) { WorldContent(viewModel, full, { full = it }, onDismiss, onOpenOrama, onOpenQueue, onOpenArt) }
     }
 }
 
@@ -131,7 +133,7 @@ private fun WorldContent(viewModel: PlayerViewModel, full: Boolean, onFull: (Boo
     val context = LocalContext.current
     val app = context.app
     val now by viewModel.nowPlaying.collectAsStateWithLifecycle()
-    val position by viewModel.positionMs.collectAsStateWithLifecycle()
+    val position by com.sadurni.attacca.ui.common.FramePace.rememberPosition(viewModel.positionMs)
     val analyses by app.analysisResults.collectAsStateWithLifecycle()
     val cover by viewModel.cover.collectAsStateWithLifecycle()
     val id = now.mediaId
@@ -438,6 +440,14 @@ private fun WorldScene(feed: WorldFeed, camera: WorldCamera, fps60: Boolean, ful
                     // (Measured, with the logs kept, only the whole World, not Now playing's strip.)
                     setRenderer(WorldRenderer(feed, camera, if (onTap == null) WorldBench(c.applicationContext) else null, if (onTap == null) feed.gauge else null))
                     renderMode = GLSurfaceView.RENDERMODE_WHEN_DIRTY
+                    // (Its own surface tells the screen how often it changes.)
+                    holder.addCallback(object : android.view.SurfaceHolder.Callback {
+                        override fun surfaceCreated(h: android.view.SurfaceHolder) {
+                            if (android.os.Build.VERSION.SDK_INT >= 30) runCatching { h.surface.setFrameRate(feed.cap.takeIf { it > 0 }?.toFloat() ?: 30f, android.view.Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE) }
+                        }
+                        override fun surfaceChanged(h: android.view.SurfaceHolder, format: Int, width: Int, height: Int) = Unit
+                        override fun surfaceDestroyed(h: android.view.SurfaceHolder) = Unit
+                    })
                     surface = this
                 }
             },
@@ -451,13 +461,12 @@ private fun WorldScene(feed: WorldFeed, camera: WorldCamera, fps60: Boolean, ful
         if (onTap == null) FestiveSky(feed)
         LaunchedEffect(surface, fps60) {
             feed.cap = if (fps60) 60 else 30
-            val step = if (fps60) 16_000_000L else 32_000_000L
-            var last = 0L
             while (true) {
                 androidx.compose.runtime.withFrameNanos { t ->
-                    if (t - last >= step - 4_000_000L) {
+                    // (On the same screen frames as the views beside it; alone, it keeps the beat for the player's time.)
+                    if (com.sadurni.attacca.ui.common.FramePace.due(t, fps60)) {
                         surface?.requestRender()
-                        last = t
+                        if (com.sadurni.attacca.ui.common.FramePace.artLeads == 0) com.sadurni.attacca.ui.common.FramePace.ownBeat(t, fps60)
                     }
                 }
             }
@@ -703,6 +712,7 @@ internal fun WorldPane(viewModel: PlayerViewModel, full: Boolean, onFull: (Boole
 /** O'rama's festive sky (and the new year's show with its greeting) laid over Attacca World. */
 @Composable
 private fun FestiveSky(feed: WorldFeed) {
+    val context = LocalContext.current
     val on by com.sadurni.attacca.festive.FestiveState.on.collectAsStateWithLifecycle()
     val period by com.sadurni.attacca.festive.FestiveState.period.collectAsStateWithLifecycle()
     val newYear by com.sadurni.attacca.festive.FestiveState.show.collectAsStateWithLifecycle()
@@ -713,9 +723,11 @@ private fun FestiveSky(feed: WorldFeed) {
     if (festive == null && newYear == null) return
     val layer = remember { com.sadurni.attacca.diorama.FestiveLayer() }
     var frame by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(Unit) { while (true) androidx.compose.runtime.withFrameMillis { frame = it } }
+    val fps60 = remember(com.sadurni.attacca.ui.orama.OramaShared.fpsChanged.intValue) { context.getSharedPreferences("orama", android.content.Context.MODE_PRIVATE).getBoolean("fps60", false) }
+    // At World's pace, on its frames (not every frame of the screen).
+    LaunchedEffect(fps60) { while (true) androidx.compose.runtime.withFrameNanos { t -> if (com.sadurni.attacca.ui.common.FramePace.ownBeat(t, fps60)) frame = t } }
     androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-        if (frame < 0L) return@Canvas
+        if (frame < 0L || com.sadurni.attacca.ui.common.FramePace.beat.longValue < 0L) return@Canvas
         val celebration = newYear?.let { s ->
             com.sadurni.attacca.diorama.Celebration(s.newYear, java.time.Duration.between(s.startedAt, java.time.LocalDateTime.now()).toMillis(), dots)
         }

@@ -61,6 +61,9 @@ class WorldCamera {
      */
     var firstPerson = false
 
+    /** In first person, no looks about (the game in the World: the eyes stay on the way ahead). */
+    var steady = false
+
     // First person: the eye (smoothed: no bobbing), where it looks, and the glances about.
     private val fpEye = floatArrayOf(Float.NaN, 0f, 0f)
     private var fpYaw = Float.NaN
@@ -377,7 +380,7 @@ class WorldCamera {
             }
         }
         // Nothing calling: now and then a look about, to one side and the other, a little up.
-        if (f == null && calm && nowMs > fpNextGlance) {
+        if (f == null && calm && !steady && nowMs > fpNextGlance) {
             val side = if (Math.random() < 0.5) -1f else 1f
             fpGlance = side * (0.45f + Math.random().toFloat() * 0.45f)
             fpGlanceUp = Math.random().toFloat() * 0.12f

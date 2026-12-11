@@ -119,12 +119,24 @@ class Library(db: LibraryDb) {
 
     // ---------- Lists ----------
 
+    /**
+     * The tracks [make] gives for [count] (null: all); with [minutes], a list that must also last that
+     * long: [make] asked for more and both met as far as the tracks allow ([ListGenerator.fitLength]),
+     * [keep] always in (a bridge's ends). Without a count, as many as the minutes usually take.
+     */
+    private fun sized(count: Int?, minutes: Int, keep: Set<String> = emptySet(), make: (Int?) -> List<String>?): List<String>? {
+        if (minutes <= 0) return make(count)
+        val n = count ?: generator.countFor(minutes)
+        return make(generator.poolFor(n))?.let { generator.fitLength(it, n, minutes, keep) }
+    }
+
     /** One chained list of the tracks passing [filters], from [start] (else a random one). */
-    fun filtered(name: String, filters: ChainFilters, spacing: Int, count: Int?, start: String?, random: Random): Playlist? {
+    fun filtered(name: String, filters: ChainFilters, spacing: Int, count: Int?, start: String?, random: Random, minutes: Int = 0): Playlist? {
         val members = measured.indices.filter { generator.passes(it, filters) }
         if (members.isEmpty()) return null
         val first = start?.let(::indexOf)?.takeIf { it in members } ?: members[random.nextInt(members.size)]
-        return Playlist(name, chain(members, first, spacing).let { if (count != null) it.take(count) else it })
+        val order = chain(members, first, spacing)
+        return Playlist(name, sized(count, minutes) { c -> if (c != null) order.take(c) else order }.orEmpty())
     }
 
     /**
@@ -132,7 +144,7 @@ class Library(db: LibraryDb) {
      * passing [filters]: groups of at least two, at most [MAX_TEMPLATE_LISTS] lists, each chained
      * from a random track.
      */
-    fun byTemplate(template: String, filters: ChainFilters, spacing: Int, count: Int?, random: Random): List<Playlist> {
+    fun byTemplate(template: String, filters: ChainFilters, spacing: Int, count: Int?, random: Random, minutes: Int = 0): List<Playlist> {
         val fields = Regex("\\{([^}]+)\\}").findAll(template).map { it.groupValues[1].trim().lowercase() }.toList()
         val unknown = fields.filter { it !in TEMPLATE_FIELDS }
         require(unknown.isEmpty()) { "unknown template fields: $unknown (known: ${TEMPLATE_FIELDS.joinToString()})" }
@@ -143,20 +155,21 @@ class Library(db: LibraryDb) {
         }.filterValues { it.size >= 2 }
         return groups.entries.sortedBy { it.key.lowercase() }.take(MAX_TEMPLATE_LISTS).map { (name, members) ->
             val first = members[random.nextInt(members.size)]
-            Playlist(name, chain(members, first, spacing).let { if (count != null) it.take(count) else it })
+            val order = chain(members, first, spacing)
+            Playlist(name, sized(count, minutes) { c -> if (c != null) order.take(c) else order }.orEmpty())
         }
     }
 
     /** One list per mood and sound family, as Attacca's generated lists. */
-    fun automatic(filters: ChainFilters, spacing: Int, count: Int?, minTracks: Int): List<Playlist> =
-        generator.general(filters, spacing, count, minTracks).orEmpty().map {
-            Playlist("${it.mood.name.lowercase()}_${familyName(it.family)}", it.ids)
+    fun automatic(filters: ChainFilters, spacing: Int, count: Int?, minTracks: Int, minutes: Int = 0): List<Playlist> =
+        generator.general(filters, spacing, if (minutes > 0) null else count, minTracks).orEmpty().map {
+            Playlist("${it.mood.name.lowercase()}_${familyName(it.family)}", sized(count, minutes) { c -> if (c != null) it.ids.take(c) else it.ids }.orEmpty())
         }
 
     /** The [count] tracks closest to [seed], chained from it. */
-    fun fromSeed(seed: StoredTrack, filters: ChainFilters, sameMood: Boolean, sameFamily: Boolean, count: Int, spacing: Int): Playlist? {
+    fun fromSeed(seed: StoredTrack, filters: ChainFilters, sameMood: Boolean, sameFamily: Boolean, count: Int, spacing: Int, minutes: Int = 0): Playlist? {
         val i = indexOf(seed.path) ?: return null
-        val ids = generator.fromSeed(i, filters, sameMood, sameFamily, count, spacing) ?: return null
+        val ids = sized(count.takeIf { it > 0 }, minutes) { c -> generator.fromSeed(i, filters, sameMood, sameFamily, c ?: count, spacing) } ?: return null
         return Playlist("seed_${seed.tags.title.ifBlank { File(seed.path).nameWithoutExtension }}", ids)
     }
 
@@ -194,33 +207,43 @@ class Library(db: LibraryDb) {
         filters: ChainFilters,
         count: Int,
         spacing: Int,
+        length: Int = 0,
     ): Playlist? {
         val g = generator
         val s = seed?.let { indexOf(it.path) }
+        // With a length too (all but a list for a set time): more made, then fitted to both.
+        val timed = length > 0 && kind != MoreKind.TIME
+        val wanted = if (count > 0) count else g.countFor(length.coerceAtLeast(1))
+        val asked = if (timed) g.poolFor(wanted) else wanted
         fun title(t: StoredTrack?) = t?.let { it.tags.title.ifBlank { File(it.path).nameWithoutExtension } }.orEmpty()
-        val ids: List<String>? = when (kind) {
-            MoreKind.RISE_AND_FALL -> g.energyCurve(ListGenerator.EnergyShape.RISE_AND_FALL, s, filters, count, spacing)
-            MoreKind.WARM_UP -> g.energyCurve(ListGenerator.EnergyShape.WARM_UP, s, filters, count, spacing)
-            MoreKind.WIND_DOWN -> g.energyCurve(ListGenerator.EnergyShape.WIND_DOWN, s, filters, count, spacing)
-            MoreKind.SAMPLER -> g.sampler(filters, count, spacing)
-            MoreKind.OPPOSITE -> s?.let { g.contrast(it, filters, count, spacing) }
+        val made: List<String>? = when (kind) {
+            MoreKind.RISE_AND_FALL -> g.energyCurve(ListGenerator.EnergyShape.RISE_AND_FALL, s, filters, asked, spacing)
+            MoreKind.WARM_UP -> g.energyCurve(ListGenerator.EnergyShape.WARM_UP, s, filters, asked, spacing)
+            MoreKind.WIND_DOWN -> g.energyCurve(ListGenerator.EnergyShape.WIND_DOWN, s, filters, asked, spacing)
+            MoreKind.SAMPLER -> g.sampler(filters, asked, spacing)
+            MoreKind.OPPOSITE -> s?.let { g.contrast(it, filters, asked, spacing) }
             MoreKind.TIME -> s?.let { g.forTime(it, filters, minutes.coerceAtLeast(1), spacing) }
             MoreKind.ALBUMS -> s?.let { i ->
                 val folder = seed.path.substringBeforeLast('/', "")
                 val album = measured.indices.filter { measured[it].path.substringBeforeLast('/', "") == folder }.ifEmpty { listOf(i) }
                 g.albumsLike(
-                    album, filters, count, spacing,
+                    album, filters, asked, spacing,
                     trackOrder = compareBy({ measured[it].tags.disc ?: 0 }, { measured[it].tags.track ?: 0 }, { measured[it].path }),
                     albumArtist = { measured[it].tags.albumArtist.ifBlank { measured[it].tags.artist } },
                 )
             }
             MoreKind.BRIDGE -> {
                 val t = second?.let { indexOf(it.path) }
-                if (s == null || t == null) null else g.bridge(s, t, filters, count, spacing)
+                if (s == null || t == null) null else g.bridge(s, t, filters, asked, spacing)
             }
             MoreKind.LIKE -> playlist?.mapNotNull { matcher.match(it) ?: it.takeIf(byPath::containsKey) }
-                ?.let { paths -> g.fromSeeds(g.indicesOf(paths), filters, false, false, count, spacing) }
+                ?.let { paths -> g.fromSeeds(g.indicesOf(paths), filters, false, false, asked, spacing) }
             MoreKind.PICTURE, MoreKind.ROUTE, MoreKind.TEXT -> null
+        }
+        val ids = when {
+            !timed || made == null -> made
+            kind == MoreKind.ALBUMS -> g.fitAlbumsLength(made, wanted, length) { it.substringBeforeLast('/', "") }
+            else -> g.fitLength(made, wanted, length, keep = if (kind == MoreKind.BRIDGE) listOfNotNull(seed?.path, second?.path).toSet() else emptySet())
         }
         if (ids.isNullOrEmpty()) return null
         val name = when (kind) {

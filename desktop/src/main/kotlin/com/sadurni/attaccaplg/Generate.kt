@@ -48,6 +48,8 @@ Filters: --mood calm,tense  --family 1,3  --artist TEXT  --genre TEXT  --year 19
          --bpm 90-130  --energy 50-100  --positivity 0-40 (percent of the library)
          --minutes 1-20 (track length; that is the default, --minutes any takes every length)
 Lists:   --count N (tracks per list, default 150; --count all: every track that passes)
+         --total N (the list's length, about N minutes; with --count, that many tracks lasting
+         about that long in all, longer or shorter ones taken; alone, as many as it usually takes)
          --voice voice|instrumental  --included (only what the inclusion list allows)
          --live any|none|only (live tracks: as they come, left out, or only those)
          (copies of one recording on several albums are always left out, the best kept)
@@ -183,8 +185,13 @@ private fun filters(db: LibraryDb, library: Library, options: Options): ChainFil
 
 private fun makeLists(command: String, db: LibraryDb, library: Library, options: Options) {
     val spacing = options.named["spacing"]?.toIntOrNull() ?: 4
-    // 150 tracks unless asked otherwise (--count all: every track that passes).
-    val count = options.named["count"].let { if (it.equals("all", ignoreCase = true)) null else it?.toIntOrNull() ?: DEFAULT_COUNT }
+    // The list's length in minutes, any when not given (--total; for "more time" its minutes).
+    val length = options.named["total"]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+    // 150 tracks unless asked otherwise (--count all: every track that passes); with only a length,
+    // as many as it usually takes.
+    val count = options.named["count"].let {
+        if (it.equals("all", ignoreCase = true) || (it == null && length > 0)) null else it?.toIntOrNull() ?: DEFAULT_COUNT
+    }
     val random = options.named["random-seed"]?.toLongOrNull()?.let { Random(it) } ?: Random.Default
     val format = options.named["format"]?.let { f -> PlaylistFormat.entries.firstOrNull { it.name.equals(f, ignoreCase = true) } ?: fail("--format: m3u8, xspf or rockbox") }
         ?: PlaylistFormat.M3U8
@@ -200,13 +207,13 @@ private fun makeLists(command: String, db: LibraryDb, library: Library, options:
                 filters.families?.joinToString("-") { library.familyName(it) },
                 filters.genre, filters.artist,
             ).joinToString("_").ifBlank { "playlist" }
-            listOfNotNull(library.filtered(name, filters, spacing, count, start, random))
+            listOfNotNull(library.filtered(name, filters, spacing, count, start, random, length))
         }
         "template" -> {
             val pattern = options.positional.getOrNull(1) ?: fail("template: a pattern is needed, e.g. \"{mood}_{family}\"")
-            runCatching { library.byTemplate(pattern, filters, spacing, count, random) }.getOrElse { fail(it.message ?: "bad template") }
+            runCatching { library.byTemplate(pattern, filters, spacing, count, random, length) }.getOrElse { fail(it.message ?: "bad template") }
         }
-        "auto" -> library.automatic(filters, spacing, count, options.named["min"]?.toIntOrNull() ?: 8)
+        "auto" -> library.automatic(filters, spacing, count, options.named["min"]?.toIntOrNull() ?: 8, length)
         "seed" -> {
             val text = options.positional.drop(1).joinToString(" ").ifBlank { fail("seed: a track is needed (see find)") }
             val seed = library.pick(text) ?: fail("no track like \"$text\"")
@@ -225,7 +232,7 @@ private fun makeLists(command: String, db: LibraryDb, library: Library, options:
             } else {
                 filters
             }
-            listOfNotNull(library.fromSeed(seed, used, sameMood, sameFamily, count ?: DEFAULT_COUNT, spacing))
+            listOfNotNull(library.fromSeed(seed, used, sameMood, sameFamily, count ?: if (length > 0) 0 else DEFAULT_COUNT, spacing, length))
         }
         "more" -> {
             val kindName = options.positional.getOrNull(1) ?: fail("more: a kind is needed (${Library.MoreKind.entries.joinToString { it.cli }})")
@@ -239,7 +246,7 @@ private fun makeLists(command: String, db: LibraryDb, library: Library, options:
             val list = options.named["list"]?.let(::File)?.let { f -> if (f.isFile) Inclusions.readPlaylist(f).map { it.first } else fail("no playlist ${f.path}") }
             if (kind == Library.MoreKind.LIKE && list == null) fail("more like: --list PLAYLIST is needed")
             val minutes = options.named["total"]?.toIntOrNull() ?: 60
-            listOfNotNull(library.more(kind, seed, second, minutes, list, filters, count ?: DEFAULT_COUNT, spacing))
+            listOfNotNull(library.more(kind, seed, second, minutes, list, filters, count ?: if (length > 0) 0 else DEFAULT_COUNT, spacing, length))
         }
         "reorder" -> {
             val file = options.positional.getOrNull(1)?.let(::File)?.takeIf { it.isFile } ?: fail("reorder: a playlist file is needed")

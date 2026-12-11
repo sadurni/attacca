@@ -264,7 +264,7 @@ class PlaybackService : MediaLibraryService() {
             rewind = { app.settings.playback.value.let { it.rewindAfterPauseS to it.rewindSeconds } },
             pauseStore = getSharedPreferences("service", MODE_PRIVATE),
             // The blend's audio is decoded at normal speed and pitch: none when changed.
-            skipCrossfade = SkipCrossfade(player, engine, scope) {
+            skipCrossfade = SkipCrossfade(this, player, engine, scope) {
                 if (player.playbackParameters.speed == 1f && player.playbackParameters.pitch == 1f) app.settings.playback.value.skipCrossfadeMs else 0
             },
         )

@@ -34,13 +34,14 @@ import com.sadurni.attacca.ui.theme.LocalAttaccaColors
  * selected. "Don't ask again" turns the question off (Settings → Chaining turns it back on).
  */
 @Composable
-fun RandomListDialog(onStart: (Mood?, Boolean, Int, com.sadurni.attacca.settings.ListChoices) -> Unit, onDismiss: () -> Unit) {
+fun RandomListDialog(onStart: (Mood?, Boolean, Int, com.sadurni.attacca.settings.ListChoices, minutes: Int) -> Unit, onDismiss: () -> Unit) {
     val app = LocalContext.current.app
     val settings = app.settings
     var mood by remember { mutableStateOf(settings.chain.value.randomMood) }
     var onlyIncluded by remember { mutableStateOf(app.chainLists.onlyIncludedByDefault()) }
     var choices by remember { mutableStateOf(app.chainLists.choicesByDefault()) }
     var count by remember { mutableStateOf(app.chainLists.listCount.toString()) }
+    var minutes by remember { mutableStateOf(minutesText(app.chainLists.listMinutes)) }
     var dontAsk by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -49,7 +50,7 @@ fun RandomListDialog(onStart: (Mood?, Boolean, Int, com.sadurni.attacca.settings
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 OnlyIncludedSwitch(onlyIncluded) { onlyIncluded = it }
                 ListChoicesPicker(choices) { choices = it }
-                TrackCountField(count, { count = it })
+                TrackCountField(count, { count = it }, minutes = minutes, onMinutes = { minutes = it })
                 Text(stringResource(R.string.random_list_question), fontSize = AttaccaType.body)
                 RadioRow(stringResource(R.string.random_list_any), mood == null) { mood = null }
                 for (m in Mood.entries) RadioRow(moodLabel(m), mood == m) { mood = m }
@@ -66,7 +67,8 @@ fun RandomListDialog(onStart: (Mood?, Boolean, Int, com.sadurni.attacca.settings
             TextButton(onClick = {
                 if (dontAsk) settings.updateChain { it.copy(randomAskMood = false) }
                 onDismiss()
-                onStart(mood, onlyIncluded, listCountOf(count, app.chainLists.listCount), choices)
+                val m = listMinutesOf(minutes)
+                onStart(mood, onlyIncluded, listCountOf(count, app.chainLists.listCount, m), choices, m)
             }) { Text(stringResource(R.string.random_list_go)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },

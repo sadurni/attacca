@@ -51,6 +51,18 @@ private val COUNT_CHOICES = listOf(50, 100, 150, 300, 500)
 /** The tracks asked for in [text], or [fallback] when it is not a number; at least 2. */
 fun listCountOf(text: String, fallback: Int): Int = text.toIntOrNull()?.coerceIn(2, MAX_LIST_COUNT) ?: fallback
 
+/** The same, with a length asked too ([minutes]): left empty, 0 (as many tracks as that time usually takes). */
+fun listCountOf(text: String, fallback: Int, minutes: Int): Int = if (text.isBlank() && minutes > 0) 0 else listCountOf(text, fallback)
+
+/** Longest length a made list can be asked for, minutes (100 hours). */
+const val MAX_LIST_MINUTES = 6000
+
+/** The list's length asked for in [text], minutes; 0 (any) when empty. */
+fun listMinutesOf(text: String): Int = text.toIntOrNull()?.coerceIn(0, MAX_LIST_MINUTES) ?: 0
+
+/** How a length in minutes shows in its field: empty for any. */
+fun minutesText(minutes: Int): String = if (minutes > 0) minutes.toString() else ""
+
 /** One chip per usual size; the one matching [value] is on. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -63,11 +75,11 @@ fun CountChips(value: String, onPick: (String) -> Unit, modifier: Modifier = Mod
 }
 
 /**
- * "Tracks per list", a number field and the usual sizes as chips. In Settings it is the default;
- * where a list is made, the tracks of that list only.
+ * "Tracks per list", a number field and the usual sizes as chips; with [minutes], the list's length
+ * below (empty: any). In Settings they are the defaults; where a list is made, that list's only.
  */
 @Composable
-fun TrackCountField(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+fun TrackCountField(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, minutes: String? = null, onMinutes: (String) -> Unit = {}) {
     Column(modifier.padding(vertical = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.tracks_per_list), fontSize = AttaccaType.body, modifier = Modifier.weight(1f).padding(end = 8.dp))
@@ -80,7 +92,24 @@ fun TrackCountField(value: String, onChange: (String) -> Unit, modifier: Modifie
             )
         }
         CountChips(value, onChange)
+        if (minutes != null) ListMinutesField(minutes, onMinutes)
     }
+}
+
+/** The list's length in minutes (empty: any), with what asking both does. */
+@Composable
+fun ListMinutesField(value: String, onChange: (String) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+        Text(stringResource(R.string.list_minutes), fontSize = AttaccaType.body, modifier = Modifier.weight(1f).padding(end = 8.dp))
+        OutlinedTextField(
+            value = value,
+            onValueChange = { text -> onChange(text.filter(Char::isDigit).take(4)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.width(96.dp),
+        )
+    }
+    Text(stringResource(R.string.list_minutes_hint), fontSize = AttaccaType.caption, color = LocalAttaccaColors.current.textGrayed)
 }
 
 /**
@@ -92,11 +121,12 @@ fun TrackCountField(value: String, onChange: (String) -> Unit, modifier: Modifie
 fun ListOptionsDialog(
     title: String,
     onDismiss: () -> Unit,
-    onMake: (count: Int, onlyIncluded: Boolean, choices: com.sadurni.attacca.settings.ListChoices) -> Unit,
+    onMake: (count: Int, onlyIncluded: Boolean, choices: com.sadurni.attacca.settings.ListChoices, minutes: Int) -> Unit,
     header: @Composable () -> Unit = {},
 ) {
     val lists = LocalContext.current.app.chainLists
     var count by rememberSaveable { mutableStateOf(lists.listCount.toString()) }
+    var minutes by rememberSaveable { mutableStateOf(minutesText(lists.listMinutes)) }
     var onlyIncluded by rememberSaveable { mutableStateOf(lists.onlyIncludedByDefault()) }
     var choices by rememberSaveable { mutableStateOf(lists.choicesByDefault()) }
     AlertDialog(
@@ -105,7 +135,7 @@ fun ListOptionsDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 header()
-                TrackCountField(count, { count = it })
+                TrackCountField(count, { count = it }, minutes = minutes, onMinutes = { minutes = it })
                 OnlyIncludedSwitch(onlyIncluded) { onlyIncluded = it }
                 ListChoicesPicker(choices) { choices = it }
             }
@@ -113,7 +143,8 @@ fun ListOptionsDialog(
         confirmButton = {
             TextButton(onClick = {
                 onDismiss()
-                onMake(listCountOf(count, lists.listCount), onlyIncluded, choices)
+                val m = listMinutesOf(minutes)
+                onMake(listCountOf(count, lists.listCount, m), onlyIncluded, choices, m)
             }) { Text(stringResource(R.string.list_options_make)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
@@ -122,12 +153,12 @@ fun ListOptionsDialog(
 
 /** The bridge's options: from which track to which (swappable), its tracks and inclusion. */
 @Composable
-fun BridgeDialog(stops: List<String>, onDismiss: () -> Unit, onMake: (stops: List<String>, count: Int, onlyIncluded: Boolean, choices: com.sadurni.attacca.settings.ListChoices) -> Unit) {
+fun BridgeDialog(stops: List<String>, onDismiss: () -> Unit, onMake: (stops: List<String>, count: Int, onlyIncluded: Boolean, choices: com.sadurni.attacca.settings.ListChoices, minutes: Int) -> Unit) {
     var ends by rememberSaveable { mutableStateOf(stops) }
     ListOptionsDialog(
         title = stringResource(if (ends.size > 2) R.string.list_trip_action else R.string.list_bridge_action),
         onDismiss = onDismiss,
-        onMake = { count, onlyIncluded, choices -> onMake(ends, count, onlyIncluded, choices) },
+        onMake = { count, onlyIncluded, choices, minutes -> onMake(ends, count, onlyIncluded, choices, minutes) },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
             Column(Modifier.weight(1f)) {

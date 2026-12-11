@@ -52,6 +52,8 @@ class SkipTail(
     /** Frames of [tail] to blend from [startFrame]. */
     val frames: Int = tail.frames - startFrame,
     val createdAtNanos: Long = System.nanoTime(),
+    /** What it is, for the log: a skip by hand, or a joint planned while the track played (a road list's). */
+    val what: String = "skip by hand",
 )
 
 /** Lines up a [CrossfadeTail] with what the player actually played. */

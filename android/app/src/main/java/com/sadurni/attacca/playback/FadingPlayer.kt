@@ -278,6 +278,19 @@ class FadingPlayer(
         skipCrossfade?.plannedMs = lengthMs
     }
 
+    /** To [positionMs] of the playing track behind a short dip, so the jump is not a cut (Attacca'em'up holding a song). */
+    fun fadedSeek(positionMs: Long) {
+        if (!player.isPlaying) {
+            player.seekTo(positionMs)
+            return
+        }
+        cancelRamp()
+        rampTo(0f, HOLD_DIP_MS) {
+            player.seekTo(positionMs)
+            rampTo(1f, HOLD_DIP_MS * 2) {}
+        }
+    }
+
     /** Fades out over [durationMs] and pauses (sleep timer). */
     fun fadeOutAndPause(durationMs: Int) {
         if (!player.isPlaying) return
@@ -304,12 +317,16 @@ class FadingPlayer(
             cancelRamp()
             setFade(1f)
             var done = false
+            // (A blend that takes a moment to start: when the track has gone on to the next by
+            // itself meanwhile, that one is not skipped too.)
+            val from = player.currentMediaItemIndex
             lateinit var run: () -> Unit
             run = {
                 if (!done) {
                     done = true
                     if (pendingSkip === run) pendingSkip = null
-                    skip()
+                    if (player.currentMediaItemIndex == from) skip()
+                    else android.util.Log.d("Crossfade", "skip dropped: the track went on to the next by itself meanwhile")
                 }
             }
             pendingSkip = run
@@ -323,16 +340,26 @@ class FadingPlayer(
                 }
                 // The end of this track on an output of its own: once it sounds, the player fades
                 // over to it (the same music, lined up), then skips.
-                val lead = crossfade.startOwnTail(OWN_CROSS_MS)
-                if (lead != null) {
-                    handler.postDelayed({
-                        if (!done) rampTo(0f, OWN_CROSS_MS) {
+                // Gone on by itself meanwhile: nothing more to do (no dip in the next one either).
+                val moved = {
+                    (player.currentMediaItemIndex != from).also { if (it) run() }
+                }
+                val dip = {
+                    if (!done && !moved()) rampTo(0f, SKIP_DIP_MS) {
+                        run()
+                        rampTo(1f, SKIP_DIP_MS) {}
+                    }
+                }
+                val own = crossfade.startOwnTail(OWN_CROSS_MS, SKIP_DIP_MS) { lead ->
+                    if (lead == null) dip()
+                    else handler.postDelayed({
+                        if (!done && !moved()) rampTo(0f, OWN_CROSS_MS) {
                             run()
                             rampTo(1f, SKIP_DIP_MS) {}
                         }
                     }, lead)
-                    return@prepare
                 }
+                if (own) return@prepare
                 // A dip of a few milliseconds hides the seam where the blend takes over.
                 rampTo(0f, SKIP_DIP_MS) {
                     run()
@@ -387,6 +414,9 @@ class FadingPlayer(
         /** The slow level ramps move in steps too small to hear. */
         const val LEVEL_STEP_MS = 250L
         const val SKIP_DIP_MS = 30
+
+        /** The dip hiding a jump inside the track (Attacca'em'up holding a song). */
+        const val HOLD_DIP_MS = 220
 
         /** Crossover from the player to the own track of a skip blend. */
         const val OWN_CROSS_MS = 60

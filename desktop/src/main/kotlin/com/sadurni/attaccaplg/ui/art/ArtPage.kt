@@ -452,7 +452,7 @@ fun ArtPage(state: AppState) {
 }
 
 /** What the painter knows of [item]: its key from the notes at its edges, its sound, its pace, its shape and its cover's colours. */
-private fun artSongOf(state: AppState, item: PlayItem, cutStart: Long, cutEnd: Long): ArtSong {
+internal fun artSongOf(state: AppState, item: PlayItem, cutStart: Long, cutEnd: Long): ArtSong {
     val lib = state.library
     val rel = lib?.root?.let { root -> runCatching { File(item.path).relativeTo(root).invariantSeparatorsPath }.getOrNull() }
     val track = rel?.let { lib.byPath[it] }

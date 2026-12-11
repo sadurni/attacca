@@ -581,6 +581,119 @@ class ListGenerator(
         return out
     }
 
+    // region A list's length
+
+    /** The collection's usual track length (for tracks of unknown length). */
+    private fun averageLengthMs(): Long {
+        val known = candidates.map { it.durationMs }.filter { it > 0 }
+        return if (known.isEmpty()) DEFAULT_LENGTH_MS else known.average().toLong().coerceAtLeast(30_000L)
+    }
+
+    /** About how many tracks last [minutes] (a list asked only by its length). */
+    fun countFor(minutes: Int): Int = (minutes * 60_000L / averageLengthMs().toFloat()).roundToInt().coerceIn(2, MAX_TIME_TRACKS)
+
+    /** How many tracks to make for a list of [count] that must also last a given time: room to choose from ([fitLength]). */
+    fun poolFor(count: Int): Int = maxOf(count * LENGTH_POOL_FACTOR, count + LENGTH_POOL_EXTRA).coerceAtMost(maxOf(count, MAX_LENGTH_POOL))
+
+    /**
+     * [count] of [ids] (a longer list, its order kept) lasting about [minutes] in all: both met as
+     * far as the tracks allow. The first [count] to begin with; then, while the length is off,
+     * one of them swapped for one further on (a longer one when short of the time, a shorter one
+     * when over), each time the swap that brings the length closest for the least moved down the
+     * list (the first tracks are the ones the list wanted most; the very first always stays).
+     * [keep] stay too (a bridge's or a trip's stops). Without [minutes], the first [count].
+     */
+    fun fitLength(ids: List<String>, count: Int, minutes: Int, keep: Set<String> = emptySet()): List<String> {
+        if (minutes <= 0 || ids.size <= 1) return ids.take(count)
+        val n = minOf(count, ids.size)
+        val kept = BooleanArray(ids.size) { it == 0 || ids[it] in keep }
+        val target = minutes * 60_000L
+        val average = averageLengthMs()
+        val len = LongArray(ids.size) { at -> byId[ids[at]]?.let { candidates[it].durationMs.takeIf { d -> d > 0 } } ?: average }
+        // Those to keep, and the first of the rest up to [count].
+        val chosen = BooleanArray(ids.size) { kept[it] }
+        var taken = chosen.count { it }
+        for (i in ids.indices) {
+            if (taken >= n) break
+            if (!chosen[i]) {
+                chosen[i] = true
+                taken++
+            }
+        }
+        var total = 0L
+        for (i in ids.indices) if (chosen[i]) total += len[i]
+        // Those left out, shortest first, to find the ones of a wanted length quickly.
+        val spare = ArrayList<Int>(ids.indices.filter { !chosen[it] }.sortedBy { len[it] })
+        val tolerance = maxOf(LENGTH_TOLERANCE_MS, target / 50)
+        var swaps = 0
+        while (abs(total - target) > tolerance && spare.isNotEmpty() && swaps < MAX_LENGTH_SWAPS) {
+            val off = total - target
+            var bestOut = -1
+            var bestSpare = -1
+            var bestScore = 0f
+            // (Never the first, the track the list starts from, nor those to keep.)
+            for (out in 1 until ids.size) {
+                if (!chosen[out] || kept[out]) continue
+                // The length that would make it right, and the spare ones nearest to it.
+                val wanted = len[out] - off
+                var lo = 0
+                var hi = spare.size
+                while (lo < hi) {
+                    val mid = (lo + hi) ushr 1
+                    if (len[spare[mid]] < wanted) lo = mid + 1 else hi = mid
+                }
+                for (k in maxOf(0, lo - LENGTH_NEIGHBOURS) until minOf(spare.size, lo + LENGTH_NEIGHBOURS)) {
+                    val inn = spare[k]
+                    val gain = abs(off) - abs(off - len[out] + len[inn])
+                    if (gain <= 0) continue
+                    val score = gain / 60_000f - LENGTH_MOVE_WEIGHT * (inn - out).toFloat() / ids.size
+                    if (score > bestScore) {
+                        bestScore = score
+                        bestOut = out
+                        bestSpare = k
+                    }
+                }
+            }
+            if (bestOut < 0) break
+            val inn = spare.removeAt(bestSpare)
+            chosen[bestOut] = false
+            chosen[inn] = true
+            total += len[inn] - len[bestOut]
+            // The one swapped out goes back among the spare ones, in its place by length.
+            var at = 0
+            while (at < spare.size && len[spare[at]] < len[bestOut]) at++
+            spare.add(at, bestOut)
+            swaps++
+        }
+        return ids.filterIndexed { i, _ -> chosen[i] }
+    }
+
+    /**
+     * A list of whole albums ([ids], album after album: [folderOf] tells them apart) cut after the
+     * album that comes closest to both [count] tracks and [minutes]; at least one album.
+     */
+    fun fitAlbumsLength(ids: List<String>, count: Int, minutes: Int, folderOf: (String) -> String): List<String> {
+        if (minutes <= 0 || ids.isEmpty()) return ids
+        val target = minutes * 60_000L
+        val average = averageLengthMs()
+        var best = ids.size
+        var bestOff = Float.MAX_VALUE
+        var total = 0L
+        for (i in ids.indices) {
+            total += byId[ids[i]]?.let { candidates[it].durationMs.takeIf { d -> d > 0 } } ?: average
+            val albumEnds = i == ids.lastIndex || folderOf(ids[i + 1]) != folderOf(ids[i])
+            if (!albumEnds) continue
+            val off = abs(i + 1 - count) / count.coerceAtLeast(1).toFloat() + abs(total - target) / target.toFloat()
+            if (off < bestOff) {
+                bestOff = off
+                best = i + 1
+            }
+        }
+        return ids.take(best)
+    }
+
+    // endregion
+
     /** About how many tracks fill [minutes] (with some to spare). */
     fun tracksFor(minutes: Int): Int {
         val known = candidates.map { it.durationMs }.filter { it > 0 }
@@ -1025,6 +1138,20 @@ class ListGenerator(
         private const val TIME_SLACK_MS = 60_000L
         private const val DEFAULT_LENGTH_MS = 240_000L
         private const val MAX_TIME_TRACKS = 2000
+
+        /**
+         * Lists of a number of tracks and a length: made this many times longer to choose from, how
+         * close the length must come, how many spare tracks of about the length wanted are tried for
+         * each, how much a track taken from the end of the longer list weighs (in minutes closer),
+         * and at most how many swaps.
+         */
+        private const val LENGTH_POOL_FACTOR = 3
+        private const val LENGTH_POOL_EXTRA = 10
+        private const val MAX_LENGTH_POOL = 4000
+        private const val LENGTH_TOLERANCE_MS = 60_000L
+        private const val LENGTH_NEIGHBOURS = 6
+        private const val LENGTH_MOVE_WEIGHT = 0.25f
+        private const val MAX_LENGTH_SWAPS = 400
 
         /** 10 % more, at least one. */
         fun marginFor(count: Int): Int = maxOf(1, (count + 9) / 10)

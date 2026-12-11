@@ -283,6 +283,7 @@ fun SeedListDialog(viewModel: PlayerViewModel, seeds: List<String>, groupName: S
     var sameMood by remember { mutableStateOf(true) }
     var sameFamily by remember { mutableStateOf(true) }
     var count by remember { mutableStateOf(lists.listCount.toString()) }
+    var minutes by remember { mutableStateOf(minutesText(lists.listMinutes)) }
     var fitted by remember { mutableStateOf<Int?>(null) }
     var result by remember { mutableStateOf<List<String>?>(null) }
     val title = groupName ?: remember(seed) { TrackSort.cachedTags(seed)?.title ?: File(seed).nameWithoutExtension }
@@ -336,6 +337,7 @@ fun SeedListDialog(viewModel: PlayerViewModel, seeds: List<String>, groupName: S
                         SwitchRow(stringResource(R.string.seed_same_family), sameFamily, { sameFamily = it })
                         SmallField(count, { count = it.filter(Char::isDigit) }, stringResource(R.string.filter_count), Modifier.fillMaxWidth(), numeric = true)
                         CountChips(count, { count = it })
+                        ListMinutesField(minutes) { minutes = it }
                         FilterFields(form)
                     }
                     collection == null || collection.generator.indexOf(seed) < 0 ->
@@ -354,6 +356,7 @@ fun SeedListDialog(viewModel: PlayerViewModel, seeds: List<String>, groupName: S
                         SwitchRow(stringResource(R.string.seed_same_family), sameFamily, { sameFamily = it })
                         SmallField(count, { count = it.filter(Char::isDigit); fitted = null }, stringResource(R.string.filter_count), Modifier.fillMaxWidth(), numeric = true)
                         CountChips(count, { count = it; fitted = null })
+                        ListMinutesField(minutes) { minutes = it }
                         TextButton(onClick = {
                             val n = (count.toIntOrNull() ?: 150).coerceAtLeast(2)
                             val fit = g.fitToSeed(index, form.toFilters(), sameMood, sameFamily, n)
@@ -377,7 +380,8 @@ fun SeedListDialog(viewModel: PlayerViewModel, seeds: List<String>, groupName: S
             TextButton(
                 enabled = !loading && !working && collection != null && (if (group) seedIndices.isNotEmpty() else collection.generator.indexOf(seed) >= 0),
                 onClick = {
-                    val n = listCountOf(count, lists.listCount)
+                    val m = listMinutesOf(minutes)
+                    val n = listCountOf(count, lists.listCount, m)
                     val done: (List<String>?) -> Unit = { found ->
                         if (found == null || found.size < 2) {
                             Toast.makeText(context, R.string.seed_list_empty, Toast.LENGTH_SHORT).show()
@@ -385,8 +389,8 @@ fun SeedListDialog(viewModel: PlayerViewModel, seeds: List<String>, groupName: S
                             result = found
                         }
                     }
-                    if (group) lists.fromSeeds(seeds, form.toFilters(), sameMood, sameFamily, n, form.choices, done)
-                    else lists.fromSeed(seed, form.toFilters(), sameMood, sameFamily, n, form.choices, done)
+                    if (group) lists.fromSeeds(seeds, form.toFilters(), sameMood, sameFamily, n, form.choices, m, done)
+                    else lists.fromSeed(seed, form.toFilters(), sameMood, sameFamily, n, form.choices, m, done)
                 },
             ) { Text(stringResource(if (working) R.string.chain_building else R.string.seed_list_create)) }
         },
@@ -408,6 +412,7 @@ fun GenerateListsDialog(onDismiss: () -> Unit, onGenerated: () -> Unit) {
     var moods by remember { mutableStateOf(Mood.entries.toSet()) }
     var families by remember { mutableStateOf<Set<Int>?>(null) }
     var count by remember { mutableStateOf(lists.listCount.toString()) }
+    var minutes by remember { mutableStateOf(minutesText(lists.listMinutes)) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -454,6 +459,7 @@ fun GenerateListsDialog(onDismiss: () -> Unit, onGenerated: () -> Unit) {
                         }
                         SmallField(count, { count = it.filter(Char::isDigit) }, stringResource(R.string.filter_count_all), Modifier.fillMaxWidth(), numeric = true)
                         CountChips(count, { count = it })
+                        ListMinutesField(minutes) { minutes = it }
                         FilterFields(form)
                     }
                 }
@@ -467,6 +473,7 @@ fun GenerateListsDialog(onDismiss: () -> Unit, onGenerated: () -> Unit) {
                         filters = form.toFilters(moods = moods, families = families),
                         count = count.toIntOrNull()?.takeIf { it > 0 },
                         choices = form.choices,
+                        minutes = listMinutesOf(minutes),
                         name = { list, c ->
                             context.getString(
                                 R.string.generated_list_name,

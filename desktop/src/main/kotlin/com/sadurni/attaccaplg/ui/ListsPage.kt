@@ -130,6 +130,7 @@ private fun KindSection(state: AppState, library: Library) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(form.name, { form.name = it }, Modifier.weight(1f), singleLine = true, label = { Text(tr("Name (optional)", "Nombre (opcional)")) })
                     NumberField(tr("Tracks (empty: all)", "Pistas (vacío: todas)"), form.count) { form.count = it }
+                    NumberField(tr("Minutes (empty: any)", "Minutos (vacío: cualquiera)"), form.length) { form.length = it }
                 }
                 TrackPicker(library, tr("Start with (else at random)", "Empezar por (si no, al azar)"), form.start) { form.start = it }
             }
@@ -138,6 +139,7 @@ private fun KindSection(state: AppState, library: Library) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(form.template, { form.template = it }, Modifier.weight(1f), singleLine = true, label = { Text(tr("Template", "Plantilla")) })
                     NumberField(tr("Tracks (empty: all)", "Pistas (vacío: todas)"), form.count) { form.count = it }
+                    NumberField(tr("Minutes (empty: any)", "Minutos (vacío: cualquiera)"), form.length) { form.length = it }
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (field in Library.TEMPLATE_FIELDS) {
@@ -149,6 +151,7 @@ private fun KindSection(state: AppState, library: Library) {
                 Hint(tr("One list per mood and sound family, as Attacca's generated lists.", "Una lista por estado de ánimo y familia de sonido, como las listas generadas de Attacca."))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     NumberField(tr("Tracks (empty: all)", "Pistas (vacío: todas)"), form.count) { form.count = it }
+                    NumberField(tr("Minutes (empty: any)", "Minutos (vacío: cualquiera)"), form.length) { form.length = it }
                     NumberField(tr("Fewest tracks", "Mínimo de pistas"), form.minTracks) { form.minTracks = it }
                 }
             }
@@ -157,6 +160,7 @@ private fun KindSection(state: AppState, library: Library) {
                 TrackPicker(library, tr("Track", "Pista"), form.seed) { form.seed = it; form.fitted = null }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NumberField(tr("Tracks", "Pistas"), form.seedCount) { form.seedCount = it }
+                    NumberField(tr("Minutes (empty: any)", "Minutos (vacío: cualquiera)"), form.length) { form.length = it }
                     Checkbox(form.sameMood, { form.sameMood = it })
                     Text(tr("Same mood", "Mismo ánimo"))
                     Checkbox(form.sameFamily, { form.sameFamily = it })
@@ -194,7 +198,10 @@ private fun KindSection(state: AppState, library: Library) {
                         FilterChip(selected = form.moreKind == k, onClick = { form.moreKind = k }, label = { Text(tr(k.en, k.es), maxLines = 1) })
                     }
                 }
-                NumberField(tr("Tracks", "Pistas"), form.count) { form.count = it }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    NumberField(tr("Tracks", "Pistas"), form.count) { form.count = it }
+                    if (form.moreKind != Library.MoreKind.TIME) NumberField(tr("Minutes (empty: any)", "Minutos (vacío: cualquiera)"), form.length) { form.length = it }
+                }
                 // Whole albums from a list, for the kinds that follow a tone.
                 if (form.moreKind in setOf(Library.MoreKind.RISE_AND_FALL, Library.MoreKind.WARM_UP, Library.MoreKind.WIND_DOWN, Library.MoreKind.PICTURE, Library.MoreKind.TEXT, Library.MoreKind.ROUTE)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

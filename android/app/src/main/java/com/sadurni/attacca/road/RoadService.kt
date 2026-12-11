@@ -57,12 +57,12 @@ class RoadService : Service(), LocationListener, SensorEventListener {
             if (playing) silentSince = -1 else if (silentSince < 0) silentSince = now
             // A followed route ended and its music too: the drive is over.
             if (session.arrived && !playing && silentSince > 0 && now - silentSince > ARRIVED_END_MS) {
-                session.stop()
+                session.stop(byHand = false)
                 stopSelf()
                 return
             }
             if (silentSince > 0 && now - silentSince > SILENT_END_MS) {
-                session.stop()
+                session.stop(byHand = false)
                 stopSelf()
                 return
             }

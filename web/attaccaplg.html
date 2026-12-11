@@ -89,7 +89,7 @@ button:disabled { opacity: .5; cursor: default; }
         <div class="row"><input type="text" id="seed2Search"></div>
         <div class="found hidden" id="seed2Found"></div>
       </div>
-      <div id="timeBox" class="row"><label data-t="listMinutes"></label><input type="number" id="listMinutes" min="1" max="6000" value="60"></div>
+      <div id="timeBox" class="row"><label data-t="listMinutes"></label><input type="number" id="listMinutes" min="1" max="6000"></div>
       <div id="reorderBox" class="row"><input type="file" id="playlist" accept=".m3u,.m3u8,.pls,.txt"><span class="dim" id="playlistInfo"></span></div>
       <div class="row"><label data-t="count" id="countLabel"></label><input type="number" id="count" min="2" max="5000" value="150">
         <label data-t="spacing"></label><input type="number" id="spacing" min="0" max="50"></div>
@@ -691,37 +691,98 @@ function bridge(from, to, pass, count, spacing) {
   path.push(to);
   return path;
 }
+// A list's length, as Attacca's ListGenerator.fitLength: `count` of `songs` (a longer list, its
+// order kept) lasting about `minutes` in all; the first `count`, then one swapped for one further
+// on (longer when short of the time, shorter when over), each time the swap that brings the length
+// closest for the least moved down the list. The first song and those in `keep` always stay.
+function averageLength() {
+  const known = L.recs.filter(r => r.duration > 0);
+  return known.length ? Math.max(30, known.reduce((s, r) => s + r.duration, 0) / known.length) : DEFAULT_LENGTH;
+}
+const countFor = minutes => Math.min(2000, Math.max(2, Math.round(minutes * 60 / averageLength())));
+const poolFor = count => Math.min(Math.max(count * 3, count + 10), Math.max(count, 4000));
+function fitLength(songs, count, minutes, keep = []) {
+  if (minutes <= 0 || songs.length <= 1) return songs.slice(0, count);
+  const n = Math.min(count, songs.length), target = minutes * 60, average = averageLength();
+  const len = songs.map(r => r.duration > 0 ? r.duration : average);
+  const kept = songs.map((r, i) => i === 0 || keep.includes(r)), chosen = kept.slice();
+  let taken = chosen.filter(Boolean).length;
+  for (let i = 0; i < songs.length && taken < n; i++) if (!chosen[i]) { chosen[i] = true; taken++; }
+  let total = 0; for (let i = 0; i < songs.length; i++) if (chosen[i]) total += len[i];
+  const spare = songs.map((_, i) => i).filter(i => !chosen[i]).sort((a, b) => len[a] - len[b]);
+  const tolerance = Math.max(60, target / 50);
+  for (let swaps = 0; Math.abs(total - target) > tolerance && spare.length && swaps < 400; swaps++) {
+    const off = total - target; let bestOut = -1, bestSpare = -1, bestScore = 0;
+    for (let out = 1; out < songs.length; out++) {
+      if (!chosen[out] || kept[out]) continue;
+      const wanted = len[out] - off; let lo = 0, hi = spare.length;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (len[spare[mid]] < wanted) lo = mid + 1; else hi = mid; }
+      for (let k = Math.max(0, lo - 6); k < Math.min(spare.length, lo + 6); k++) {
+        const inn = spare[k], gain = Math.abs(off) - Math.abs(off - len[out] + len[inn]);
+        if (gain <= 0) continue;
+        const score = gain / 60 - 0.25 * (inn - out) / songs.length;
+        if (score > bestScore) { bestScore = score; bestOut = out; bestSpare = k; }
+      }
+    }
+    if (bestOut < 0) break;
+    const inn = spare.splice(bestSpare, 1)[0];
+    chosen[bestOut] = false; chosen[inn] = true; total += len[inn] - len[bestOut];
+    let at = 0; while (at < spare.length && len[spare[at]] < len[bestOut]) at++;
+    spare.splice(at, 0, bestOut);
+  }
+  return songs.filter((_, i) => chosen[i]);
+}
+/** Whole albums (album after album) cut after the album closest to both `count` songs and `minutes`. */
+function fitAlbumsLength(songs, count, minutes) {
+  if (minutes <= 0 || !songs.length) return songs;
+  const target = minutes * 60, average = averageLength();
+  let best = songs.length, bestOff = Infinity, total = 0;
+  songs.forEach((r, i) => {
+    total += r.duration > 0 ? r.duration : average;
+    if (i < songs.length - 1 && folderOf(songs[i + 1].path) === folderOf(r.path)) return;
+    const off = Math.abs(i + 1 - count) / Math.max(1, count) + Math.abs(total - target) / target;
+    if (off < bestOff) { bestOff = off; best = i + 1; }
+  });
+  return songs.slice(0, best);
+}
 const SEED_KINDS = { seed: 1, contrast: 1, forTime: 1, albums: 1, bridge: 1 }, CURVES = { riseFall: "rise_and_fall", warmUp: "warm_up", windDown: "wind_down" };
 
 function make() {
   const spacing = $("spacing").value === "" ? L.h.spacing : num("spacing");
-  const count = Math.max(2, num("count") || 150), lim = limitsOfForm();
+  // With a length too (all but "For a set time", whose minutes they are): more made, then both met
+  // as far as the songs allow; without a number of songs, as many as the minutes usually take.
+  const length = state.kind === "forTime" || state.kind === "reorder" ? 0 : Math.max(0, num("listMinutes") || 0);
+  const wanted = $("count").value === "" && length > 0 ? countFor(length) : Math.max(2, num("count") || 150), lim = limitsOfForm();
+  const count = length > 0 ? poolFor(wanted) : wanted;
+  const fit = (songs, keep) => length > 0 ? fitLength(songs, wanted, length, keep) : songs;
   const lists = []; let note = "";
   // The filters as the other kinds use them ("same mood / family" belongs to "From a song" only).
   const pass = r => matchesBase(r, null) && within(r, lim);
   const seed = state.seed;
   if (SEED_KINDS[state.kind] && !seed) return status(t("chooseSeed"));
   if (state.kind === "seed") {
-    const songs = fromSeed(seed, r => matchesBase(r, seed) && within(r, lim), count, spacing);
+    const songs = fit(fromSeed(seed, r => matchesBase(r, seed) && within(r, lim), count, spacing));
     lists.push({ name: "seed_" + seed.title, songs, links: meanLink(songs) });
   } else if (CURVES[state.kind]) {
-    const songs = energyCurve(state.kind, seed, pass, count, spacing);
+    const songs = fit(energyCurve(state.kind, seed, pass, count, spacing));
     if (songs.length) lists.push({ name: CURVES[state.kind], songs, links: meanLink(songs) });
   } else if (state.kind === "sampler") {
-    const songs = sampler(pass, count, spacing);
+    const songs = fit(sampler(pass, count, spacing));
     if (songs.length) lists.push({ name: "sampler", songs, links: meanLink(songs) });
   } else if (state.kind === "contrast") {
-    const songs = contrast(seed, pass, count, spacing);
+    const songs = fit(contrast(seed, pass, count, spacing));
     if (songs.length) lists.push({ name: "opposite_" + seed.title, songs, links: meanLink(songs) });
   } else if (state.kind === "forTime") {
     const minutes = Math.max(1, num("listMinutes") || 60), songs = forTime(seed, pass, minutes, spacing);
     lists.push({ name: minutes + "_minutes_" + seed.title, songs, links: meanLink(songs) });
   } else if (state.kind === "albums") {
-    const { songs, albums } = albumsLike(seed, pass, count, spacing);
+    const made = albumsLike(seed, pass, length > 0 ? count : wanted, spacing);
+    const songs = length > 0 ? fitAlbumsLength(made.songs, wanted, length) : made.songs;
+    const albums = new Set(songs.map(r => folderOf(r.path))).size;
     if (songs.length) { lists.push({ name: "albums_like_" + (seed.album || folderOf(seed.path).split("/").pop()), songs, links: meanLink(songs) }); note = t("albumsNote")(albums); }
   } else if (state.kind === "bridge") {
     if (!state.seed2 || state.seed2 === seed) return status(t("chooseTwo"));
-    const songs = bridge(seed, state.seed2, pass, count, spacing);
+    const songs = fit(bridge(seed, state.seed2, pass, count, spacing), [seed, state.seed2]);
     lists.push({ name: "bridge_" + seed.title + "_" + state.seed2.title, songs, links: meanLink(songs) });
   } else if (state.kind === "random") {
     // As Attacca's random list: a song at random of the moods chosen (its second mood counts),
@@ -729,13 +790,13 @@ function make() {
     const pool = L.recs.filter(r => (!state.moods.size || state.moods.has(r.mood) || state.moods.has(r.mood2)) && pass(r));
     if (pool.length) {
       const start = pool[Math.floor(Math.random() * pool.length)];
-      const songs = fromSeed(start, r => matchesBase(r, start) && within(r, lim), count, spacing);
+      const songs = fit(fromSeed(start, r => matchesBase(r, start) && within(r, lim), count, spacing));
       lists.push({ name: "random_" + start.title, songs, links: meanLink(songs) });
     }
   } else if (state.kind === "filters") {
     const pool = L.recs.filter(r => matchesBase(r, null) && within(r, lim));
     if (pool.length) {
-      const [songs, links] = chain(pool, -1, count, spacing);
+      const [made, chained] = chain(pool, -1, count, spacing), songs = fit(made), links = length > 0 ? meanLink(songs) : chained;
       const parts = [...state.moods].map(m => L.dicts[2][m]).concat([...state.families].map(f => L.dicts[3][f]), $("genre").value.trim(), $("artist").value.trim()).filter(Boolean);
       lists.push({ name: parts.join("_") || "playlist", songs, links });
     }
@@ -748,7 +809,7 @@ function make() {
       const centre = new Array(VEC).fill(0); for (const r of members) for (let d = 0; d < VEC; d++) centre[d] += r.vec[d] / members.length;
       let first = 0, best = Infinity;
       members.forEach((r, i) => { let s = 0; for (let d = 0; d < VEC; d++) s += (r.vec[d] - centre[d]) ** 2; if (s < best) { best = s; first = i; } });
-      const [songs, links] = chain(members, first, count, spacing);
+      const [made, chained] = chain(members, first, count, spacing), songs = fit(made), links = length > 0 ? meanLink(songs) : chained;
       lists.push({ name: L.dicts[2][k >> 8] + "_" + L.dicts[3][k & 255], songs, links });
     }
   } else {
@@ -826,7 +887,8 @@ function render() {
   $("seedOptions").classList.toggle("hidden", k !== "seed"); $("fitRow").classList.toggle("hidden", k !== "seed");
   $("seedNone").classList.toggle("hidden", !optional || !state.seed);
   $("seed2Box").classList.toggle("hidden", k !== "bridge");
-  $("timeBox").classList.toggle("hidden", k !== "forTime");
+  // The list's minutes: what "For a set time" lasts; for the others, a length besides the songs (empty: any).
+  $("timeBox").classList.toggle("hidden", k === "reorder");
   $("countLabel").classList.toggle("hidden", k === "forTime"); $("count").classList.toggle("hidden", k === "forTime");
   $("seed2Search").placeholder = t("search2");
   $("reorderBox").classList.toggle("hidden", state.kind !== "reorder");

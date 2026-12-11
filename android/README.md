@@ -352,8 +352,12 @@ plays them so one song flows into the next.
   per mood and family, or **a list from any track** (the closest tracks of its mood and family,
   chained from it, taking no more tracks of one artist than the artist spacing allows), with filters: artist, genre tag, years, tempo, track length (1 to 20 minutes
   unless changed), energy, mood, voice and listening (leave out the tracks played lately, or
-  ever); as many tracks as **Tracks per list** says (150 unless changed in Settings → Chaining).
-  Settings only hold the starting values: each list can take other tracks per list and inclusion
+  ever); as many tracks as **Tracks per list** says (150 unless changed in Settings → Chaining),
+  and if a **list length** in minutes is given too, about that long: the list keeps its tracks and
+  takes longer or shorter ones to fit the time, as far as the music allows (with only the length,
+  as many tracks as it usually takes; a list for a set time, to fall asleep and to wake up keep
+  their own minutes).
+  Settings only hold the starting values: each list can take other tracks per list, length and inclusion
   as it is made, with the usual sizes a tap away (50, 100, 150, 300, 500), and the settings stay
   as they are. Quick and random lists go straight with the starting values; a long press on
   their buttons ("Quick list with options…", the dice) asks first. For a

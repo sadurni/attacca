@@ -120,6 +120,7 @@ import com.sadurni.attacca.diorama.SongFacts
 import com.sadurni.attacca.diorama.SongLook
 import com.sadurni.attacca.diorama.SongWave
 import com.sadurni.attacca.ui.PlayerViewModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -138,7 +139,8 @@ fun OramaStrip(viewModel: PlayerViewModel, modifier: Modifier, onOpen: () -> Uni
     val context = LocalContext.current
     val app = context.app
     val now by viewModel.nowPlaying.collectAsStateWithLifecycle()
-    val position by viewModel.positionMs.collectAsStateWithLifecycle()
+    // (Taken up on the strip's own frames, so the strip changes once per frame, on its beat.)
+    val position by com.sadurni.attacca.ui.common.FramePace.rememberPosition(viewModel.positionMs)
     val queue by viewModel.queue.collectAsStateWithLifecycle()
     val analyses by app.analysisResults.collectAsStateWithLifecycle()
     val cover by viewModel.cover.collectAsStateWithLifecycle()
@@ -165,13 +167,17 @@ fun OramaStrip(viewModel: PlayerViewModel, modifier: Modifier, onOpen: () -> Uni
     // 30 frames a second is plenty for a strip.
     var frame by remember { mutableLongStateOf(0L) }
     LaunchedEffect(Unit) {
-        var last = 0L
+        val covering = com.sadurni.attacca.ui.common.FramePace.covering
+        var seenBeat = com.sadurni.attacca.ui.common.FramePace.beat.longValue
         while (true) {
+            // (Under a view that covers the screen it is not seen: it waits, still, until it shows again.)
+            if (covering.intValue > 0) androidx.compose.runtime.snapshotFlow { covering.intValue }.first { it == 0 }
             withFrameNanos { t ->
-                if (t - last >= 28_000_000L) {
-                    frame = t
-                    last = t
-                }
+                // (On the beat of the views, as in the whole O'rama: with Art-tacca's strip beside it, on
+                // its paintings; and the player's time with it, so the screen changes once per frame.)
+                val pace = com.sadurni.attacca.ui.common.FramePace
+                if (pace.ownBeat(t, fps60 = false) || pace.beat.longValue != seenBeat) frame = t
+                seenBeat = pace.beat.longValue
             }
         }
     }
@@ -232,6 +238,8 @@ fun OramaScreen(viewModel: PlayerViewModel, onDismiss: () -> Unit, onOpenWorld: 
             view.keepScreenOn = true
             onDispose { view.keepScreenOn = false }
         }
+        // (Drawn 30 or 60 times a second: the screen need not refresh faster.)
+        val calm = com.sadurni.attacca.ui.common.CalmScreenRate()
         // Over the whole screen the system bars hide too (a swipe from the edge shows them for a moment).
         val window = (view.parent as? DialogWindowProvider)?.window
         DisposableEffect(window, full) {
@@ -244,7 +252,7 @@ fun OramaScreen(viewModel: PlayerViewModel, onDismiss: () -> Unit, onOpenWorld: 
             }
             onDispose { }
         }
-        OramaContent(viewModel, full, { full = it }, onDismiss, onOpenQueue, onOpenWorld, onOpenArt = onOpenArt)
+        androidx.compose.foundation.layout.Box(calm) { OramaContent(viewModel, full, { full = it }, onDismiss, onOpenQueue, onOpenWorld, onOpenArt = onOpenArt) }
     }
 }
 
@@ -253,7 +261,7 @@ private fun OramaContent(viewModel: PlayerViewModel, full: Boolean, onFull: (Boo
     val context = LocalContext.current
     val app = context.app
     val now by viewModel.nowPlaying.collectAsStateWithLifecycle()
-    val position by viewModel.positionMs.collectAsStateWithLifecycle()
+    val position by com.sadurni.attacca.ui.common.FramePace.rememberPosition(viewModel.positionMs)
     val queue by viewModel.queue.collectAsStateWithLifecycle()
     val analyses by app.analysisResults.collectAsStateWithLifecycle()
     val cover by viewModel.cover.collectAsStateWithLifecycle()
@@ -293,14 +301,10 @@ private fun OramaContent(viewModel: PlayerViewModel, full: Boolean, onFull: (Boo
     var frame by remember { mutableLongStateOf(0L) }
     LaunchedEffect(fps60) {
         // Paced to 60 or 30 frames a second, whatever the screen's own rate.
-        val step = if (fps60) 16_000_000L else 32_000_000L
-        var last = 0L
         while (true) {
             withFrameNanos { t ->
-                if (t - last >= step - 4_000_000L) {
-                    frame = t
-                    last = t
-                }
+                // (On the same screen frames as the views beside it; with Art-tacca beside it, on its frames.)
+                if (com.sadurni.attacca.ui.common.FramePace.ownBeat(t, fps60)) frame = t
             }
         }
     }
@@ -361,6 +365,7 @@ private fun OramaContent(viewModel: PlayerViewModel, full: Boolean, onFull: (Boo
                 },
         ) {
             frame
+            com.sadurni.attacca.ui.common.FramePace.beat.longValue
             val t = System.nanoTime() / 1_000_000L
             val song = id?.let {
                 Diorama.Song(

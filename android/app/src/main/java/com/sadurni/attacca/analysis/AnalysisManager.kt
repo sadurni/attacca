@@ -591,7 +591,8 @@ class AnalysisManager(
     private fun checkEndWatch() {
         liveBlend?.let { (at, ms) ->
             val item = player.currentMediaItem
-            if (item != null && player.isPlaying && player.hasNextMediaItem() && (MediaItems.autoTrimOf(item).startMs ?: 0L) + player.currentPosition >= at) {
+            // (A little early: the blend takes a moment to line up with the output before it starts.)
+            if (item != null && player.isPlaying && player.hasNextMediaItem() && (MediaItems.autoTrimOf(item).startMs ?: 0L) + player.currentPosition >= at - LIVE_BLEND_EARLY_MS) {
                 liveBlend = null
                 endWatchMs = null
                 blendToNext(ms)
@@ -623,6 +624,9 @@ class AnalysisManager(
 
         /** A joint planned while playing needs this much before its start (the blend made ready). */
         const val LIVE_BLEND_MARGIN_MS = 3_000L
+
+        /** A joint planned while playing is started this much before its place (see checkEndWatch). */
+        const val LIVE_BLEND_EARLY_MS = 400L
 
         const val APPLY_DEBOUNCE_MS = 300L
         const val END_WATCH_INTERVAL_MS = 100L

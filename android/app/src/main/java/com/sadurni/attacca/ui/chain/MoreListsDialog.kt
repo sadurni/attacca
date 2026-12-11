@@ -48,6 +48,8 @@ fun MoreListsDialog(viewModel: PlayerViewModel, onDismiss: () -> Unit) {
     var onlyIncluded by rememberSaveable { mutableStateOf(app.chainLists.onlyIncludedByDefault()) }
     var choices by rememberSaveable { mutableStateOf(app.chainLists.choicesByDefault()) }
     var count by rememberSaveable { mutableStateOf(app.chainLists.listCount.toString()) }
+    // The list's length (empty: any), apart from the minutes of a list for a set time.
+    var length by rememberSaveable { mutableStateOf(minutesText(app.chainLists.listMinutes)) }
     var sleepMinutes by rememberSaveable { mutableStateOf("45") }
     var drawing by rememberSaveable { mutableStateOf(false) }
     var forTwo by rememberSaveable { mutableStateOf(false) }
@@ -58,7 +60,8 @@ fun MoreListsDialog(viewModel: PlayerViewModel, onDismiss: () -> Unit) {
     var routing by rememberSaveable { mutableStateOf(false) }
     fun make(kind: Kind, value: Int = 0, extra: com.sadurni.attacca.chain.ChainLists.MakeExtra = com.sadurni.attacca.chain.ChainLists.MakeExtra()) {
         onDismiss()
-        viewModel.makeList(kind, value, onlyIncluded = onlyIncluded, count = listCountOf(count, app.chainLists.listCount), choices = choices, extra = extra)
+        val m = listMinutesOf(length)
+        viewModel.makeList(kind, value, onlyIncluded = onlyIncluded, count = listCountOf(count, app.chainLists.listCount, m), choices = choices, extra = extra, minutes = m)
     }
     if (drawing) DrawCurveDialog(onDismiss = { drawing = false }) { curve -> make(Kind.DRAWN, extra = com.sadurni.attacca.chain.ChainLists.MakeExtra(curve = curve)) }
     if (forTwo) ForTwoDialog(onDismiss = { forTwo = false }) { a, b -> make(Kind.FOR_TWO, extra = com.sadurni.attacca.chain.ChainLists.MakeExtra(first = a, second = b)) }
@@ -108,7 +111,7 @@ fun MoreListsDialog(viewModel: PlayerViewModel, onDismiss: () -> Unit) {
                 ListChoicesPicker(choices) { choices = it }
                 MusicToInclude(choices) { choices = it }
                 AlbumsFrom(choices) { choices = it }
-                TrackCountField(count, { count = it })
+                TrackCountField(count, { count = it }, minutes = length, onMinutes = { length = it })
                 Section(stringResource(R.string.more_lists_any))
                 Choice(R.string.list_kind_rise_fall, R.string.more_lists_rise_fall_hint) { make(Kind.RISE_AND_FALL) }
                 Choice(R.string.list_kind_warm_up, R.string.more_lists_warm_up_hint) { make(Kind.WARM_UP) }

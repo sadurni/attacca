@@ -1556,10 +1556,14 @@ private fun ChainingPage(settings: com.sadurni.attacca.settings.AppSettings) {
     SectionTitle(stringResource(R.string.chain_order))
     val lists = context.app.chainLists
     var listCount by remember { mutableStateOf(lists.listCount.toString()) }
+    var listMinutes by remember { mutableStateOf(com.sadurni.attacca.ui.chain.minutesText(lists.listMinutes)) }
     com.sadurni.attacca.ui.chain.TrackCountField(listCount, { text ->
         listCount = text
         text.toIntOrNull()?.takeIf { it >= 2 }?.let { lists.listCount = com.sadurni.attacca.ui.chain.listCountOf(text, lists.listCount) }
-    }, Modifier.padding(horizontal = 16.dp))
+    }, Modifier.padding(horizontal = 16.dp), minutes = listMinutes, onMinutes = { text ->
+        listMinutes = text
+        lists.listMinutes = com.sadurni.attacca.ui.chain.listMinutesOf(text)
+    })
     Hint(stringResource(R.string.tracks_per_list_hint))
     SwitchRow(stringResource(R.string.chain_save_made), chain.saveMadeLists, onChange = { on ->
         settings.updateChain { it.copy(saveMadeLists = on) }

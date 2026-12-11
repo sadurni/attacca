@@ -3,6 +3,43 @@
 What changed in each version, for every part. The app shows its own part in About → What's new;
 the [releases](https://github.com/sadurni/attacca/releases) have the files.
 
+## Next version (not released yet)
+
+### Attacca (Android)
+
+- **A list's length besides its tracks**: every list made with a number of tracks (from a track,
+  a group, generated, quick, random, bridge and trip, energy curves, sampler, opposite, whole albums,
+  drawn, for two, this hour, rediscover) can also be given a length in minutes, with its starting
+  value in Settings → Chaining. With both, the list keeps that many tracks and takes longer or
+  shorter ones to last about that long, as far as the music allows; with the length alone, as many
+  tracks as it usually takes. A list for a set time, to fall asleep and to wake up keep their own
+  minutes.
+- Road lists' joints (and skips by hand) no longer jump back a moment in the song going out as the
+  next comes in (over Bluetooth, in the car or with headphones): the song going out goes on on a
+  track of its own that first starts in silence, learns from the output exactly when what it plays
+  will be heard (over Bluetooth that changes by tens of milliseconds from one start to the next),
+  and only then takes up the song from that very instant (what it plays is made beforehand, so it
+  is never late). When it cannot, the blend is made inside the player instead of cutting, and a
+  joint that comes late no longer skips the next song too. The log tells these joints from skips
+  by hand, with how long the output took, or why its own track did not play.
+- The views (Art-tacca, O'rama, World, alone or side by side) use far less battery, looking the
+  same: all their parts draw on the same frames of the screen at a steady pace (Art-tacca's
+  painting, O'rama, World and the player's time together, once per frame), and they tell the
+  screen how often they change, so a screen that can refresh faster than 60 times a second stays
+  at 60 while they show. Art-tacca fades its edges into the view beside it in its own drawing, the
+  small O'rama of Now playing rests while a view covers the screen, and on Now playing a strip of
+  the views keeps the same calm pace. With the logs kept, the exits log says what the screen
+  offers and does.
+- A road list goes on adding songs after a long stop on the way (the music stopped more than ten
+  minutes ends the drive, but playing on now takes it up again, as only ending it by hand did not).
+
+### Attacca Desktop
+
+- **A list's length besides its tracks** (as on the phone): the lists' form has a Minutes field
+  next to Tracks, and the command line takes `--total N` for every kind; with both, that many
+  tracks lasting about that long. Also in Attacca Web (the list's minutes) and in Attacca for
+  Rockbox (setting "List length (minutes)").
+
 ## 1.10.0
 
 ### Attacca (Android)
