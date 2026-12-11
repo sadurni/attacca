@@ -39,7 +39,9 @@ on the player.
   every song's description in memory (about 7 MB for 21,000 songs): they stop playback like
   "Generate by filters".
 - Number of songs (150 unless changed; a setting already saved on the player keeps its value),
-  artist spacing (default: the one Attacca Desktop exported with).
+  list length in minutes (any unless set: with it, the list keeps its songs and takes longer or
+  shorter ones to last about that long; a list for a set time keeps its own minutes), artist
+  spacing (default: the one Attacca Desktop exported with).
 - The result is saved as `/Playlists/<name>.m3u8` and, if **When done: Play** is set, it starts
   playing right away.
 - In the languages of Attacca (English, Spanish, Catalan, Galician, Basque, Portuguese, Brazilian
