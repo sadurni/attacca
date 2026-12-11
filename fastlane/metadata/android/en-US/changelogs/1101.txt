@@ -1,0 +1,3 @@
+• Lists can also be given a length in minutes, besides their number of tracks (phone, desktop, web and Rockbox).
+• Smoother joints in road lists over Bluetooth, and a road list goes on after a long stop.
+• The views use far less battery, looking the same.

@@ -1,0 +1,3 @@
+• Lijsten kunnen naast het aantal nummers ook een lengte in minuten krijgen (telefoon, desktop, web en Rockbox).
+• Fijnere overgangen in Onderweg-lijsten via Bluetooth, en de rit gaat verder na een lange stop.
+• De weergaven gebruiken veel minder batterij en zien er hetzelfde uit.

@@ -1,0 +1,3 @@
+• Listor kan också få en längd i minuter, utöver antalet låtar (mobil, dator, webb och Rockbox).
+• Finare övergångar i På väg-listor över Bluetooth, och resan fortsätter efter ett långt stopp.
+• Visningarna drar mycket mindre batteri och ser likadana ut.

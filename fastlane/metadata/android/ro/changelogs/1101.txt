@@ -1,0 +1,3 @@
+• Listele pot avea și o durată în minute, pe lângă numărul de piese (telefon, desktop, web și Rockbox).
+• Treceri mai fine în listele Pe drum prin Bluetooth, iar drumul continuă după o oprire lungă.
+• Vizualizările consumă mult mai puțină baterie și arată la fel.

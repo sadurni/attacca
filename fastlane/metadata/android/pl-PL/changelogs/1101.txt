@@ -1,0 +1,3 @@
+• Listy mogą mieć też długość w minutach, oprócz liczby utworów (telefon, komputer, web i Rockbox).
+• Płynniejsze przejścia w listach W drodze przez Bluetooth, a trasa trwa dalej po długim postoju.
+• Wizualizacje zużywają dużo mniej baterii i wyglądają tak samo.

@@ -1,0 +1,3 @@
+• Listen können neben der Zahl der Titel auch eine Länge in Minuten haben (Handy, Desktop, Web und Rockbox).
+• Feinere Übergänge in Unterwegs-Listen über Bluetooth, und die Fahrt geht nach einem langen Halt weiter.
+• Die Ansichten brauchen viel weniger Akku und sehen gleich aus.

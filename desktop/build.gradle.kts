@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "com.sadurni.attaccaplg"
-version = "1.10.0"
+version = "1.10.1"
 
 kotlin {
     jvmToolchain(17)

@@ -1,0 +1,3 @@
+• Les listes peuvent aussi avoir une durée en minutes, en plus du nombre de morceaux (téléphone, ordinateur, web et Rockbox).
+• Des enchaînements plus fins dans les listes En route en Bluetooth, et la route reprend après un long arrêt.
+• Les visualisations consomment bien moins de batterie, avec le même rendu.

@@ -1,0 +1,3 @@
+• As listas tamén poden ter unha duración en minutos, ademais do número de temas (móbil, escritorio, web e Rockbox).
+• Unións máis finas nas listas En ruta por Bluetooth, e a ruta segue tras unha parada longa.
+• As visualizacións gastan moita menos batería e vense igual.

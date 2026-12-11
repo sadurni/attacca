@@ -1,0 +1,3 @@
+• Les llistes també poden tenir una durada en minuts, a més del nombre de temes (mòbil, escriptori, web i Rockbox).
+• Unions més fines a les llistes En ruta per Bluetooth, i la ruta continua després d'una parada llarga.
+• Les visualitzacions gasten molta menys bateria i es veuen igual.

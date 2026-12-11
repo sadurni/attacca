@@ -1,0 +1,3 @@
+• Listelere parça sayısının yanında dakika cinsinden bir süre de verilebilir (telefon, masaüstü, web ve Rockbox).
+• Bluetooth üzerinden Yolda listelerinde daha ince geçişler; uzun bir moladan sonra yol devam eder.
+• Görselleştirmeler çok daha az pil harcar ve aynı görünür.

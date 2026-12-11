@@ -1,0 +1,3 @@
+• Le liste possono avere anche una durata in minuti, oltre al numero di brani (telefono, desktop, web e Rockbox).
+• Passaggi più fini nelle liste In viaggio via Bluetooth, e il viaggio riprende dopo una lunga sosta.
+• Le visualizzazioni consumano molta meno batteria e hanno lo stesso aspetto.

@@ -1,0 +1,3 @@
+• As listas podem ter também uma duração em minutos, além do número de faixas (celular, computador, web e Rockbox).
+• Transições mais finas nas listas Na estrada por Bluetooth, e a viagem continua depois de uma parada longa.
+• As visualizações gastam muito menos bateria e têm a mesma aparência.
