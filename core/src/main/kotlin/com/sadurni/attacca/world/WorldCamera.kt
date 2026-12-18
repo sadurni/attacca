@@ -35,6 +35,7 @@ class WorldCamera {
     private var lookUp = 0f
     private var bump = 0f
     private var crest = 0f
+    private var floorLift = Float.NaN
 
     // Now and then it goes along beside the traveller, and it turns to look at something passed.
     private var sideYaw = 0f
@@ -289,8 +290,19 @@ class WorldCamera {
             atZ += (tz + 3f - atZ) * inTunnel
             atX += (wayX(atZ) - atX) * inTunnel
         }
-        // Never inside the land.
-        eyeY = max(eyeY, ground(eyeX, eyeZ) + 1.5f)
+        // Never inside the land: over it, rising quickly and coming down slowly (swinging round a sharp
+        // turn, the eye passes over the bank beside the way: no sudden jump up and down with it).
+        // (The highest land a few metres round the eye, so it is over a slope before it reaches it,
+        // rather than pushed up by it at once.)
+        var high = ground(eyeX, eyeZ)
+        for (k in 0 until 6) {
+            val a = k * (PI / 3).toFloat()
+            high = max(high, ground(eyeX + kotlin.math.cos(a) * 5f, eyeZ + kotlin.math.sin(a) * 5f) - 0.6f)
+        }
+        val under = (high + 1.5f - eyeY).coerceAtLeast(0f)
+        if (floorLift.isNaN()) floorLift = under
+        floorLift += (under - floorLift) * (1 - exp(-dtMs / (if (under > floorLift) 160.0 else 1000.0))).toFloat()
+        eyeY += floorLift
         // Over a rise between the eye and the traveller (a crest of the way, a hill's shoulder):
         // up as long as it is there, so the traveller stays in sight.
         var need = 0f

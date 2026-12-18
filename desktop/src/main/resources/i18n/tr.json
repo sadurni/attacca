@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Attacca (telefonda) ve Attacca Desktop müziği aynı şekilde ölçer, bu yüzden bir koleksiyonun yalnızca bir kez ölçülmesi yeterlidir: kitaplığı ölçüldüğü yerde dışa aktarın ve diğer tarafta içe aktarın (Attacca: Ayarlar → Yedekleme). Parçalar müzik klasöründeki yolları ve boyutlarıyla eşleştirilir; gerisini bir sonraki tarama ölçer.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Attacca Desktop onu zaten saklıyor. Albümün klasörüne cover.jpg olarak kaydedilirse (oradaki resmin yerini alır) telefon ve diğer oynatıcılar da görür.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Attacca Desktop onu zaten saklıyor. Albümün klasörüne cover.jpg olarak kaydedilirse telefon ve diğer oynatıcılar da görür.",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Attacca TV, Wii'de Homebrew Channel'dan aynı ev ağında çalışır; adresini ekranda gösterir. Hiçbir şey ağınızın dışına çıkmaz.",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "Attacca kendisi yerleştirir: kapak ve liste solda, gerisi sağda.",
 "Attack": "Atak",
 "Automatic": "Otomatik",
@@ -644,6 +645,7 @@
 "Show O'rama here": "O'rama'yı burada göster",
 "Show the waveform here": "Dalga biçimini burada göster",
 "Show the window": "Pencereyi göster",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "Çalanı bir Wii (Attacca TV) ile televizyonda göster, kumandası oynatıcıyı yönetsin",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "Sağda gösterilir ve Saklanan listeler'de tutulur; Kaydet bunları diğer oynatıcılar için yukarıdaki klasöre de yazar.",
 "Shuffle": "Karışık",
 "Side by side": "Yan yana",
@@ -705,6 +707,7 @@
 "The Great Wall": "Çin Seddi",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "Rockbox eklentisi ve web oluşturucu, aynı kurallarla bu dosyadan (attaccaplg.bpcr2) kendi başlarına zincirli listeler yapar. Dosyayı oynatıcının köküne kopyalayın veya web oluşturucuda açın. Dahil etme listesi şu anki haliyle içine konur.",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "Rockbox eklentisi ve web oluşturucu, aynı kurallarla bu dosyadan (attaccaplg.bpcr2 ya da .bpcr2 ile biten herhangi bir ad: eklenti aralarından seçmenizi sağlar) kendi başlarına zincirli listeler yapar. Dosyayı oynatıcının köküne kopyalayın veya web oluşturucuda açın. Tüm dahil etme listeleri içine konur, oradan seçmek için.",
+"The Wii's address (only if it is not found by itself)": "Wii'nin adresi (yalnızca kendiliğinden bulunamazsa)",
 "The accent colour from the playing track's cover": "Çalan parçanın kapağından vurgu rengi",
 "The accent from the playing track's cover": "Çalan parçanın kapağından vurgu",
 "The background colour": "Arka plan rengi",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "Parça: {0}; ses özellikli: {1}, iki ucu da olan: {2}.",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "Sessizlikleri olmayan: {0} (telefondan getirilen): listeleri uçlardaki sessizliği atlamaz. “Onları ölç” yalnızca bunları bulur, gerisini korur.",
 "{0}, part {1} of {2}": "{0}, bölüm {1} / {2}",
-"… and {0} more": "… ve {0} tane daha"
+"… and {0} more": "… ve {0} tane daha",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "Wii'de Attacca'em'up oyna: her şarkı bir bölüm, canavarları müziğe göre",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "İki oyuncu, her birine bir Wii kumandası (varsa bir tabancanın içinde). Duraklatma yok: oyun şarkıyla birlikte gider. İkisi de düştüğünde şarkı baştan başlar."
 }

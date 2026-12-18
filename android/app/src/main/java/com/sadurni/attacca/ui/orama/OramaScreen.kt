@@ -217,7 +217,7 @@ fun OramaStrip(viewModel: PlayerViewModel, modifier: Modifier, onOpen: () -> Uni
         val tall = maxOf(size.height, minOf(size.width / 2.4f, size.height * 1.5f))
         offset = (tall - size.height) * 0.7f
         diorama.draw(list, size.width, tall, position, now.isPlaying, if (heard) raw else null, t, stripTop = offset, stripHeight = size.height)
-        translate(top = -offset) { paint(list, path, coverImage, measurer) }
+        translate(top = -offset) { paint(list, path, coverImage, measurer, offset, offset + size.height) }
     }
 }
 
@@ -680,16 +680,19 @@ private fun DrawScope.mapBars(wave: FloatArray?, fileMs: Long, fromMs: Long, toM
 }
 
 /** Paints a frame of the diorama through its camera; [cover] is the track's cover, when it has one, [text] for its signs. */
-private fun DrawScope.paint(list: DrawList, path: Path, cover: ImageBitmap?, text: TextMeasurer?) {
+private fun DrawScope.paint(list: DrawList, path: Path, cover: ImageBitmap?, text: TextMeasurer?, top: Float = 0f, bottom: Float = Float.NaN) {
     withTransform({
         translate(list.shiftX, list.shiftY)
         scale(list.zoom, list.zoom, Offset(list.pivotX, list.pivotY))
-    }) { paintShapes(list, path, cover, text) }
+    }) { paintShapes(list, path, cover, text, top, if (bottom.isNaN()) size.height else bottom) }
 }
 
-private fun DrawScope.paintShapes(list: DrawList, path: Path, cover: ImageBitmap?, text: TextMeasurer?) {
+private fun DrawScope.paintShapes(list: DrawList, path: Path, cover: ImageBitmap?, text: TextMeasurer?, top: Float, bottom: Float) {
     val c = list.coords
+    val w = size.width
     for (i in 0 until list.size) {
+        // What is clear or off the screen is not drawn (a third of the shapes, often).
+        if (list.unseen(i, w, top, bottom)) continue
         val s = list.starts[i]
         val n = list.counts[i]
         val color = Color(list.colors[i])
@@ -1009,18 +1012,20 @@ internal fun SongIntro(id: String?, title: String, artist: String?, show: Boolea
     SideEffect { OramaShared.titleShowing.value = visible }
     DisposableEffect(Unit) { onDispose { OramaShared.titleShowing.value = false } }
     if (!visible) return
-    val shadow = Shadow(Color.Black.copy(alpha = 0.75f), Offset(2f, 3f), 14f)
+    val shadow = Shadow(Color.Black.copy(alpha = 0.85f), Offset(2f, 3f), 8f)
     Box(Modifier.fillMaxSize().padding(horizontal = 28.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.graphicsLayer { this.alpha = shown }) {
-            Text(
-                title,
-                style = TextStyle(
-                    color = Color.White, fontSize = 44.sp, lineHeight = 50.sp, shadow = shadow,
-                    fontFamily = androidx.compose.ui.text.font.FontFamily.Cursive, fontWeight = FontWeight.SemiBold,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                ),
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
+            val titleStyle = TextStyle(
+                color = Color.White, fontSize = 44.sp, lineHeight = 50.sp, shadow = shadow,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Cursive, fontWeight = FontWeight.SemiBold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
+            // The same words twice, one on the other: a wide soft shadow, then a close one, so the
+            // letters themselves stand out on a bright or busy picture (nothing behind them).
+            Box(contentAlignment = Alignment.Center) {
+                Text(title, style = titleStyle.copy(shadow = Shadow(Color.Black.copy(alpha = 0.9f), Offset.Zero, 22f)), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, style = titleStyle, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
             artist?.takeIf { it.isNotBlank() }?.let {
                 Text(
                     it.uppercase(),

@@ -62,18 +62,18 @@ internal fun Scene.festiveFront() {
     }
 }
 
-/** Whether the traveller and its companions wear a Santa hat. */
+/** Whether the traveller, its companions and the dogs wear a Santa hat. */
 internal val Scene.festiveHat: Boolean
     get() = festive == Festivity.CHRISTMAS || festive == Festivity.ORTHODOX_CHRISTMAS
 
-/** A Santa hat on a head at [x], [y] of radius [r], its tip falling back. */
-internal fun Scene.santaHat(x: Float, y: Float, r: Float) {
+/** A Santa hat on a head at [x], [y] of radius [r], its tip falling back (behind one facing [dir]). */
+internal fun Scene.santaHat(x: Float, y: Float, r: Float, dir: Float = 1f) {
     val sway = sin(now / 260.0).toFloat() * r * 0.15f
     out.polygon(0xFFD32F2F.toInt())
-    out.point(x - r * 1.0f, y - r * 0.35f); out.point(x + r * 0.95f, y - r * 0.45f)
-    out.point(x - r * 0.4f, y - r * 1.55f); out.point(x - r * 1.5f + sway, y - r * 1.05f)
-    out.circle(0xFFFFFFFF.toInt(), x - r * 1.55f + sway, y - r * 1.0f, r * 0.32f)
-    out.line(0xFFFFFFFF.toInt(), r * 0.45f, x - r * 1.05f, y - r * 0.38f, x + r * 1.0f, y - r * 0.48f)
+    out.point(x - dir * r * 1.0f, y - r * 0.35f); out.point(x + dir * r * 0.95f, y - r * 0.45f)
+    out.point(x - dir * r * 0.4f, y - r * 1.55f); out.point(x - dir * (r * 1.5f - sway), y - r * 1.05f)
+    out.circle(0xFFFFFFFF.toInt(), x - dir * (r * 1.55f - sway), y - r * 1.0f, r * 0.32f)
+    out.line(0xFFFFFFFF.toInt(), r * 0.45f, x - dir * r * 1.05f, y - r * 0.38f, x + dir * r * 1.0f, y - r * 0.48f)
 }
 
 private fun Scene.snow() {

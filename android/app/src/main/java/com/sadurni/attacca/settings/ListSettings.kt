@@ -258,6 +258,8 @@ data class ListChoices(
     val live: LiveChoice = LiveChoice.ANY,
     val profile: String? = null,
     val moods: Set<com.sadurni.attacca.chain.Mood>? = null,
+    /** With [moods]: only songs whose main mood is one of them (not those that only have it second). */
+    val strictMoods: Boolean = false,
     val families: Set<Int>? = null,
     /** Whole albums from this list (a playlist's path) instead of single songs; null: songs. */
     val albumsFrom: String? = null,

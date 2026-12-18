@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">"Attacca'em'up"</string>
+    <color name="icon_background">#FF2A0E12</color>
+    <string name="level_done">Level done: %1$s</string>
+    <string name="level_figures">Monsters: %1$d   Aim: %2$d%%</string>
+    <string name="level_score">Score: %1$d</string>
+    <string name="place_crypt">The crypt</string>
+    <string name="place_street">The street at night</string>
+    <string name="new_year">Happy New Year!</string>
+    <string name="boss">BOSS!</string>
+    <string name="boss_down">BOSS DOWN!</string>
+    <string name="lives_plus">+2 lives</string>
+    <string name="reload">RELOAD!</string>
+    <string name="fell">You fell!</string>
+    <string name="again_soon">The song starts again…</string>
+    <string name="paused">Paused in Attacca</string>
+    <string name="again">Again!</string>
+    <string name="wait_attacca">Looking for Attacca on this phone…</string>
+    <string name="wait_attacca_more">Attacca must be installed and up to date.</string>
+    <string name="wait_play">Choose a list in Attacca and play it:</string>
+    <string name="wait_play_more">each song is a level, its monsters from the music.</string>
+    <string name="plays">Attacca plays:</string>
+    <string name="level_waits">Its level is on its way…</string>
+    <string name="how_to">Tap to shoot. Tap with the gun empty, or with two fingers, to reload.</string>
+    <string name="mode_song">Play: by song</string>
+    <string name="mode_bases">Play: by bases</string>
+    <string name="base_cleared">Base cleared!</string>
+    <string name="pick_way">Shoot an arrow: each way plays another song</string>
+    <string name="base_line">Base %1$d · %2$d to go</string>
+    <string name="way_calmer">Calmer</string>
+    <string name="way_onward">Onward</string>
+    <string name="way_fiercer">Livelier</string>
+    <string name="bases_how">By bases: clear each base, then shoot an arrow; each way plays another song of the list.</string>
+    <string name="life_plus">+1 life</string>
+    <string name="play_on">Tap to play on</string>
+    <string name="how_more">Shake the phone to reload too. Shoot crates, barrels, windows and lamps: some hold a surprise.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Street</string>
+    <string name="world_how">Tap what comes at you to shoot it. Two fingers or a shake: reload.</string>
+    <string name="world_coming">Attacca World is on its way…</string>
+    <string name="way_on">On to another song</string>
+    <string name="hold_on">Hold on!</string>
+    <string name="hold_back">The base holds: the song goes back</string>
+    <string name="world_title" translatable="false">Attacca World</string>
+</resources>

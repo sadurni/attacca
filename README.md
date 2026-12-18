@@ -58,7 +58,7 @@ plays them so one song flows into the next.
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/orama-coast.jpg" width="150" alt="O'rama by the sea">
 </p>
 
-It comes in four parts that measure the same way and share what they measured:
+It comes in five parts that measure the same way and share what they measured:
 
 | Part | What it is | Where |
 |---|---|---|
@@ -66,6 +66,7 @@ It comes in four parts that measure the same way and share what they measured:
 | **Attacca Desktop** | For the PC (Windows, Linux, macOS): plays music as the phone does (crossfades, sound processing), measures a music library, makes chained lists, exports them for the phone and for players, shows O'rama, Attacca World and Art-tacca. Window and command line. | [`desktop/`](desktop) |
 | **Attacca Web** | Chained lists in the browser from a library exported by Attacca Desktop. One HTML file, nothing to install. | [`web/`](web) |
 | **Attacca for Rockbox** | Plugin for Rockbox players: chained lists on the player itself. | [`rockbox/`](rockbox) |
+| **Attacca TV** (prototype) | For a Wii with the Homebrew Channel: what Attacca plays (on the PC, or on the phone through the small Attacca TV app, the only part with network access, home network only), on the TV, in a scene that follows the song, as Attacca O'rama, as Attacca World in 3D or as Art-tacca's painting, or two or three of them side by side; the Wii Remote controls the player. And **Attacca'em'up**, a shooting game for two in which each song is a level, its monsters coming with the music (or, played by bases, the arrow shot at each cleared base choosing the next song), played in the song's own Attacca World through the traveller's eyes, each traveller with its own weapon, or in a street or a crypt; also on the phone itself, for one player, as a small app of its own with no network access. Also a screensaver for Kodi (LibreELEC on a Raspberry Pi) showing O'rama, the World or Art-tacca, alone or side by side. | [`wii/`](wii), [`wii/emup/`](wii/emup), [`kodi/`](kodi), [`android/tv/`](android/tv), [`android/emup/`](android/emup) |
 
 The phone and the PC exchange their libraries (`.attlib`: tags, silences, loudness, analysis, live
 tracks, copies of one song), so a collection is measured once. Attacca Desktop exports a compact library (`.bpcr2`) for the web page
@@ -122,6 +123,8 @@ core/        what both share: analysis, chaining, list making, playlist and exch
              the sound classifier's weights (pure Kotlin, built with each of them)
 web/         Attacca Web (a single HTML file)
 rockbox/     the Rockbox plugin (C, built against the Rockbox source)
+wii/         Attacca TV for the Wii (C, devkitPPC + libogc; prototype); wii/emup: Attacca'em'up
+kodi/        Attacca TV for Kodi on LibreELEC (C++ screensaver, GLES2; prototype)
 fastlane/    store texts, screenshots and the notes of each version (F-Droid reads them; the app
              shows the notes in What's new)
 tools/       export_soundnet.py: makes the sound classifier's weights from the published model

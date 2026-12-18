@@ -303,7 +303,8 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         // The damaged tracks found before, read first: else the collection made at start would be
         // made again as soon as they are read.
         if (app.settings.chain.value.skipDamaged) com.sadurni.attacca.library.DamagedTracks.ensureLoaded()
-        val key = "${folder?.absolutePath}|${app.chainAnalyzer.last.value?.finishedAt}|${app.settings.chain.value.edgeSeconds}|${com.sadurni.attacca.library.IgnoredPaths.all.value.hashCode()}|${com.sadurni.attacca.library.MoodCorrections.version.value}|${if (app.settings.chain.value.skipDamaged) com.sadurni.attacca.library.DamagedTracks.all.value.keys.hashCode() else -1}|${com.sadurni.attacca.library.SameSongs.version}"
+        if (app.settings.chain.value.skipRepaired) com.sadurni.attacca.library.RepairedTracks.ensureLoaded(app.settings.musicFolder)
+        val key = "${folder?.absolutePath}|${app.chainAnalyzer.last.value?.finishedAt}|${app.settings.chain.value.edgeSeconds}|${com.sadurni.attacca.library.IgnoredPaths.all.value.hashCode()}|${com.sadurni.attacca.library.MoodCorrections.version.value}|${if (app.settings.chain.value.skipDamaged) com.sadurni.attacca.library.DamagedTracks.all.value.keys.hashCode() else -1}|${com.sadurni.attacca.library.SameSongs.version}|${if (app.settings.chain.value.skipRepaired) com.sadurni.attacca.library.RepairedTracks.all.value.keys.hashCode() else -1}"
         // The collection of the music folder serves any seed already in it; only a seed outside it
         // (or analysed just now) needs one of its own.
         cached?.let { (k, c) -> if (k == key && extras.all { c.generator.indexOf(it) >= 0 }) return@withContext c }
@@ -319,7 +320,7 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         // How long making it takes, noted on its own (also when made ahead, for no list), and why.
         val prep = if (com.sadurni.attacca.Logs.on) StringBuilder() else null
         if (prep != null) {
-            val names = listOf("folder", "analysis", "edge length", "ignored", "moods given", "damaged", "copies")
+            val names = listOf("folder", "analysis", "edge length", "ignored", "moods given", "damaged", "copies", "repaired")
             val before = lastKey?.split('|')
             val now = key.split('|')
             prep.append(", because: ").append(
@@ -339,10 +340,13 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         val profiles = stepIn(prep, "profiles") { app.chainAnalyzer.knownProfiles(ids, withSounds = false) }
         stepIn(prep, "tags") { TrackSort.warm(ids) }
         val skipDamaged = app.settings.chain.value.skipDamaged
+        val skipRepaired = app.settings.chain.value.skipRepaired
         val analysed = stepIn(prep, "analysed") {
             ids.mapNotNull { id ->
                 // Damaged tracks stay out (unless one is the track a list is made from).
                 if (skipDamaged && id !in extras && com.sadurni.attacca.library.DamagedTracks.isDamaged(id)) return@mapNotNull null
+                // Repaired ones too, when asked.
+                if (skipRepaired && id !in extras && com.sadurni.attacca.library.RepairedTracks.isRepaired(id)) return@mapNotNull null
                 val features = profiles.features[id] ?: return@mapNotNull null
                 val tags = TrackSort.tags(id)
                 Candidate(id, tags.artist, tags.genre, tags.year, features, profiles.edges[id], tags.durationMs)
@@ -664,7 +668,7 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         val g = collection()?.generator ?: return@withContext null
         val liveOut = liveLeftOut(g.candidates.map { it.id }, choices.live)
         withContext(EdgeFeatures.listTaste.asContextElement(app.settings.tasteOf(choices.profile))) {
-            build(g, Kind.WAKE, emptyList(), minutes, 0, inclusionIf(onlyIncludedByDefault()), liveOut, MakeExtra(), choices, 0) { false }
+            build(g, Kind.WAKE, emptyList(), minutes, 0, inclusionIf(onlyIncludedByDefault()), liveOut, MakeExtra(), choices, 0, isCancelled = { false })
         }
     }
 
@@ -753,19 +757,28 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         narrow: ListChoices,
         minutes: Int,
         isCancelled: () -> Boolean,
+        looseAfter: Boolean = true,
     ): List<String>? {
+        // Kept to the moods' main one when so chosen; when that leaves nothing, a second mood counts too.
+        if (looseAfter && narrow.strictMoods && !narrow.moods.isNullOrEmpty()) {
+            val strictly = build(g, kind, seeds, value, count, inclusion, liveOut, extra, narrow, minutes, looseAfter = false, isCancelled = isCancelled)
+            if (!strictly.isNullOrEmpty() || isCancelled()) return strictly
+            return build(g, kind, seeds, value, count, inclusion, liveOut, extra, narrow.copy(strictMoods = false), minutes, looseAfter = false, isCancelled = isCancelled)
+        }
         val spacing = app.settings.chain.value.artistSpacing
         val played = playedLately()
         // The moods and families asked for keep to them (any when none chosen).
         val moods = narrow.moods?.takeIf { it.isNotEmpty() }
+        // (Their main mood only, when so chosen.)
+        val strict = narrow.strictMoods
         val families = narrow.families?.takeIf { it.isNotEmpty() }
-        val base = ChainFilters(excluded = if (liveOut.isEmpty()) played else played.orEmpty() + liveOut, inclusion = inclusion, moods = moods, families = families)
+        val base = ChainFilters(excluded = if (liveOut.isEmpty()) played else played.orEmpty() + liveOut, inclusion = inclusion, moods = moods, strictMoods = strict, families = families)
         madeAlbums = null
         albumNotice = null
         // Whole albums from a list, for the kinds that follow a tone.
         val albumsFrom = narrow.albumsFrom
         if (albumsFrom != null && kind in ALBUM_KINDS) {
-            val pool = albumPool(g, albumsFrom, ChainFilters(inclusion = inclusion, excluded = liveOut.ifEmpty { null }, moods = moods, families = families))
+            val pool = albumPool(g, albumsFrom, ChainFilters(inclusion = inclusion, excluded = liveOut.ifEmpty { null }, moods = moods, strictMoods = strict, families = families))
             if (pool.isEmpty()) {
                 albumNotice = -1
                 return null
@@ -830,7 +843,7 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
             Kind.BRIDGE -> {
                 // Two ends: a bridge; more: a trip with stops, in their order.
                 val stops = seeds.map(g::indexOf)
-                val ends = ChainFilters(inclusion = inclusion, excluded = liveOut.ifEmpty { null }, moods = moods, families = families)
+                val ends = ChainFilters(inclusion = inclusion, excluded = liveOut.ifEmpty { null }, moods = moods, strictMoods = strict, families = families)
                 when {
                     stops.size < 2 || stops.any { it < 0 } -> null
                     stops.size == 2 -> g.bridge(stops[0], stops[1], ends, count, spacing, isCancelled)
@@ -866,7 +879,7 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
             Kind.THIS_HOUR -> {
                 // The tracks heard at this time are the seeds; heard lately or not, the list is like them.
                 val heard = g.indicesOf(seeds)
-                if (heard.isEmpty()) null else g.fromSeeds(heard, ChainFilters(excluded = liveOut.ifEmpty { null }, inclusion = inclusion, moods = moods, families = families), false, false, count, spacing, isCancelled)
+                if (heard.isEmpty()) null else g.fromSeeds(heard, ChainFilters(excluded = liveOut.ifEmpty { null }, inclusion = inclusion, moods = moods, strictMoods = strict, families = families), false, false, count, spacing, isCancelled)
             }
             Kind.SLEEP, Kind.WAKE -> {
                 val minutes = value.coerceAtLeast(MIN_SLEEP_MINUTES)
@@ -879,7 +892,7 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
                     com.sadurni.attacca.library.ListSource.Playlist(UserLists.favorites.absolutePath),
                 ).map { it.mediaId }
                 val heard = if (value > 0) app.listening.playedSince(System.currentTimeMillis() - value * 86_400_000L) else app.listening.everPlayed()
-                g.fromSeeds(g.indicesOf(favorites), ChainFilters(excluded = heard + favorites + liveOut, inclusion = inclusion, moods = moods, families = families), false, false, count, spacing, isCancelled)
+                g.fromSeeds(g.indicesOf(favorites), ChainFilters(excluded = heard + favorites + liveOut, inclusion = inclusion, moods = moods, strictMoods = strict, families = families), false, false, count, spacing, isCancelled)
             }
             Kind.ALBUMS_LIKE -> albumsLike(g, seeds, base, count, isCancelled)
             }

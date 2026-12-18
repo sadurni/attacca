@@ -264,6 +264,7 @@ private fun Scene.dogHead(dog: Dog, k: DogShape, hx: Float, hy: Float, s: Float,
             out.point(hx - dir * hr * 0.4f, hy - hr * 0.6f); out.point(hx - dir * hr * 0.5f, hy - hr * 1.8f); out.point(hx, hy - hr * 0.75f)
         }
     }
+    if (festiveHat) santaHat(hx - dir * hr * 0.1f, hy - hr * 0.25f, hr * 0.95f, dir)
 }
 
 /** Which dog goes by for a number ([seed]). */
@@ -279,6 +280,7 @@ internal fun Scene.genericDog(x: Float, foot: Float, s: Float, dir: Float, strid
     out.rect(fur, x - s * 0.55f, y - s * 0.25f, x + s * 0.5f, y + s * 0.05f)
     out.circle(fur, x + dir * s * 0.6f, y - s * 0.35f, s * 0.2f)
     out.polygon(fur); out.point(x + dir * s * 0.55f, y - s * 0.5f); out.point(x + dir * s * 0.6f, y - s * 0.75f); out.point(x + dir * s * 0.7f, y - s * 0.5f)
+    if (festiveHat) santaHat(x + dir * s * 0.58f, y - s * 0.42f, s * 0.19f, dir)
     out.line(fur, s * 0.08f, x - dir * s * 0.55f, y - s * 0.15f, x - dir * s * 0.8f, y - s * (0.4f + 0.15f * stride))
 }
 
@@ -422,7 +424,8 @@ private fun Scene.drawDog(k: Int, dog: Dog, x: Float, state: Int, s: Float, run:
     touchable(did, x, nearY(x) - s * 0.3f, s * 0.5f)
     val flip = bounce(poked(did), 800)
     val foot = nearY(x) - (flip?.get(0) ?: 0f) * s * 0.9f - jumpLift(x) * 0.7f
-    if (flip != null) out.turn(flip[1], x, foot - s * 0.2f)
+    // On a hill it leans with the ground (a somersault turns it its own way).
+    if (flip != null) out.turn(flip[1], x, foot - s * 0.2f) else groundLean(x, foot, s * 0.6f)
     when (state) {
         // Waiting there: standing still, its tail going.
         DogState.COMING -> dog(dog, x, foot, s, 1f, 0.25f + 0.04f * sin(now / 700.0 + k).toFloat(), run = false)
@@ -431,6 +434,15 @@ private fun Scene.drawDog(k: Int, dog: Dog, x: Float, state: Int, s: Float, run:
         else -> dog(dog, x, foot, s, 1f, if (!playing) 0.25f + 0.05f * sin(now / 650.0 + k * 1.7).toFloat() else if (run) ((now + k * 97L) % 420) / 420f else (beat * 2f + k * 0.25f) % 1f, run)
     }
     out.straight()
+}
+
+/**
+ * Leans what is drawn next with the near ground at [x] over [half] each way, around its feet at
+ * [foot] (a dog going up or down a hill), until [DrawList.straight].
+ */
+internal fun Scene.groundLean(x: Float, foot: Float, half: Float) {
+    val tilt = kotlin.math.atan2(nearY(x + half) - nearY(x - half), 2f * half).coerceIn(-0.45f, 0.45f)
+    if (abs(tilt) > 0.01f) out.turn(tilt, x, foot)
 }
 
 /** Whether one of the four is with the traveller (or about to be) now. */

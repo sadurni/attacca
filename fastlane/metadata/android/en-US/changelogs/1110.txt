@@ -1,0 +1,3 @@
+• Repaired tracks stay marked ✚ and can be left out of the lists Attacca makes.
+• On the road: change the moods, families and drawn route on the way; “only the main mood”; songs played in the last days are left out.
+• O'rama and World: the next song's sign floats on the water, smoother ways and turns, ripples on the water, and less battery.

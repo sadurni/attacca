@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Το επίπεδο ολοκληρώθηκε: %1$s</string>
+    <string name="level_figures">Τέρατα: %1$d   Ευστοχία: %2$d%%</string>
+    <string name="level_score">Πόντοι: %1$d</string>
+    <string name="place_crypt">Η κρύπτη</string>
+    <string name="place_street">Ο δρόμος τη νύχτα</string>
+    <string name="new_year">Καλή χρονιά!</string>
+    <string name="boss">ΑΡΧΗΓΟΣ!</string>
+    <string name="boss_down">Ο ΑΡΧΗΓΟΣ ΕΠΕΣΕ!</string>
+    <string name="lives_plus">+2 ζωές</string>
+    <string name="reload">ΓΕΜΙΣΕ!</string>
+    <string name="fell">Έπεσες!</string>
+    <string name="again_soon">Το τραγούδι ξεκινά ξανά…</string>
+    <string name="paused">Σε παύση στο Attacca</string>
+    <string name="again">Ξανά!</string>
+    <string name="wait_attacca">Αναζήτηση του Attacca σε αυτό το κινητό…</string>
+    <string name="wait_attacca_more">Το Attacca πρέπει να είναι εγκατεστημένο και ενημερωμένο.</string>
+    <string name="wait_play">Διάλεξε μια λίστα στο Attacca και παίξ\' την:</string>
+    <string name="wait_play_more">κάθε τραγούδι είναι ένα επίπεδο, τα τέρατά του βγαίνουν από τη μουσική.</string>
+    <string name="plays">Το Attacca παίζει:</string>
+    <string name="level_waits">Το επίπεδό του έρχεται…</string>
+    <string name="how_to">Άγγιξε για να πυροβολήσεις. Άγγιξε με άδειο όπλο, ή με δύο δάχτυλα, για γέμισμα.</string>
+    <string name="mode_song">Παιχνίδι: ανά τραγούδι</string>
+    <string name="mode_bases">Παιχνίδι: ανά βάση</string>
+    <string name="base_cleared">Η βάση καθάρισε!</string>
+    <string name="pick_way">Πυροβόλησε ένα βέλος: κάθε δρόμος παίζει άλλο τραγούδι</string>
+    <string name="base_line">Βάση %1$d · μένουν %2$d</string>
+    <string name="way_calmer">Πιο ήρεμο</string>
+    <string name="way_onward">Μπροστά</string>
+    <string name="way_fiercer">Πιο ζωηρό</string>
+    <string name="bases_how">Ανά βάση: καθάρισε κάθε βάση και πυροβόλησε ένα βέλος· κάθε δρόμος παίζει άλλο τραγούδι της λίστας.</string>
+    <string name="life_plus">+1 ζωή</string>
+    <string name="play_on">Πάτα για να συνεχίσεις</string>
+    <string name="how_more">Κούνησε το κινητό για να γεμίσεις κι έτσι. Πυροβόλα κιβώτια, βαρέλια, παράθυρα και φανοστάτες: μερικά κρύβουν έκπληξη.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Δρόμος</string>
+    <string name="world_how">Άγγιξε ό,τι έρχεται κατά πάνω σου για να πυροβολήσεις. Δύο δάχτυλα ή τίναγμα: γέμισμα.</string>
+    <string name="world_coming">Το Attacca World έρχεται…</string>
+    <string name="way_on">Σε άλλο τραγούδι</string>
+    <string name="hold_on">Κράτα!</string>
+    <string name="hold_back">Η βάση αντέχει: το τραγούδι γυρίζει πίσω</string>
+</resources>

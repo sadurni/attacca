@@ -103,6 +103,75 @@ fun DamagedSection(folder: String) {
     SwitchRow(stringResource(R.string.damaged_skip), chain.skipDamaged, { on -> settings.updateChain { it.copy(skipDamaged = on) } })
     Hint(stringResource(R.string.damaged_hint))
     if (showList) DamagedListDialog(folder) { showList = false }
+    RepairedRows(folder)
+}
+
+/** The tracks repaired: how many, their list, and whether they stay out of the lists Attacca makes. */
+@Composable
+private fun RepairedRows(folder: String) {
+    val settings = LocalContext.current.app.settings
+    val chain by settings.chain.collectAsStateWithLifecycle()
+    val repaired by com.sadurni.attacca.library.RepairedTracks.all.collectAsStateWithLifecycle()
+    val count = remember(repaired, folder) { com.sadurni.attacca.library.RepairedTracks.under(folder).size }
+    var showList by remember { mutableStateOf(false) }
+    if (count > 0) {
+        Row(Modifier.fillMaxWidth().clickable { showList = true }.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            ActionText(stringResource(R.string.repaired_show, count))
+        }
+    }
+    SwitchRow(stringResource(R.string.repaired_skip), chain.skipRepaired, { on -> settings.updateChain { it.copy(skipRepaired = on) } })
+    Hint(stringResource(R.string.repaired_hint))
+    if (showList) RepairedListDialog(folder) { showList = false }
+}
+
+/** The tracks repaired under [folder], each with how much was left out and a way to unmark it. */
+@Composable
+private fun RepairedListDialog(folder: String, onDismiss: () -> Unit) {
+    val all by com.sadurni.attacca.library.RepairedTracks.all.collectAsStateWithLifecycle()
+    val every = remember(all, folder) { com.sadurni.attacca.library.RepairedTracks.under(folder) }
+    var query by remember { mutableStateOf("") }
+    val list = remember(every, query) {
+        val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (words.isEmpty()) every else every.filter { (path, _) -> val p = path.removePrefix(folder).lowercase(); words.all { it in p } }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.repaired_title)) },
+        text = {
+            if (every.isEmpty()) {
+                Text(stringResource(R.string.repaired_none))
+            } else Column {
+                if (every.size > 3) {
+                    androidx.compose.material3.OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        singleLine = true,
+                        placeholder = { Text(stringResource(R.string.search)) },
+                        leadingIcon = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Search, contentDescription = null) },
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    )
+                }
+                if (list.isEmpty()) Text(stringResource(R.string.search_nothing))
+                LazyColumn(Modifier.heightIn(max = 460.dp)) {
+                    items(list, key = { it.first }) { (path, repair) ->
+                        val file = File(path)
+                        Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                            Text(file.name, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(file.parentFile?.path?.removePrefix(folder.trimEnd('/'))?.trimStart('/').orEmpty(), fontSize = AttaccaType.caption, color = LocalAttaccaColors.current.textGrayed, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                if (repair.cutMs >= 0) stringResource(R.string.repaired_cut, "%.1f".format(repair.cutMs / 1000f)) else stringResource(R.string.repaired_by_copy),
+                                fontSize = AttaccaType.secondary,
+                                color = com.sadurni.attacca.ui.common.RepairedColor,
+                            )
+                            TextButton(onClick = { com.sadurni.attacca.library.RepairedTracks.forget(path) }) { Text(stringResource(R.string.repaired_forget)) }
+                        }
+                        HorizontalDivider()
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
+    )
 }
 
 /** What is wrong with a track, in words. */

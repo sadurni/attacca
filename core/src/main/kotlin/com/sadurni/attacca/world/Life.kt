@@ -18,6 +18,13 @@ import kotlin.math.sin
  */
 class Life(private val land: WorldLand, private val seed: Int) {
 
+    private companion object {
+        /** Where a grazer starts stepping in its round: sin below −0.2. */
+        val WALK_FROM = kotlin.math.asin(0.2)
+        /** How far a step of a four-legged one takes it each second, for each metre of its legs. */
+        const val WALK = 0.85
+    }
+
     private fun hash(i: Int, salt: Int) = Diorama.hash(i * 7919 + seed, salt)
 
     // ---- Rigs ----
@@ -469,6 +476,18 @@ class Life(private val land: WorldLand, private val seed: Int) {
         }
     }
 
+    /**
+     * How much of the phase [theta] (of sin(theta)) was spent stepping, sin below −0.2, from the
+     * start: the grazers' walking, a little in each turn of their slow round of grazing and going on.
+     */
+    private fun walked(theta: Double): Double {
+        val lo = PI + WALK_FROM
+        val len = PI - 2 * WALK_FROM
+        val turns = kotlin.math.floor(theta / (2 * PI))
+        val within = theta - turns * 2 * PI
+        return turns * len + (within - lo).coerceIn(0.0, len)
+    }
+
     private fun herds(tz: Float, t: Double, out: MutableList<Draw>) {
         val every = 70f
         val first = floor((tz - 30f) / every).toInt()
@@ -493,14 +512,17 @@ class Life(private val land: WorldLand, private val seed: Int) {
             for (i in 0 until n) {
                 val a = hash(k * 13 + i, 726) * 6.28f
                 val r = 1.5f + 2.5f * hash(k * 13 + i, 727)
-                // Wandering slowly round where they graze.
-                val drift = (t * 0.03 + i).toFloat()
+                val grazing = sin(t * 0.4 + i * 1.9) > -0.2
+                // Wandering round where they graze. Those on four legs only go on while they step,
+                // as far as their steps take them (no walking on the spot, no sliding while grazing).
+                val drift = if (beast.gait == Gait.QUAD) (walked(t * 0.4 + i * 1.9) / 0.4 * WALK * beast.legH * beast.size / r).toFloat()
+                else (t * 0.03 + i).toFloat()
                 val x = cx + cos(a + drift) * r
                 val zz = z + sin(a + drift) * r
                 var y = land.heightAt(x, zz)
                 val pose = poseOf("beast$k-$i", beast.rig)
-                val grazing = sin(t * 0.4 + i * 1.9) > -0.2
-                var heading = a + drift + PI.toFloat() / 2
+                // Facing the way they go round (their head is ahead along +z of their own).
+                var heading = -(a + drift)
                 if (beast.gait == Gait.WADDLE) {
                     // Penguins waddle.
                     pose.roll[0] = sin(t * 5.0 + i).toFloat() * 0.12f

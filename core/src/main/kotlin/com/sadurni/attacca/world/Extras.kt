@@ -16,6 +16,21 @@ class Billboard(val corners: FloatArray, val kind: Int) {
 }
 
 /**
+ * How the next song's sign is painted, as fits what it stands on: [board] behind, [grain] lines
+ * (0: none), the [edge] round it, the [text] and its [shadow], in a [serif] letter or not.
+ */
+enum class SignFace(val board: Int, val grain: Int, val edge: Int, val text: Int, val shadow: Int, val serif: Boolean) {
+    /** Painted wood (on a post, on a raft). */
+    WOOD(0xFF8A5A34.toInt(), 0xFF7A4E2C.toInt(), 0xFF5A3A22.toInt(), 0xFFFFF4DC.toInt(), 0xFF3A2414.toInt(), true),
+    /** A street sign: blue with a white edge. */
+    STREET(0xFF24507E.toInt(), 0, 0xFFF2F2F2.toInt(), 0xFFFFFFFF.toInt(), 0xFF10243A.toInt(), false),
+    /** On a buoy: white with a red edge, dark letters. */
+    BUOY(0xFFF0ECE2.toInt(), 0, 0xFFD83A2E.toInt(), 0xFF22262C.toInt(), 0xFFB8B4AA.toInt(), false),
+    /** In space: dark, a glowing edge and light letters. */
+    SPACE(0xFF1E1C34.toInt(), 0, 0xFF8AE6FF.toInt(), 0xFFDDF8FF.toInt(), 0xFF0A0A18.toInt(), false),
+}
+
+/**
  * Everything about the way besides the land and the travellers, the same for every screen that
  * draws Attacca World: the places' moving parts, what lives about, the boards with the cover and
  * the next song's sign, the desert's peak pyramid; and what the camera and the light want to know.
@@ -36,6 +51,7 @@ class Extras(private val land: WorldLand, seed: Int) {
 
     private var pyramidRise = 0f
     private val pyramidPose = Props.peakPyramid.pose()
+    private val sparkPose = Props.peakSpark.pose()
 
     /** Rows between boards with the cover. */
     private val coverEvery = 240f
@@ -50,11 +66,69 @@ class Extras(private val land: WorldLand, seed: Int) {
         }.rig()
     }
 
+    /** The next song's sign as it fits where it stands (see [signKind]); its board is always in the same place. */
     private val signRig: Rig by lazy {
+        val world = land.look.world
+        fun c(v: Long) = v.toInt()
         RigBuilder().apply {
             bone(-1, 0f, 0f, 0f) {
-                tube(0f, -0.4f, -0.08f, 0f, 3.1f, -0.08f, 0.09f, 0xFF5A3A22.toInt())
-                box(-1.75f, 1.45f, -0.12f, 1.75f, 2.95f, 0.04f, 0xFF8A5A34.toInt())
+                when (signKind) {
+                    SIGN_STREET -> {
+                        // A street sign: two metal posts, a framed panel and a lamp over it.
+                        val metal = c(0xFF8C9098)
+                        val dark = c(0xFF2C3038)
+                        for (x in floatArrayOf(-1.35f, 1.35f)) {
+                            tube(x, -0.4f, -0.1f, x, 3.05f, -0.1f, 0.07f, metal)
+                            box(x - 0.2f, -0.4f, -0.3f, x + 0.2f, 0.05f, 0.1f, c(0xFF6A6E76))
+                        }
+                        box(-1.8f, 1.38f, -0.15f, 1.8f, 3.02f, 0.03f, dark)
+                        box(-1.5f, 3.05f, -0.12f, 1.5f, 3.13f, 0.3f, dark)
+                        box(-1.4f, 3.0f, 0.18f, 1.4f, 3.05f, 0.27f, Props.glow(if (world == World.NEON) c(0xFFFF5AD8) else c(0xFFFFF4D8)))
+                    }
+                    SIGN_BUOY -> {
+                        // A buoy: a red float, half in the water, with a white band, a small cage
+                        // holding the board and a light on top; under the sea, a chain to the floor.
+                        val dark = c(0xFF34383E)
+                        blob(-1.3f, -0.8f, -1.3f, 1.3f, 0.6f, 1.3f, c(0xFFD83A2E))
+                        blob(-1.36f, 0.02f, -1.36f, 1.36f, 0.3f, 1.36f, c(0xFFF2F0EA))
+                        for (x in floatArrayOf(-0.6f, 0.6f)) for (z in floatArrayOf(-0.5f, 0.4f)) tube(x, 0.45f, z, x * 0.5f, 1.5f, z * 0.3f - 0.04f, 0.06f, dark)
+                        box(-1.75f, 1.45f, -0.12f, 1.75f, 2.95f, 0.04f, c(0xFFE8E4DA))
+                        tube(0f, 2.95f, -0.04f, 0f, 3.25f, -0.04f, 0.05f, dark)
+                        blob(-0.17f, 3.22f, -0.2f, 0.17f, 3.56f, 0.12f, Props.glow(c(0xFFFFD86A)))
+                        if (world == World.REEF) tube(0f, -0.7f, 0f, 0f, -3.6f, 0f, 0.05f, dark)
+                    }
+                    SIGN_RAFT, SIGN_STONE -> {
+                        // A small raft of logs (of black stone on the lava) with the sign on a post.
+                        val log = if (signKind == SIGN_STONE) c(0xFF2E2A28) else c(0xFF7A5232)
+                        val plank = if (signKind == SIGN_STONE) c(0xFF1E1A18) else c(0xFF5E3E24)
+                        for (i in 0 until 5) {
+                            val z = -1.0f + i * 0.5f
+                            tube(-1.6f, 0.05f, z, 1.6f, 0.05f, z, 0.22f, log)
+                        }
+                        box(-1.3f, 0.24f, -1.2f, -1.0f, 0.33f, 1.2f, plank)
+                        box(1.0f, 0.24f, -1.2f, 1.3f, 0.33f, 1.2f, plank)
+                        tube(0f, 0.3f, -0.08f, 0f, 3.1f, -0.08f, 0.09f, plank)
+                        tube(-0.9f, 0.3f, -0.7f, 0f, 1.5f, -0.1f, 0.05f, plank)
+                        tube(0.9f, 0.3f, -0.7f, 0f, 1.5f, -0.1f, 0.05f, plank)
+                        box(-1.75f, 1.45f, -0.12f, 1.75f, 2.95f, 0.04f, if (signKind == SIGN_STONE) c(0xFF5A4038) else c(0xFF8A5A34))
+                    }
+                    SIGN_BEACON -> {
+                        // In space: a panel floating over the ground, its edges and a light under it glowing.
+                        val edge = Props.glow(c(0xFF8AE6FF))
+                        box(-1.8f, 1.4f, -0.14f, 1.8f, 3.0f, 0.03f, c(0xFF2A2740))
+                        tube(-1.85f, 1.37f, -0.05f, 1.85f, 1.37f, -0.05f, 0.05f, edge)
+                        tube(-1.85f, 3.03f, -0.05f, 1.85f, 3.03f, -0.05f, 0.05f, edge)
+                        tube(-1.85f, 1.37f, -0.05f, -1.85f, 3.03f, -0.05f, 0.05f, edge)
+                        tube(1.85f, 1.37f, -0.05f, 1.85f, 3.03f, -0.05f, 0.05f, edge)
+                        tube(0f, 0.85f, -0.05f, 0f, 1.37f, -0.05f, 0.04f, edge)
+                        blob(-0.28f, 0.3f, -0.33f, 0.28f, 0.86f, 0.23f, Props.glow(c(0xFFCFF6FF)))
+                        blob(-0.8f, 0.55f, -0.85f, 0.8f, 0.61f, 0.75f, edge)
+                    }
+                    else -> {
+                        tube(0f, -0.4f, -0.08f, 0f, 3.1f, -0.08f, 0.09f, c(0xFF5A3A22))
+                        box(-1.75f, 1.45f, -0.12f, 1.75f, 2.95f, 0.04f, c(0xFF8A5A34))
+                    }
+                }
             }
         }.rig()
     }
@@ -86,21 +160,82 @@ class Extras(private val land: WorldLand, seed: Int) {
         return true
     }
 
-    /** Where the sign with the next song stands (row, side): before the end, on dry ground by the way. */
+    /**
+     * Where the sign with the next song stands (row, side): before the end, on dry ground by the
+     * way; where the way goes on the water (the iceberg, the canoe), or no dry ground is near, on
+     * the water beside it, floating (see [signKind]).
+     */
     private val signAt: Pair<Float, Float> = run {
         val base = land.endZ - WorldLand.ARRIVE / 2 - 8f
         if (land.endZ == Float.MAX_VALUE) return@run base to 1f
-        var d = 0f
-        while (d <= 60f) {
-            for (side in floatArrayOf(1f, -1f)) {
-                val z = base - d
-                if (dry(z, side * 3.1f) && Places.clearAt(land, land.places, Places.xAt(land, z, side * 3.1f), z, side * 3.1f)) return@run z to side
+        val onWater = land.look.traveller == com.sadurni.attacca.diorama.Traveller.ICEBERG || land.look.traveller == com.sadurni.attacca.diorama.Traveller.CANOE
+        if (!onWater) {
+            var d = 0f
+            while (d <= 60f) {
+                for (side in floatArrayOf(1f, -1f)) {
+                    val z = base - d
+                    if (dry(z, side * 3.1f) && Places.clearAt(land, land.places, Places.xAt(land, z, side * 3.1f), z, side * 3.1f)) return@run z to side
+                }
+                d += 2f
             }
-            d += 2f
+        }
+        for (side in floatArrayOf(1f, -1f)) {
+            if (Places.clearAt(land, land.places, Places.xAt(land, base, side * 3.1f), base, side * 3.1f)) return@run base to side
         }
         base to 1f
     }
     private val signZ = signAt.first
+
+    /**
+     * What the sign stands on: in space a panel floating and glowing; under the sea a buoy; on
+     * dry ground a wooden sign, in the cities a street one; on the water a buoy at sea, a small
+     * raft on rivers and lakes, one of stone on the lava.
+     */
+    private val signKind: Int = run {
+        val world = land.look.world
+        val x = Places.xAt(land, signZ, signAt.second * 3.1f)
+        val wet = land.heightAt(x, signZ) < WorldLand.WATER + 0.3f
+        when {
+            world == World.SPACE -> SIGN_BEACON
+            world == World.REEF -> SIGN_BUOY
+            !wet -> if (world == World.CITY || world == World.NEON) SIGN_STREET else SIGN_WOOD
+            world == World.ICE || world == World.COAST || world == World.CITY || world == World.NEON -> SIGN_BUOY
+            world == World.VOLCANO -> SIGN_STONE
+            else -> SIGN_RAFT
+        }
+    }
+
+    /** How the sign's face is painted (each screen paints it). */
+    val signFace: SignFace get() = when (signKind) {
+        SIGN_STREET -> SignFace.STREET
+        SIGN_BUOY -> SignFace.BUOY
+        SIGN_BEACON -> SignFace.SPACE
+        else -> SignFace.WOOD
+    }
+
+    /** The sign's height now (it floats, it bobs), for the camera to go over it. */
+    private var signY = Float.NaN
+
+    /** Where the sign stands now: on the ground, or floating with the water (or over the ground, in space). */
+    private fun signBase(nowMs: Long): FloatArray {
+        val x = Places.xAt(land, signZ, signAt.second * 3.1f)
+        val ground = land.heightAt(x, signZ)
+        val yaw = land.headingAt(signZ) + PI.toFloat() + signAt.second * 0.45f
+        val t = nowMs / 1000.0
+        var pitch = 0f
+        val y = when (signKind) {
+            SIGN_BEACON -> maxOf(ground, WorldLand.WATER) + 1.1f + 0.2f * sin(t * 1.1).toFloat()
+            SIGN_BUOY, SIGN_RAFT, SIGN_STONE -> {
+                pitch = 0.05f * sin(t * 0.9).toFloat()
+                // Under the sea, held a little over the floor by its chain; elsewhere on the water.
+                if (land.look.world == World.REEF && ground < WorldLand.WATER - 4.5f) ground + 3.3f + 0.12f * sin(t * 0.7).toFloat()
+                else maxOf(ground, WorldLand.WATER - 0.08f) + 0.07f * sin(t * 1.4).toFloat()
+            }
+            else -> ground
+        }
+        signY = y
+        return Mat4.model(x, y, signZ, yaw, pitch)
+    }
 
     /**
      * The figures and boards of this frame with the traveller at row [tz] (way height [ty]);
@@ -127,9 +262,8 @@ class Extras(private val land: WorldLand, seed: Int) {
         }
         // The sign with the next song, before the end.
         if (hasNext && signZ > tz - 20f && signZ < tz + WorldRendererLimits.FAR && land.endZ < Float.MAX_VALUE) {
-            val x = Places.xAt(land, signZ, signAt.second * 3.1f)
-            val base = Mat4.model(x, land.heightAt(x, signZ), signZ, land.headingAt(signZ) + PI.toFloat() + signAt.second * 0.45f)
-            out += Draw(signRig, base, signRig.pose())
+            val base = signBase(nowMs)
+            out += Draw(signRig, base, signPose)
             billboards += Billboard(Places.corners(base, -1.62f, 1.55f, 1.62f, 2.85f, 0.06f), Billboard.NEXT)
         }
         // The desert's peak: a great pyramid rises from the sand beside the way, ahead, and stays
@@ -140,10 +274,22 @@ class Extras(private val land: WorldLand, seed: Int) {
                 val (px, pz) = pyramidSpot(peakZ)
                 val ground = minOf(land.heightAt(px - 18f, pz), land.heightAt(px + 18f, pz), land.heightAt(px, pz - 18f), land.heightAt(px, pz + 18f))
                 val rise = pyramidRise * pyramidRise * (3 - 2 * pyramidRise)
-                out += Draw(Props.peakPyramid, Mat4.model(px, ground - 0.5f - (1 - rise) * 48f, pz, 0.6f, s = 5f), pyramidPose)
+                val base = ground - 0.5f - (1 - rise) * 48f
+                out += Draw(Props.peakPyramid, Mat4.model(px, base, pz, 0.6f, s = 5f), pyramidPose)
+                // A glint on its tip, turned to the camera, twinkling and swelling with the peak.
+                if (rise > 0.6f) {
+                    val tipY = base + 7.1f * 5f
+                    val camX = Places.xAt(land, tz - 8f, 0f)
+                    val face = kotlin.math.atan2(camX - px, (tz - 8f) - pz)
+                    val twinkle = 0.75f + 0.25f * kotlin.math.sin(nowMs / 380.0).toFloat() + 0.12f * kotlin.math.sin(nowMs / 97.0).toFloat()
+                    val size = 9f * ((rise - 0.6f) / 0.4f) * twinkle * (0.8f + 0.4f * peak)
+                    out += Draw(Props.peakSpark, Mat4.model(px, tipY, pz, face, s = size), sparkPose)
+                }
             }
         }
     }
+
+    private val signPose by lazy { signRig.pose() }
 
     private var pyramidAt: Pair<Float, FloatArray>? = null
 
@@ -253,7 +399,8 @@ class Extras(private val land: WorldLand, seed: Int) {
         }
         if (abs(z - signZ) < 3f && land.endZ < Float.MAX_VALUE) {
             val sx = Places.xAt(land, signZ, signAt.second * 3.1f)
-            if (kotlin.math.hypot(x - sx, z - signZ) < 2.6f) top = maxOf(top, land.heightAt(sx, signZ) + 3.2f)
+            val y = if (signY.isNaN()) land.heightAt(sx, signZ) else signY
+            if (kotlin.math.hypot(x - sx, z - signZ) < 2.6f) top = maxOf(top, y + 3.6f)
         }
         return top
     }
@@ -267,5 +414,11 @@ class Extras(private val land: WorldLand, seed: Int) {
     companion object {
         /** Rows from the song's start to row index, for the chunks (kept here for both screens). */
         fun chunkOf(z: Float) = floor(z / LandMesher.CHUNK).toInt()
+        private const val SIGN_WOOD = 0
+        private const val SIGN_STREET = 1
+        private const val SIGN_BUOY = 2
+        private const val SIGN_RAFT = 3
+        private const val SIGN_STONE = 4
+        private const val SIGN_BEACON = 5
     }
 }

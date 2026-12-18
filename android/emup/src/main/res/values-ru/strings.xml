@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Уровень пройден: %1$s</string>
+    <string name="level_figures">Монстры: %1$d   Меткость: %2$d%%</string>
+    <string name="level_score">Очки: %1$d</string>
+    <string name="place_crypt">Склеп</string>
+    <string name="place_street">Ночная улица</string>
+    <string name="new_year">С Новым годом!</string>
+    <string name="boss">БОСС!</string>
+    <string name="boss_down">БОСС ПОВЕРЖЕН!</string>
+    <string name="lives_plus">+2 жизни</string>
+    <string name="reload">ПЕРЕЗАРЯДИ!</string>
+    <string name="fell">Ты пал!</string>
+    <string name="again_soon">Песня начинается заново…</string>
+    <string name="paused">Пауза в Attacca</string>
+    <string name="again">Ещё раз!</string>
+    <string name="wait_attacca">Ищу Attacca на этом телефоне…</string>
+    <string name="wait_attacca_more">Attacca должна быть установлена и обновлена.</string>
+    <string name="wait_play">Выбери список в Attacca и включи его:</string>
+    <string name="wait_play_more">каждая песня — уровень, его монстры рождаются из музыки.</string>
+    <string name="plays">Attacca играет:</string>
+    <string name="level_waits">Уровень уже в пути…</string>
+    <string name="how_to">Нажми, чтобы стрелять. Нажми с пустым оружием или двумя пальцами, чтобы перезарядить.</string>
+    <string name="mode_song">Игра: по песням</string>
+    <string name="mode_bases">Игра: по базам</string>
+    <string name="base_cleared">База зачищена!</string>
+    <string name="pick_way">Выстрели в стрелку: каждый путь включает другую песню</string>
+    <string name="base_line">База %1$d · осталось %2$d</string>
+    <string name="way_calmer">Спокойнее</string>
+    <string name="way_onward">Вперёд</string>
+    <string name="way_fiercer">Живее</string>
+    <string name="bases_how">По базам: зачисти каждую базу, затем выстрели в стрелку; каждый путь включает другую песню из списка.</string>
+    <string name="life_plus">+1 жизнь</string>
+    <string name="play_on">Коснитесь, чтобы продолжить</string>
+    <string name="how_more">Встряхните телефон, чтобы тоже перезарядить. Стреляйте по ящикам, бочкам, окнам и фонарям: в некоторых есть сюрприз.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Улица</string>
+    <string name="world_how">Коснитесь того, что идёт на вас, чтобы выстрелить. Два пальца или встряска: перезарядка.</string>
+    <string name="world_coming">Attacca World уже в пути…</string>
+    <string name="way_on">К другой песне</string>
+    <string name="hold_on">Держись!</string>
+    <string name="hold_back">База держится: песня возвращается назад</string>
+</resources>

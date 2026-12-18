@@ -214,15 +214,19 @@ private fun FoldButton(title: String, summary: String, open: Boolean, onClick: (
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun MusicToInclude(choices: com.sadurni.attacca.settings.ListChoices, onChange: (com.sadurni.attacca.settings.ListChoices) -> Unit) {
+internal fun MusicToInclude(
+    choices: com.sadurni.attacca.settings.ListChoices,
+    folded: Boolean = true,
+    onChange: (com.sadurni.attacca.settings.ListChoices) -> Unit,
+) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    var open by rememberSaveable { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(!folded) }
     val moods = choices.moods.orEmpty()
     val families = choices.families.orEmpty()
     val (_, collection) = rememberCollection(null)
     val names = collection?.generator?.classification?.familyNames.orEmpty()
     val chosen = (moods.map { moodLabel(it) } + families.mapNotNull { names.getOrNull(it)?.let { n -> familyLabel(context, n) } })
-    FoldButton(stringResource(R.string.more_lists_narrow), if (chosen.isEmpty()) stringResource(R.string.more_lists_narrow_hint) else chosen.joinToString(" · "), open) { open = !open }
+    if (folded) FoldButton(stringResource(R.string.more_lists_narrow), if (chosen.isEmpty()) stringResource(R.string.more_lists_narrow_hint) else chosen.joinToString(" · "), open) { open = !open }
     if (!open) return
     Text(stringResource(R.string.filter_moods), fontSize = AttaccaType.secondary)
     androidx.compose.foundation.layout.FlowRow {
@@ -234,6 +238,11 @@ private fun MusicToInclude(choices: com.sadurni.attacca.settings.ListChoices, on
                 modifier = Modifier.padding(end = 4.dp),
             )
         }
+    }
+    // Only songs whose main mood was chosen (off: one with it as its second mood too).
+    if (moods.isNotEmpty()) {
+        com.sadurni.attacca.ui.settings.SwitchRow(stringResource(R.string.more_lists_strict_moods), choices.strictMoods, { onChange(choices.copy(strictMoods = it)) })
+        com.sadurni.attacca.ui.settings.Hint(stringResource(R.string.more_lists_strict_moods_hint))
     }
     if (names.isNotEmpty()) {
         Text(stringResource(R.string.filter_families), fontSize = AttaccaType.secondary)

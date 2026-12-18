@@ -187,7 +187,7 @@ private val SettingsPage.searchTerms: List<Int>
             R.string.section_keep_screen_on, R.string.section_waveform,
         )
         SettingsPage.GESTURES -> emptyList()
-        SettingsPage.LIBRARY -> listOf(R.string.music_folder, R.string.library_scan, R.string.library_stats, R.string.ignored_title, R.string.damaged_title)
+        SettingsPage.LIBRARY -> listOf(R.string.music_folder, R.string.library_scan, R.string.library_stats, R.string.ignored_title, R.string.damaged_title, R.string.repaired_title)
         SettingsPage.CHAINING -> listOf(
             R.string.chain_analysis, R.string.chain_auto, R.string.chain_analyze_now, R.string.chain_silences, R.string.chain_measure_silences,
             R.string.chain_measure_whole, R.string.chain_edge_seconds, R.string.chain_threads, R.string.chain_keep_screen_on,

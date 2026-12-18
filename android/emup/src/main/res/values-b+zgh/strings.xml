@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">ⵉⴽⵎⵍ ⵓⵙⵡⵉⵔ: %1$s</string>
+    <string name="level_figures">ⵉⵡⵖⵣⴰⵏ: %1$d   ⵜⵉⵟⵟ: %2$d%%</string>
+    <string name="level_score">ⵜⵉⵏⵇⵉⴹⵉⵏ: %1$d</string>
+    <string name="place_crypt">ⵜⴰⵖⴰⵔⵜ</string>
+    <string name="place_street">ⴰⵙⵓⵇ ⴳ ⵢⵉⴹ</string>
+    <string name="new_year">ⴰⵙⴳⴳⵯⴰⵙ ⴰⵎⴰⵢⵏⵓ ⵉⵖⵓⴷⴰⵏ!</string>
+    <string name="boss">ⴰⵎⵖⴰⵔ!</string>
+    <string name="boss_down">ⵢⵓⴹⴰ ⵓⵎⵖⴰⵔ!</string>
+    <string name="lives_plus">+2 ⵜⵓⴷⵔⵜ</string>
+    <string name="reload">ⴰⵍⵙ ⴰⵄⵎⵎⵔ!</string>
+    <string name="fell">ⵜⵓⴹⵉⴹ!</string>
+    <string name="again_soon">ⴰⵔ ⵜⵜⴰⵍⵙ ⵜⵉⵣⵍⵉ ⵙⴳ ⵜⴰⵣⵡⴰⵔⵜ…</string>
+    <string name="paused">ⵉⵃⴱⵙ ⴳ Attacca</string>
+    <string name="again">ⵜⵉⴽⴽⵍⵜ ⵢⴰⴹⵏ!</string>
+    <string name="wait_attacca">ⴰⵔ ⵏⵙⵙⵉⵡⵍ ⵅⴼ Attacca ⴳ ⵜⵉⵍⵉⴼⵓⵏ ⴰ…</string>
+    <string name="wait_attacca_more">ⵉⵇⵇⴰⵏ ⴰⴷ ⵜⵉⵍⵉ Attacca ⵜⵜⵓⵙⴱⴷⴷ ⵜⵜⵓⵙⵎⴰⵢⵏⵓ.</string>
+    <string name="wait_play">ⴼⵔⵏ ⵢⴰⵜ ⵜⵍⴳⴰⵎⵜ ⴳ Attacca ⵜⵙⵙⵓⵙⵎⵜ ⵜⵜ:</string>
+    <string name="wait_play_more">ⴽⵓ ⵜⵉⵣⵍⵉ ⴷ ⴰⵙⵡⵉⵔ, ⵉⵡⵖⵣⴰⵏ ⵏⵏⵙ ⵙⴳ ⵓⵥⴰⵡⴰⵏ.</string>
+    <string name="plays">Attacca ⴰⵔ ⵜⵙⵙⵓⵙⵎ:</string>
+    <string name="level_waits">ⴰⵙⵡⵉⵔ ⵏⵏⵙ ⴰⵔ ⴷ ⵢⴰⵜⵜⴰⵢ…</string>
+    <string name="how_to">ⵙⵉⵜ ⴰⴷ ⵜⵙⵙⵓⵜⵜⴳⴷ. ⵙⵉⵜ ⵙ ⵓⵎⵙⵙⵓⵜⵜⴳ ⵉⵅⵡⴰⵏ, ⵏⵖ ⵙ ⵙⵉⵏ ⵉⴹⵓⴹⴰⵏ, ⴰⴷ ⵜⵄⵎⵎⵔⴷ.</string>
+    <string name="mode_song">ⴰⵓⵔⴰⵔ: ⵙ ⵜⵖⵓⵏⵜ</string>
+    <string name="mode_bases">ⴰⵓⵔⴰⵔ: ⵙ ⵜⵉⴱⴰⵣ</string>
+    <string name="base_cleared">ⵜⴰⴱⴰⵣ ⵜⵣⴷⴷⴳ!</string>
+    <string name="pick_way">ⴰⵡⵜ ⵢⴰⵏ ⵓⵏⵛⵛⴰⴱ: ⴽⵓ ⴰⴱⵔⵉⴷ ⵜⴰⵖⵓⵏⵜ ⵢⴰⴹⵏ</string>
+    <string name="base_line">ⵜⴰⴱⴰⵣ %1$d · ⵇⵇⵉⵎⵏ %2$d</string>
+    <string name="way_calmer">ⵉⵃⵍⴰ</string>
+    <string name="way_onward">ⵖⵔ ⴷⴰⵜ</string>
+    <string name="way_fiercer">ⵉⴷⴷⵔ</string>
+    <string name="bases_how">ⵙ ⵜⵉⴱⴰⵣ: ⵣⴷⴷⴳ ⴽⵓ ⵜⴰⴱⴰⵣ, ⵙⴰⴽⴽⵉⵏ ⴰⵡⵜ ⵢⴰⵏ ⵓⵏⵛⵛⴰⴱ; ⴽⵓ ⴰⴱⵔⵉⴷ ⵜⴰⵖⵓⵏⵜ ⵢⴰⴹⵏ ⵙⴳ ⵜⵍⴳⴰⵎⵜ.</string>
+    <string name="life_plus">+1 ⵜⵓⴷⵔⵜ</string>
+    <string name="play_on">ⵙⵙⵏⴹ ⴰⴷ ⵜⴽⵎⵎⵍⴷ</string>
+    <string name="how_more">ⵙⵎⵓⵎⵙ ⵜⵉⵍⵉⴼⵓⵏ ⵉ ⵓⵄⴰⵡⴷ ⵓⵙⵙⵎⵔ ⴰⵡⴷ. ⵜⵜⴰⵡⵜ ⵉⵙⴰⵏⴷⵓⵇⵏ, ⵜⵉⴱⵔⵎⵉⵍⵉⵏ, ⵜⵉⵙⵓⵔⴰⵢ ⴷ ⵜⵉⴼⴰⵡⵉⵏ: ⴽⵔⴰ ⴳⵉⵙⵏ ⵙⵏⵜ ⵜⴰⵙⵓⵔⴼⵉⵏⵜ.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">ⴰⴱⵔⵉⴷ</string>
+    <string name="world_how">ⵙⵉⵜ ⵅ ⵎⴰⴷ ⴷ ⵉⴷⴷⴰⵏ ⵖⵓⵔⴽ ⴰⴷ ⵜ ⵜⴻⵜⵜⴻⵜ. ⵙⵉⵏ ⵉⴹⵓⴹⴰⵏ ⵏⵖ ⴰⵙⵎⵓⵙⵙⵓ: ⴰⵍⵙ ⴰⵄⵎⵎⵔ.</string>
+    <string name="world_coming">Attacca World ⴰⴷ ⴷ ⵢⴰⵙ…</string>
+    <string name="way_on">ⵙ ⵜⵖⵓⵏⵜ ⵢⴰⴹⵏ</string>
+    <string name="hold_on">ⵚⴱⵕ!</string>
+    <string name="hold_back">ⵜⴰⵙⴰⵖⵓⵍⵜ ⵜⵟⵟⴼ: ⵜⵖⵓⵏⵜ ⴰⴷ ⵜⵓⵖⵍ ⵙ ⴷⴼⴼⵉⵔ</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Fase concluída: %1$s</string>
+    <string name="level_figures">Monstros: %1$d   Pontaria: %2$d%%</string>
+    <string name="level_score">Pontos: %1$d</string>
+    <string name="place_crypt">A cripta</string>
+    <string name="place_street">A rua à noite</string>
+    <string name="new_year">Feliz Ano Novo!</string>
+    <string name="boss">CHEFÃO!</string>
+    <string name="boss_down">CHEFÃO DERROTADO!</string>
+    <string name="lives_plus">+2 vidas</string>
+    <string name="reload">RECARREGUE!</string>
+    <string name="fell">Você caiu!</string>
+    <string name="again_soon">A música recomeça…</string>
+    <string name="paused">Pausado no Attacca</string>
+    <string name="again">De novo!</string>
+    <string name="wait_attacca">Procurando o Attacca neste celular…</string>
+    <string name="wait_attacca_more">O Attacca precisa estar instalado e atualizado.</string>
+    <string name="wait_play">Escolha uma lista no Attacca e toque:</string>
+    <string name="wait_play_more">cada música é uma fase, seus monstros vêm da música.</string>
+    <string name="plays">O Attacca toca:</string>
+    <string name="level_waits">A fase está chegando…</string>
+    <string name="how_to">Toque para atirar. Toque com a arma vazia, ou com dois dedos, para recarregar.</string>
+    <string name="mode_song">Jogo: por música</string>
+    <string name="mode_bases">Jogo: por bases</string>
+    <string name="base_cleared">Base limpa!</string>
+    <string name="pick_way">Atire numa seta: cada caminho toca outra música</string>
+    <string name="base_line">Base %1$d · faltam %2$d</string>
+    <string name="way_calmer">Mais calma</string>
+    <string name="way_onward">Em frente</string>
+    <string name="way_fiercer">Mais animada</string>
+    <string name="bases_how">Por bases: limpe cada base e atire numa seta; cada caminho toca outra música da lista.</string>
+    <string name="life_plus">+1 vida</string>
+    <string name="play_on">Toque para continuar</string>
+    <string name="how_more">Sacuda o celular para recarregar também. Atire em caixas, barris, janelas e postes: alguns escondem uma surpresa.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Rua</string>
+    <string name="world_how">Toque no que vem até você para atirar. Dois dedos ou chacoalhar: recarregar.</string>
+    <string name="world_coming">Attacca World está chegando…</string>
+    <string name="way_on">Para outra música</string>
+    <string name="hold_on">Aguente!</string>
+    <string name="hold_back">A base resiste: a música volta</string>
+</resources>

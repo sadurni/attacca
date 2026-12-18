@@ -24,3 +24,16 @@ PLAN.md
 desktop/PLAN.md
 desktop/CLAUDE-old.md
 dev/
+
+# Attacca TV (Wii) build output
+wii/build/
+wii/*.elf
+wii/*.dol
+wii/*.map
+wii/apps/
+wii/channel/build/
+wii/channel/*.elf
+wii/channel/*.dol
+wii/channel/*.map
+wii/channel/*.wad
+wii/channel/tools/__pycache__/

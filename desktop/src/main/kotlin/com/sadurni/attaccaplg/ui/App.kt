@@ -79,10 +79,13 @@ fun main(args: Array<String>) {
         val p = state.player
         fun quit() {
             MediaKeys.stop()
+            TvLink.stop()
             state.close()
             exitApplication()
         }
         LaunchedEffect(Unit) {
+            // Attacca on the TV (a Wii), when set.
+            if (prefs["tv_link"] == "true") startTvLink(state)
             if (prefs["media_keys"] != "false") {
                 MediaKeys.start { action ->
                     when (action) {
@@ -141,6 +144,74 @@ fun main(args: Array<String>) {
             }
         }
     }
+}
+
+/** Starts sending what plays to Attacca TV (see [TvLink]), the Wii Remote's buttons acting on the player. */
+fun startTvLink(state: AppState): Boolean {
+    val p = state.player
+    return TvLink.start(
+        state = {
+            val item = p.current ?: return@start null
+            val tone = state.library?.toneOf(item.path)
+            com.sadurni.attacca.tv.TvProtocol.State(
+                title = item.title.ifBlank { java.io.File(item.path).nameWithoutExtension },
+                artist = item.artist,
+                album = item.album,
+                positionMs = p.positionMs,
+                durationMs = p.durationMs.takeIf { it > 0 } ?: item.durationMs,
+                playing = p.playing,
+                energy = tone?.first ?: -1f,
+                positivity = tone?.second ?: -1f,
+                bpm = tone?.third ?: 0f,
+                mood = state.library?.moodOf(item.path)?.let { moodName(it) }.orEmpty(),
+                favourite = p.isFavorite(item.path),
+                volume = (p.settings.volume * 100).toInt(),
+                place = p.index + 1,
+                count = p.queue.size,
+            )
+        },
+        extra = { state.prefs["tv_address"] },
+        orama = { w, h -> TvOrama.frame(state, w, h) },
+        world = { TvWorldFeed(state).let { feed -> { w: com.sadurni.attacca.tv.TvWorld -> feed.feed(w) } } },
+        art = { com.sadurni.attaccaplg.ui.art.TvArtFeed(state) },
+        // Attacca'em'up: the plan of what plays, as the state counts its position (from the file's start).
+        game = { plans, input ->
+            val item = p.current
+            if (item == null || state.prefs["tv_game"] == "false") null
+            else {
+                val cutEnd = p.cutEndMs.takeIf { it > p.cutStartMs } ?: (p.durationMs.takeIf { it > 0 } ?: item.durationMs)
+                val q = p.queue
+                // Which list: its size, and some of its songs (each list its own levels).
+                val list = q.size * 31L + (0 until minOf(q.size, 64)).sumOf { (q[it * q.size / minOf(q.size, 64)].path.hashCode().toLong() and 0xFFFFFFFFL) * (it + 1) }
+                plans.step(input, item.title.ifBlank { java.io.File(item.path).nameWithoutExtension }, cutEnd - p.cutStartMs, p.cutStartMs, list) {
+                    // The ways on: the songs coming in the queue, and how lively each is.
+                    val at = p.index
+                    (1..com.sadurni.attacca.tv.TvGame.AHEAD).mapNotNull { q.getOrNull(at + it) }.map { s ->
+                        s.title.ifBlank { java.io.File(s.path).nameWithoutExtension } to lookOf(state.library, s).takeIf { it.known }?.energy
+                    }
+                }
+            }
+        },
+        command = { what ->
+            val n = com.sadurni.attacca.tv.TvProtocol.number(what)
+            when (what.substringBefore(' ')) {
+                "toggle" -> p.toggle()
+                "next" -> p.next()
+                "prev" -> p.previous()
+                "volup" -> p.update { it.copy(volume = (it.volume + 0.05f).coerceAtMost(1f)) }
+                "voldown" -> p.update { it.copy(volume = (it.volume - 0.05f).coerceAtLeast(0f)) }
+                "fav" -> p.current?.let { p.toggleFavorite(it.path) }
+                // Attacca'em'up: both players fell, the level (the song) again.
+                "restart" -> if (state.prefs["tv_game"] != "false") {
+                    p.seek(p.cutStartMs)
+                    if (!p.playing) p.toggle()
+                }
+                // By bases: a way on chosen (that song next, now); the base not cleared yet, the song held.
+                "go" -> if (state.prefs["tv_game"] != "false" && n != null) p.goAhead(n.toInt())
+                "hold" -> if (state.prefs["tv_game"] != "false" && n != null) p.seek(p.cutStartMs + n)
+            }
+        },
+    )
 }
 
 /** The window's shortcuts: Ctrl+Space play/pause, Ctrl+→ / ← next / previous, Ctrl+↑ / ↓ volume, Page Up / Down. */

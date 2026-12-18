@@ -24,3 +24,12 @@ Attacca Desktop (libraries, fetched at build time and included in its packages):
 - JSON-java (org.json): Public Domain.
 - The player's icons (desktop/src/main/kotlin/.../ui/PlayerIcons.kt): path data of Material
   Symbols, Copyright Google LLC, Apache License 2.0.
+
+Attacca TV and Attacca'em'up (experimental):
+- The Wii programs (wii/, wii/emup/) are built with devkitPPC and libogc (with libfat, wiiuse,
+  libbte and libasnd), from devkitPro; their own licences apply to the built programs.
+- The Kodi add-ons (kodi/) are built against Kodi 18's add-on headers (GNU General Public License
+  2 or later). Their letters are drawn from DejaVu Sans Mono Bold (Bitstream Vera licence and
+  public domain).
+- The small Attacca TV and Attacca'em'up apps for the phone (android/tv, android/emup) use the same
+  AndroidX and Kotlin libraries as the app: Apache License 2.0.

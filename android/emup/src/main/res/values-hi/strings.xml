@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">स्तर पूरा: %1$s</string>
+    <string name="level_figures">राक्षस: %1$d   निशाना: %2$d%%</string>
+    <string name="level_score">अंक: %1$d</string>
+    <string name="place_crypt">तहख़ाना</string>
+    <string name="place_street">रात की गली</string>
+    <string name="new_year">नया साल मुबारक!</string>
+    <string name="boss">सरदार!</string>
+    <string name="boss_down">सरदार ढेर!</string>
+    <string name="lives_plus">+2 जानें</string>
+    <string name="reload">फिर भरो!</string>
+    <string name="fell">तुम गिर गए!</string>
+    <string name="again_soon">गाना फिर से शुरू होता है…</string>
+    <string name="paused">Attacca में रुका हुआ</string>
+    <string name="again">फिर से!</string>
+    <string name="wait_attacca">इस फ़ोन पर Attacca खोजा जा रहा है…</string>
+    <string name="wait_attacca_more">Attacca इंस्टॉल और अपडेट होना चाहिए।</string>
+    <string name="wait_play">Attacca में एक सूची चुनें और चलाएँ:</string>
+    <string name="wait_play_more">हर गाना एक स्तर है, उसके राक्षस संगीत से आते हैं।</string>
+    <string name="plays">Attacca बजा रहा है:</string>
+    <string name="level_waits">इसका स्तर आ रहा है…</string>
+    <string name="how_to">गोली चलाने के लिए छुएँ। ख़ाली हथियार से, या दो उँगलियों से छूकर फिर भरें।</string>
+    <string name="mode_song">खेल: गाने के हिसाब से</string>
+    <string name="mode_bases">खेल: अड्डे दर अड्डे</string>
+    <string name="base_cleared">अड्डा साफ़!</string>
+    <string name="pick_way">किसी तीर पर गोली चलाओ: हर रास्ता दूसरा गाना बजाता है</string>
+    <string name="base_line">अड्डा %1$d · %2$d बाक़ी</string>
+    <string name="way_calmer">शांत</string>
+    <string name="way_onward">आगे</string>
+    <string name="way_fiercer">जोशीला</string>
+    <string name="bases_how">अड्डे दर अड्डे: हर अड्डा साफ़ करो, फिर किसी तीर पर गोली चलाओ; हर रास्ता सूची का दूसरा गाना बजाता है।</string>
+    <string name="life_plus">+1 जीवन</string>
+    <string name="play_on">जारी रखने के लिए छुएँ</string>
+    <string name="how_more">फ़ोन हिलाकर भी रीलोड करें। बक्सों, ड्रमों, खिड़कियों और लैंपों पर गोली चलाएँ: कुछ में सरप्राइज़ छिपा है।</string>
+    <string name="to_world">World</string>
+    <string name="to_street">गली</string>
+    <string name="world_how">गोली चलाने के लिए जो तुम्हारी ओर आए उसे छुओ। दो उँगलियाँ या हिलाना: फिर से भरो।</string>
+    <string name="world_coming">Attacca World आ रहा है…</string>
+    <string name="way_on">दूसरे गाने की ओर</string>
+    <string name="hold_on">डटे रहो!</string>
+    <string name="hold_back">अड्डा टिका है: गाना पीछे जाता है</string>
+</resources>

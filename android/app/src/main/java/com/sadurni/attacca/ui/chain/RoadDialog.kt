@@ -109,11 +109,11 @@ fun startRoad(
     val road = viewModel.getApplication<android.app.Application>().app.road
     // A new drive: the one under way (another road list) ends first.
     if (road.active) road.stop()
-    road.start(weather, choices.moods, choices.families, along = route, albums = choices.albumsFrom)
+    road.start(weather, choices.moods, choices.families, along = route, albums = choices.albumsFrom, strictMoods = choices.strictMoods)
     val tone = road.nextTone()
     viewModel.makeList(
         ChainLists.Kind.ROAD,
-        choices = viewModel.getApplication<android.app.Application>().app.chainLists.choicesByDefault().copy(moods = choices.moods, families = choices.families, albumsFrom = choices.albumsFrom),
+        choices = viewModel.getApplication<android.app.Application>().app.chainLists.choicesByDefault().copy(moods = choices.moods, strictMoods = choices.strictMoods, families = choices.families, albumsFrom = choices.albumsFrom),
         extra = ChainLists.MakeExtra(energies = List(FIRST_TRACKS) { tone.energy }, positivities = List(FIRST_TRACKS) { tone.positivity }, fidelity = 0.7f),
     )
 }

@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Attacca（手機）和 Attacca Desktop 以相同方式分析音樂，所以一個收藏只需分析一次：在分析過的一方匯出媒體庫，在另一方匯入（Attacca：設定 → 備份）。曲目依其在音樂資料夾中的路徑和大小比對；其餘的由下次掃描分析。",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Attacca Desktop 已經保存了它。以 cover.jpg 儲存到專輯資料夾後（會取代那裡的圖片），手機和其他播放器也看得到。",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Attacca Desktop 已經保存了它。以 cover.jpg 儲存到專輯資料夾後，手機和其他播放器也看得到。",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Attacca TV 透過 Homebrew Channel 在 Wii 上執行，與電腦處於同一家用網路；它會在螢幕上顯示自己的位址。任何資料都不會離開你的網路。",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "由 Attacca 自動排版：封面和清單在左，其餘在右。",
 "Attack": "啟動時間",
 "Automatic": "自動",
@@ -644,6 +645,7 @@
 "Show O'rama here": "在此顯示 O'rama",
 "Show the waveform here": "在此顯示波形",
 "Show the window": "顯示視窗",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "用 Wii（Attacca TV）在電視上顯示正在播放的內容，並用它的遙控器控制播放器",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "顯示在右側並保存在「已儲存的清單」中；「儲存」還會將它們寫入上方的資料夾，供其他播放器使用。",
 "Shuffle": "隨機播放",
 "Side by side": "並排",
@@ -705,6 +707,7 @@
 "The Great Wall": "長城",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "Rockbox 外掛和網頁產生器會用此檔案（attaccaplg.bpcr2）依相同規則自行產生銜接清單。將它複製到播放器根目錄，或在網頁產生器中開啟。包含清單依目前狀態寫入其中。",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "Rockbox 外掛和網頁產生器會用此檔案（attaccaplg.bpcr2，或任何以 .bpcr2 結尾的名稱：外掛可讓你在其中選擇）依相同規則自行產生銜接清單。將它複製到播放器根目錄，或在網頁產生器中開啟。所有包含清單都寫入其中，可在那裡選擇。",
+"The Wii's address (only if it is not found by itself)": "Wii 的位址（僅在無法自動找到時填寫）",
 "The accent colour from the playing track's cover": "取自正在播放曲目封面的強調色",
 "The accent from the playing track's cover": "取自正在播放曲目封面的強調色",
 "The background colour": "背景色",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "{0} 首曲目：有聲音特徵 {1}，兩端邊緣都有 {2}。",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "{0} 首沒有靜音資訊（從手機匯入）：它們的清單不會略過兩端的靜音。「分析它們」只尋找這些，其餘保留。",
 "{0}, part {1} of {2}": "{0}，第 {1} 段，共 {2} 段",
-"… and {0} more": "… 另外 {0} 個"
+"… and {0} more": "… 另外 {0} 個",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "在 Wii 上玩 Attacca'em'up：每首歌一個關卡，怪物隨音樂而來",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "兩名玩家，每人一個 Wii 遙控器（如果有槍型配件就裝進去）。沒有暫停：遊戲隨歌曲進行。兩人都倒下時，歌曲從頭開始。"
 }

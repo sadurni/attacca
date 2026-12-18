@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Level geschafft: %1$s</string>
+    <string name="level_figures">Monster: %1$d   Treffer: %2$d %%</string>
+    <string name="level_score">Punkte: %1$d</string>
+    <string name="place_crypt">Die Gruft</string>
+    <string name="place_street">Die Straße bei Nacht</string>
+    <string name="new_year">Frohes neues Jahr!</string>
+    <string name="boss">BOSS!</string>
+    <string name="boss_down">BOSS BESIEGT!</string>
+    <string name="lives_plus">+2 Leben</string>
+    <string name="reload">NACHLADEN!</string>
+    <string name="fell">Du bist gefallen!</string>
+    <string name="again_soon">Das Lied beginnt von vorn…</string>
+    <string name="paused">Pausiert in Attacca</string>
+    <string name="again">Noch mal!</string>
+    <string name="wait_attacca">Suche Attacca auf diesem Handy…</string>
+    <string name="wait_attacca_more">Attacca muss installiert und aktuell sein.</string>
+    <string name="wait_play">Wähle in Attacca eine Liste und spiele sie ab:</string>
+    <string name="wait_play_more">jedes Lied ist ein Level, seine Monster kommen aus der Musik.</string>
+    <string name="plays">Attacca spielt:</string>
+    <string name="level_waits">Sein Level kommt gleich…</string>
+    <string name="how_to">Tippen zum Schießen. Mit leerer Waffe oder mit zwei Fingern tippen zum Nachladen.</string>
+    <string name="mode_song">Spiel: nach Liedern</string>
+    <string name="mode_bases">Spiel: nach Basen</string>
+    <string name="base_cleared">Basis gesäubert!</string>
+    <string name="pick_way">Schieß auf einen Pfeil: jeder Weg spielt ein anderes Lied</string>
+    <string name="base_line">Basis %1$d · noch %2$d</string>
+    <string name="way_calmer">Ruhiger</string>
+    <string name="way_onward">Weiter</string>
+    <string name="way_fiercer">Lebhafter</string>
+    <string name="bases_how">Nach Basen: säubere jede Basis und schieß dann auf einen Pfeil; jeder Weg spielt ein anderes Lied der Liste.</string>
+    <string name="life_plus">+1 Leben</string>
+    <string name="play_on">Tippen zum Weiterspielen</string>
+    <string name="how_more">Schüttle das Handy, um auch so nachzuladen. Schieß auf Kisten, Fässer, Fenster und Laternen: manche bergen eine Überraschung.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Straße</string>
+    <string name="world_how">Tippe auf das, was auf dich zukommt, um zu schießen. Zwei Finger oder Schütteln: nachladen.</string>
+    <string name="world_coming">Attacca World kommt…</string>
+    <string name="way_on">Zu einem anderen Lied</string>
+    <string name="hold_on">Halte durch!</string>
+    <string name="hold_back">Die Basis hält: das Lied springt zurück</string>
+</resources>

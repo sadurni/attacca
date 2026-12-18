@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Livello superato: %1$s</string>
+    <string name="level_figures">Mostri: %1$d   Mira: %2$d%%</string>
+    <string name="level_score">Punti: %1$d</string>
+    <string name="place_crypt">La cripta</string>
+    <string name="place_street">La strada di notte</string>
+    <string name="new_year">Buon anno!</string>
+    <string name="boss">BOSS!</string>
+    <string name="boss_down">BOSS ABBATTUTO!</string>
+    <string name="lives_plus">+2 vite</string>
+    <string name="reload">RICARICA!</string>
+    <string name="fell">Sei caduto!</string>
+    <string name="again_soon">La canzone ricomincia…</string>
+    <string name="paused">In pausa in Attacca</string>
+    <string name="again">Ancora!</string>
+    <string name="wait_attacca">Cerco Attacca su questo telefono…</string>
+    <string name="wait_attacca_more">Attacca deve essere installata e aggiornata.</string>
+    <string name="wait_play">Scegli una lista in Attacca e avviala:</string>
+    <string name="wait_play_more">ogni canzone è un livello, i suoi mostri vengono dalla musica.</string>
+    <string name="plays">Attacca suona:</string>
+    <string name="level_waits">Il suo livello sta arrivando…</string>
+    <string name="how_to">Tocca per sparare. Tocca con l\'arma scarica, o con due dita, per ricaricare.</string>
+    <string name="mode_song">Gioco: per canzone</string>
+    <string name="mode_bases">Gioco: per basi</string>
+    <string name="base_cleared">Base ripulita!</string>
+    <string name="pick_way">Spara a una freccia: ogni via suona un\'altra canzone</string>
+    <string name="base_line">Base %1$d · ne mancano %2$d</string>
+    <string name="way_calmer">Più calma</string>
+    <string name="way_onward">Avanti</string>
+    <string name="way_fiercer">Più vivace</string>
+    <string name="bases_how">Per basi: ripulisci ogni base, poi spara a una freccia; ogni via suona un\'altra canzone della lista.</string>
+    <string name="life_plus">+1 vita</string>
+    <string name="play_on">Tocca per continuare</string>
+    <string name="how_more">Scuoti il telefono per ricaricare anche così. Spara a casse, barili, finestre e lampioni: alcuni nascondono una sorpresa.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Strada</string>
+    <string name="world_how">Tocca ciò che ti viene contro per sparargli. Due dita o una scossa: ricarica.</string>
+    <string name="world_coming">Attacca World sta arrivando…</string>
+    <string name="way_on">A un’altra canzone</string>
+    <string name="hold_on">Resisti!</string>
+    <string name="hold_back">La base resiste: la canzone torna indietro</string>
+</resources>

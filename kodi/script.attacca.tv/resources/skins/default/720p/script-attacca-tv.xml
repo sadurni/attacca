@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Attacca TV's remote window (720p; Kodi scales it). The labels are set from resources/lib/window.py. -->
+<window>
+  <controls>
+    <control type="image">
+      <left>0</left><top>0</top><width>1280</width><height>720</height>
+      <texture>fanart.jpg</texture>
+      <colordiffuse>FF9A9A9A</colordiffuse>
+    </control>
+    <control type="label" id="300">
+      <left>40</left><top>24</top><width>1200</width><height>40</height>
+      <font>font30_title</font>
+      <textcolor>FFFFFFFF</textcolor>
+      <shadowcolor>A0000000</shadowcolor>
+    </control>
+    <control type="label" id="302">
+      <left>40</left><top>70</top><width>1200</width><height>30</height>
+      <font>font13</font>
+      <textcolor>FFF0F0F0</textcolor>
+      <shadowcolor>A0000000</shadowcolor>
+    </control>
+    <!-- The song's words, a moment after a button or when the song changes. -->
+    <control type="group" id="100">
+      <visible>true</visible>
+      <control type="image">
+        <left>36</left><top>500</top><width>1208</width><height>176</height>
+        <texture border="22">white.png</texture>
+        <colordiffuse>DBFFFFFF</colordiffuse>
+      </control>
+      <control type="label" id="101">
+        <left>78</left><top>514</top><width>1124</width><height>48</height>
+        <font>font30_title</font>
+        <textcolor>FF292E38</textcolor>
+      </control>
+      <control type="label" id="102">
+        <left>78</left><top>562</top><width>1124</width><height>32</height>
+        <font>font13</font>
+        <textcolor>FF616B7A</textcolor>
+      </control>
+      <control type="image" id="105">
+        <left>78</left><top>606</top><width>1124</width><height>12</height>
+        <texture border="6">white.png</texture>
+        <colordiffuse>FFD9E0EB</colordiffuse>
+      </control>
+      <control type="image" id="106">
+        <left>78</left><top>606</top><width>1</width><height>12</height>
+        <texture border="6">white.png</texture>
+        <colordiffuse>FF33BDED</colordiffuse>
+      </control>
+      <control type="label" id="103">
+        <left>78</left><top>626</top><width>560</width><height>30</height>
+        <font>font12</font>
+        <textcolor>FF616B7A</textcolor>
+      </control>
+      <control type="label" id="104">
+        <left>642</left><top>626</top><width>560</width><height>30</height>
+        <font>font12</font>
+        <align>right</align>
+        <textcolor>FF616B7A</textcolor>
+      </control>
+    </control>
+    <!-- What a button did. -->
+    <control type="group" id="200">
+      <visible>false</visible>
+      <control type="image">
+        <left>440</left><top>120</top><width>400</width><height>64</height>
+        <texture border="22">white.png</texture>
+        <colordiffuse>E633BDED</colordiffuse>
+      </control>
+      <control type="label" id="201">
+        <left>440</left><top>120</top><width>400</width><height>64</height>
+        <font>font30_title</font>
+        <align>center</align><aligny>center</aligny>
+        <textcolor>FFFFFFFF</textcolor>
+      </control>
+    </control>
+    <control type="label" id="301">
+      <left>40</left><top>684</top><width>1200</width><height>28</height>
+      <font>font12</font>
+      <align>center</align>
+      <textcolor>FFFFFFFF</textcolor>
+      <shadowcolor>A0000000</shadowcolor>
+    </control>
+  </controls>
+</window>

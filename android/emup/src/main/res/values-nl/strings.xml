@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Level gehaald: %1$s</string>
+    <string name="level_figures">Monsters: %1$d   Raak: %2$d%%</string>
+    <string name="level_score">Score: %1$d</string>
+    <string name="place_crypt">De crypte</string>
+    <string name="place_street">De straat bij nacht</string>
+    <string name="new_year">Gelukkig nieuwjaar!</string>
+    <string name="boss">BAAS!</string>
+    <string name="boss_down">BAAS VERSLAGEN!</string>
+    <string name="lives_plus">+2 levens</string>
+    <string name="reload">HERLADEN!</string>
+    <string name="fell">Je bent gevallen!</string>
+    <string name="again_soon">Het nummer begint opnieuw…</string>
+    <string name="paused">Gepauzeerd in Attacca</string>
+    <string name="again">Nog een keer!</string>
+    <string name="wait_attacca">Attacca zoeken op deze telefoon…</string>
+    <string name="wait_attacca_more">Attacca moet geïnstalleerd en bijgewerkt zijn.</string>
+    <string name="wait_play">Kies een lijst in Attacca en speel hem af:</string>
+    <string name="wait_play_more">elk nummer is een level, de monsters komen uit de muziek.</string>
+    <string name="plays">Attacca speelt:</string>
+    <string name="level_waits">Het level komt eraan…</string>
+    <string name="how_to">Tik om te schieten. Tik met een leeg wapen, of met twee vingers, om te herladen.</string>
+    <string name="mode_song">Spel: per nummer</string>
+    <string name="mode_bases">Spel: per basis</string>
+    <string name="base_cleared">Basis vrij!</string>
+    <string name="pick_way">Schiet op een pijl: elke weg speelt een ander nummer</string>
+    <string name="base_line">Basis %1$d · nog %2$d</string>
+    <string name="way_calmer">Rustiger</string>
+    <string name="way_onward">Verder</string>
+    <string name="way_fiercer">Levendiger</string>
+    <string name="bases_how">Per basis: maak elke basis vrij en schiet dan op een pijl; elke weg speelt een ander nummer van de lijst.</string>
+    <string name="life_plus">+1 leven</string>
+    <string name="play_on">Tik om verder te spelen</string>
+    <string name="how_more">Schud de telefoon om ook zo te herladen. Schiet op kratten, vaten, ramen en lantaarns: sommige verbergen een verrassing.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Straat</string>
+    <string name="world_how">Tik op wat op je afkomt om te schieten. Twee vingers of schudden: herladen.</string>
+    <string name="world_coming">Attacca World komt eraan…</string>
+    <string name="way_on">Naar een ander nummer</string>
+    <string name="hold_on">Hou vol!</string>
+    <string name="hold_back">De basis houdt stand: het nummer gaat terug</string>
+</resources>

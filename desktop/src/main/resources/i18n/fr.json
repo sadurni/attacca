@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Attacca (sur le téléphone) et Attacca Desktop mesurent la musique de la même façon : une collection n’a donc besoin d’être mesurée qu’une fois. Exportez la bibliothèque là où elle a été mesurée et importez-la de l’autre côté (Attacca : Paramètres → Sauvegarde). Les pistes sont associées par leur chemin dans le dossier de musique et leur taille ; le reste est mesuré à la prochaine analyse.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Attacca Desktop la garde déjà. Enregistrée comme cover.jpg dans le dossier de l'album (elle prend la place de l'image qui s'y trouve), le téléphone et les autres baladeurs la voient aussi.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Attacca Desktop la garde déjà. Enregistrée comme cover.jpg dans le dossier de l'album, le téléphone et les autres baladeurs la voient aussi.",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Attacca TV tourne sur la Wii depuis le Homebrew Channel, sur le même réseau domestique ; il affiche son adresse à l'écran. Rien ne quitte votre réseau.",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "Attacca la dispose tout seul : la pochette et la liste à gauche, le reste à droite.",
 "Attack": "Attaque",
 "Automatic": "Automatiques",
@@ -644,6 +645,7 @@
 "Show O'rama here": "Afficher O'rama ici",
 "Show the waveform here": "Afficher la forme d’onde ici",
 "Show the window": "Afficher la fenêtre",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "Afficher ce qui joue sur la télé avec une Wii (Attacca TV), sa télécommande pilotant le lecteur",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "Affichées à droite et gardées dans Listes gardées ; Enregistrer les écrit aussi dans le dossier ci-dessus, pour d’autres lecteurs.",
 "Shuffle": "Aléatoire",
 "Side by side": "Côte à côte",
@@ -705,6 +707,7 @@
 "The Great Wall": "Grande Muraille",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "Le plugin Rockbox et le générateur web créent eux-mêmes des listes enchaînées à partir de ce fichier (attaccaplg.bpcr2), avec les mêmes règles. Copiez-le à la racine du baladeur, ou ouvrez-le dans le générateur web. La liste d’inclusion y est incluse telle qu’elle est maintenant.",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "Le plugin Rockbox et le générateur web créent eux-mêmes des listes enchaînées à partir de ce fichier (attaccaplg.bpcr2, ou tout nom finissant par .bpcr2 : le plugin permet de choisir parmi eux), avec les mêmes règles. Copiez-le à la racine du baladeur, ou ouvrez-le dans le générateur web. Toutes les listes d’inclusion y sont, pour choisir là-bas.",
+"The Wii's address (only if it is not found by itself)": "L'adresse de la Wii (seulement si elle n'est pas trouvée toute seule)",
 "The accent colour from the playing track's cover": "La couleur d’accent de la pochette de la piste en cours",
 "The accent from the playing track's cover": "L’accent de la pochette de la piste en cours",
 "The background colour": "La couleur d’arrière-plan",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "{0} pistes : {1} avec caractéristiques du son, {2} avec les deux bords.",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "{0} sans leurs silences (venues du téléphone) : leurs listes ne sautent pas le silence aux extrémités. « Les mesurer » ne cherche que cela et garde le reste.",
 "{0}, part {1} of {2}": "{0}, partie {1} sur {2}",
-"… and {0} more": "… et {0} de plus"
+"… and {0} more": "… et {0} de plus",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "Jouer à Attacca'em'up sur la Wii : chaque chanson un niveau, ses monstres selon la musique",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "Deux joueurs, une télécommande Wii chacun (dans un pistolet, si vous en avez un). Pas de pause : le jeu suit la chanson. Quand les deux joueurs tombent, la chanson recommence."
 }

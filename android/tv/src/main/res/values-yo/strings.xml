@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Ó ń fi ohun tí Attacca ń dún hàn lórí TV, nípasẹ̀ Wii tí Attacca TV ń ṣiṣẹ́ lórí rẹ̀, nínú ìran tó ń tẹ̀lé orin náà; Wii Remote ń darí orin.</string>
+    <string name="show_on_tv">Fi hàn lórí TV</string>
+    <string name="attacca_connected">Attacca: ti so pọ̀</string>
+    <string name="attacca_missing">Attacca: a kò rí i (ó gbọ́dọ̀ wà ní fífi sórí ẹ̀rọ; mú nǹkan dún nínú rẹ̀)</string>
+    <string name="tv_found">TV: a rí i ní %1$s</string>
+    <string name="tv_looking">TV: à ń wá a lórí nẹ́tíwọ̀ọ̀kì ilé rẹ…</string>
+    <string name="now_playing">Ń dún: %1$s</string>
+    <string name="address">Àdírẹ́sì Wii (bí a kò bá rí i fúnra rẹ̀ nìkan)</string>
+    <string name="on_the_wii">Lórí Wii: ṣí Attacca TV láti Homebrew Channel, lórí nẹ́tíwọ̀ọ̀kì ilé kan náà. Ó ń fi àdírẹ́sì rẹ̀ hàn nígbà tó ń dúró.</string>
+    <string name="privacy">Attacca fúnra rẹ̀ kò ní ààyè sí íntánẹ́ẹ̀tì. Áàpù kékeré yìí nìkan ni apá tó ní ààyè sí nẹ́tíwọ̀ọ̀kì, ó sì ń bá nẹ́tíwọ̀ọ̀kì ilé rẹ nìkan sọ̀rọ̀: ó ń fi ránṣẹ́ sí àwọn àdírẹ́sì àdáni (192.168…, 10…, 172.16–31…) nìkan, ó sì ń tẹ́tí sí wọn nìkan.</string>
+    <string name="channel_name">Ìsopọ̀ pẹ̀lú TV</string>
+    <string name="notification_text">Ń fi ohun tí Attacca ń dún hàn lórí TV</string>
+    <string name="stop">Dúró</string>
+    <string name="game">Ṣe Attacca\'em\'up lórí Wii</string>
+    <string name="game_hint">Eré ìyìnbọn fún ènìyàn méjì: orin kọ̀ọ̀kan jẹ́ ìpele kan, nínú Attacca World tirẹ̀ tàbí ní òpópónà, àwọn ẹ̀mí èṣù rẹ̀ láti inú orin. + lórí Wii Remote dá a dúró pẹ̀lú orin; nígbà tí àwọn òṣèré méjèèjì bá ṣubú, orin náà tún bẹ̀rẹ̀.</string>
+</resources>

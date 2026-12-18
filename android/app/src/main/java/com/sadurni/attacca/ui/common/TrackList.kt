@@ -193,12 +193,32 @@ val DamagedColor = androidx.compose.ui.graphics.Color(0xFFE5484D)
 fun DamagedMark(path: String, modifier: Modifier = Modifier) {
     if (path.contains("://")) return
     val all by com.sadurni.attacca.library.DamagedTracks.all.collectAsStateWithLifecycle()
-    if (path !in all) return
+    if (path !in all) {
+        RepairedMark(path, modifier)
+        return
+    }
     val description = stringResource(R.string.damaged_mark)
     Text(
         "⚠",
         color = DamagedColor,
         fontSize = 15.sp,
+        modifier = modifier.padding(end = 4.dp).semantics { contentDescription = description },
+    )
+}
+
+/** The colour of the repaired-track mark. */
+val RepairedColor = androidx.compose.ui.graphics.Color(0xFFE0A040)
+
+/** A mark in front of a track repaired (see [com.sadurni.attacca.library.RepairedTracks]): it may jump where sound was left out. */
+@Composable
+fun RepairedMark(path: String, modifier: Modifier = Modifier) {
+    val all by com.sadurni.attacca.library.RepairedTracks.all.collectAsStateWithLifecycle()
+    if (path !in all) return
+    val description = stringResource(R.string.repaired_mark)
+    Text(
+        "✚",
+        color = RepairedColor,
+        fontSize = 13.sp,
         modifier = modifier.padding(end = 4.dp).semantics { contentDescription = description },
     )
 }

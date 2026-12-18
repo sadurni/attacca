@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">اكتمل المستوى: %1$s</string>
+    <string name="level_figures">الوحوش: %1$d   الدقة: %2$d%%</string>
+    <string name="level_score">النقاط: %1$d</string>
+    <string name="place_crypt">القبو</string>
+    <string name="place_street">الشارع ليلاً</string>
+    <string name="new_year">سنة سعيدة!</string>
+    <string name="boss">الزعيم!</string>
+    <string name="boss_down">سقط الزعيم!</string>
+    <string name="lives_plus">+2 أرواح</string>
+    <string name="reload">أعد التعبئة!</string>
+    <string name="fell">لقد سقطت!</string>
+    <string name="again_soon">الأغنية تبدأ من جديد…</string>
+    <string name="paused">متوقف مؤقتًا في Attacca</string>
+    <string name="again">مرة أخرى!</string>
+    <string name="wait_attacca">جارٍ البحث عن Attacca على هذا الهاتف…</string>
+    <string name="wait_attacca_more">يجب أن يكون Attacca مثبتًا ومحدّثًا.</string>
+    <string name="wait_play">اختر قائمة في Attacca وشغّلها:</string>
+    <string name="wait_play_more">كل أغنية مستوى، ووحوشها تأتي من الموسيقى.</string>
+    <string name="plays">يعزف Attacca:</string>
+    <string name="level_waits">مستواها في الطريق…</string>
+    <string name="how_to">المس لإطلاق النار. المس والسلاح فارغ، أو بإصبعين، لإعادة التعبئة.</string>
+    <string name="mode_song">اللعب: أغنية أغنية</string>
+    <string name="mode_bases">اللعب: قاعدة قاعدة</string>
+    <string name="base_cleared">تم تطهير القاعدة!</string>
+    <string name="pick_way">أطلق على سهم: كل طريق يشغّل أغنية أخرى</string>
+    <string name="base_line">القاعدة %1$d · بقي %2$d</string>
+    <string name="way_calmer">أهدأ</string>
+    <string name="way_onward">إلى الأمام</string>
+    <string name="way_fiercer">أكثر حيوية</string>
+    <string name="bases_how">قاعدة قاعدة: طهّر كل قاعدة ثم أطلق على سهم؛ كل طريق يشغّل أغنية أخرى من القائمة.</string>
+    <string name="life_plus">+1 حياة</string>
+    <string name="play_on">المس للمتابعة</string>
+    <string name="how_more">هزّ الهاتف لإعادة التعبئة أيضًا. أطلق النار على الصناديق والبراميل والنوافذ والمصابيح: بعضها يخفي مفاجأة.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">الشارع</string>
+    <string name="world_how">المس ما يهجم عليك لتطلق النار. إصبعان أو هزّة: إعادة التذخير.</string>
+    <string name="world_coming">Attacca World في الطريق…</string>
+    <string name="way_on">إلى أغنية أخرى</string>
+    <string name="hold_on">اصمد!</string>
+    <string name="hold_back">القاعدة صامدة: الأغنية تعود إلى الوراء</string>
+</resources>

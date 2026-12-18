@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Maila gaindituta: %1$s</string>
+    <string name="level_figures">Munstroak: %1$d   Punteria: %2$d%%</string>
+    <string name="level_score">Puntuak: %1$d</string>
+    <string name="place_crypt">Kripta</string>
+    <string name="place_street">Kalea gauez</string>
+    <string name="new_year">Urte berri on!</string>
+    <string name="boss">BURUZAGIA!</string>
+    <string name="boss_down">BURUZAGIA BOTA DUZU!</string>
+    <string name="lives_plus">+2 bizitza</string>
+    <string name="reload">KARGATU!</string>
+    <string name="fell">Erori zara!</string>
+    <string name="again_soon">Abestia berriro hasten da…</string>
+    <string name="paused">Attaccan pausan</string>
+    <string name="again">Berriro!</string>
+    <string name="wait_attacca">Attacca bilatzen mugikor honetan…</string>
+    <string name="wait_attacca_more">Attacca instalatuta eta eguneratuta egon behar da.</string>
+    <string name="wait_play">Aukeratu zerrenda bat Attaccan eta jarri:</string>
+    <string name="wait_play_more">abesti bakoitza maila bat da, bere munstroak musikatik datoz.</string>
+    <string name="plays">Attaccak jotzen du:</string>
+    <string name="level_waits">Bere maila bidean da…</string>
+    <string name="how_to">Ukitu tiro egiteko. Ukitu arma hutsik dagoela, edo bi hatzekin, kargatzeko.</string>
+    <string name="mode_song">Jokoa: abestika</string>
+    <string name="mode_bases">Jokoa: basez base</string>
+    <string name="base_cleared">Basea garbi!</string>
+    <string name="pick_way">Tiro egin gezi bati: bide bakoitzak beste abesti bat jartzen du</string>
+    <string name="base_line">%1$d. basea · %2$d falta</string>
+    <string name="way_calmer">Lasaiagoa</string>
+    <string name="way_onward">Aurrera</string>
+    <string name="way_fiercer">Biziagoa</string>
+    <string name="bases_how">Basez base: garbitu base bakoitza eta egin tiro gezi bati; bide bakoitzak zerrendako beste abesti bat jartzen du.</string>
+    <string name="life_plus">+1 bizitza</string>
+    <string name="play_on">Ukitu jarraitzeko</string>
+    <string name="how_more">Astindu mugikorra kargatzeko ere. Tiro egin kutxei, upelei, leihoei eta farolei: batzuek ezustekoa dute.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Kalea</string>
+    <string name="world_how">Ukitu zuregana datorrena tiro egiteko. Bi hatz edo astinduta: kargatu.</string>
+    <string name="world_coming">Attacca World badator…</string>
+    <string name="way_on">Beste abesti batera</string>
+    <string name="hold_on">Eutsi!</string>
+    <string name="hold_back">Baseak eusten dio: abestia atzera doa</string>
+</resources>

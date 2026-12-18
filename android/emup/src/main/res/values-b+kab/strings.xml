@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Aswir yemmed: %1$s</string>
+    <string name="level_figures">Iwaɣzen: %1$d   Tiṭ: %2$d%%</string>
+    <string name="level_score">Agmuḍ: %1$d</string>
+    <string name="place_crypt">Taɣerɣert</string>
+    <string name="place_street">Abrid deg yiḍ</string>
+    <string name="new_year">Aseggas amaynut ameggaz!</string>
+    <string name="boss">ACAWEC!</string>
+    <string name="boss_down">ACAWEC YEΓLI!</string>
+    <string name="lives_plus">+2 n tudert</string>
+    <string name="reload">ALES ASEČČER!</string>
+    <string name="fell">Teɣliḍ!</string>
+    <string name="again_soon">Taɣect ad tales seg tazwara…</string>
+    <string name="paused">Yeḥbes deg Attacca</string>
+    <string name="again">Tikkelt nniḍen!</string>
+    <string name="wait_attacca">Anadi ɣef Attacca deg tiliγri-a…</string>
+    <string name="wait_attacca_more">Attacca ilaq ad tili tettwasbedd, tettwaleqqem.</string>
+    <string name="wait_play">Fren tabdart deg Attacca, tesliḍ-as:</string>
+    <string name="wait_play_more">yal taɣect d aswir, iwaɣzen-is seg uẓawan.</string>
+    <string name="plays">Attacca tecna:</string>
+    <string name="level_waits">Aswir-is ad d-yas…</string>
+    <string name="how_to">Sit akken ad tesseɣliḍ. Sit s ujenwi ilem, neɣ s sin yiḍudan, akken ad t-teččareḍ.</string>
+    <string name="mode_song">Urar: s tezlit</string>
+    <string name="mode_bases">Urar: s tibaz</string>
+    <string name="base_cleared">Tabaz tettwasfeḍ!</string>
+    <string name="pick_way">Ewwet aneccab: yal abrid ad d-isuffeɣ tizlit nniḍen</string>
+    <string name="base_line">Tabaz %1$d · qqimen %2$d</string>
+    <string name="way_calmer">Ifessasen</string>
+    <string name="way_onward">Ɣer zdat</string>
+    <string name="way_fiercer">Yeddren</string>
+    <string name="bases_how">S tibaz: sfeḍ yal tabaz, sakin ewwet aneccab; yal abrid ad d-isuffeɣ tizlit nniḍen seg tebdart.</string>
+    <string name="life_plus">+1 n tudert</string>
+    <string name="play_on">Sit akken ad tkemmleḍ</string>
+    <string name="how_more">Ssenhez tiliɣri i usali daɣen. Sewwet ɣef tsenduqin, tbettiyin, isfuyla d tmesbaḥin: kra deg-sent ffrent tawerdit.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Abrid</string>
+    <string name="world_how">Sit ɣef wayen i d-iteddun ɣur-k akken ad t-tewteḍ. Sin yiḍudan neɣ asenhez: ales aɛemmer.</string>
+    <string name="world_coming">Attacca World ad d-yas…</string>
+    <string name="way_on">Ɣer tezlit nniḍen</string>
+    <string name="hold_on">Ṣber!</string>
+    <string name="hold_back">Lqaɛida teṭṭef: tezlit ad tuɣal ɣer deffir</string>
+</resources>

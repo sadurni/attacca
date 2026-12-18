@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Attacca で再生中の曲を、Attacca TV が動く Wii を通じてテレビに、曲に合わせたシーンで表示します。Wii リモコンで音楽を操作できます。</string>
+    <string name="show_on_tv">テレビに表示</string>
+    <string name="attacca_connected">Attacca：接続済み</string>
+    <string name="attacca_missing">Attacca：見つかりません（インストールが必要です。何か再生してください）</string>
+    <string name="tv_found">テレビ：%1$s で見つかりました</string>
+    <string name="tv_looking">テレビ：家庭内ネットワークで探しています…</string>
+    <string name="now_playing">再生中：%1$s</string>
+    <string name="address">Wii のアドレス（自動で見つからない場合のみ）</string>
+    <string name="on_the_wii">Wii で：同じ家庭内ネットワーク上で、Homebrew Channel から Attacca TV を開いてください。待機中は自分のアドレスを表示します。</string>
+    <string name="privacy">Attacca 本体はインターネットにアクセスしません。ネットワークにアクセスするのはこの小さなアプリだけで、通信相手は家庭内ネットワークのみです。プライベートアドレス (192.168…, 10…, 172.16–31…) にだけ送信し、そこからだけ受信します。</string>
+    <string name="channel_name">テレビとの接続</string>
+    <string name="notification_text">Attacca で再生中の曲をテレビに表示中</string>
+    <string name="stop">停止</string>
+    <string name="game">WiiでAttacca\'em\'upを遊ぶ</string>
+    <string name="game_hint">二人用のシューティングゲーム：曲ごとに一つのステージ。その曲の Attacca World か街で、モンスターは音楽から。Wii リモコンの + で音楽といっしょに一時停止。二人とも倒れると曲が最初から始まります。</string>
+</resources>

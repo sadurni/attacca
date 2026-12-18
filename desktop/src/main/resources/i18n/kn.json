@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Attacca (ಫೋನ್‌ನಲ್ಲಿ) ಮತ್ತು Attacca Desktop ಸಂಗೀತವನ್ನು ಒಂದೇ ರೀತಿ ಅಳೆಯುತ್ತವೆ, ಹೀಗಾಗಿ ಸಂಗ್ರಹವನ್ನು ಒಮ್ಮೆ ಮಾತ್ರ ಅಳೆದರೆ ಸಾಕು: ಅದನ್ನು ಅಳೆದಲ್ಲಿ ಲೈಬ್ರರಿಯನ್ನು ರಫ್ತು ಮಾಡಿ ಇನ್ನೊಂದು ಕಡೆ ಆಮದು ಮಾಡಿ (Attacca: ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಬ್ಯಾಕಪ್). ಹಾಡುಗಳನ್ನು ಸಂಗೀತ ಫೋಲ್ಡರ್‌ನೊಳಗಿನ ಅವುಗಳ ಪಾತ್ ಮತ್ತು ಗಾತ್ರದಿಂದ ಹೊಂದಿಸಲಾಗುತ್ತದೆ; ಉಳಿದವನ್ನು ಮುಂದಿನ ಸ್ಕ್ಯಾನ್ ಅಳೆಯುತ್ತದೆ.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Attacca Desktop ಅದನ್ನು ಈಗಾಗಲೇ ಇಟ್ಟುಕೊಂಡಿದೆ. ಆಲ್ಬಮ್‌ನ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ cover.jpg ಆಗಿ ಉಳಿಸಿದರೆ (ಅಲ್ಲಿನ ಚಿತ್ರದ ಸ್ಥಾನ ಪಡೆಯುತ್ತದೆ), ಫೋನ್ ಮತ್ತು ಇತರ ಪ್ಲೇಯರ್‌ಗಳೂ ಅದನ್ನು ಕಾಣುತ್ತವೆ.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Attacca Desktop ಅದನ್ನು ಈಗಾಗಲೇ ಇಟ್ಟುಕೊಂಡಿದೆ. ಆಲ್ಬಮ್‌ನ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ cover.jpg ಆಗಿ ಉಳಿಸಿದರೆ, ಫೋನ್ ಮತ್ತು ಇತರ ಪ್ಲೇಯರ್‌ಗಳೂ ಅದನ್ನು ಕಾಣುತ್ತವೆ.",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Attacca TV, Homebrew Channel ನಿಂದ Wii ಯಲ್ಲಿ ಅದೇ ಮನೆಯ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿ ಚಲಿಸುತ್ತದೆ; ಅದು ತನ್ನ ವಿಳಾಸವನ್ನು ಪರದೆಯ ಮೇಲೆ ತೋರಿಸುತ್ತದೆ. ಏನೂ ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್‌ನಿಂದ ಹೊರಹೋಗುವುದಿಲ್ಲ.",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "Attacca ತಾನೇ ಅದನ್ನು ಜೋಡಿಸುತ್ತದೆ: ಕವರ್ ಮತ್ತು ಪಟ್ಟಿ ಎಡಕ್ಕೆ, ಉಳಿದವು ಬಲಕ್ಕೆ.",
 "Attack": "ಅಟ್ಯಾಕ್",
 "Automatic": "ಸ್ವಯಂಚಾಲಿತ",
@@ -644,6 +645,7 @@
 "Show O'rama here": "O'rama ಅನ್ನು ಇಲ್ಲಿ ತೋರಿಸಿ",
 "Show the waveform here": "ತರಂಗರೂಪವನ್ನು ಇಲ್ಲಿ ತೋರಿಸಿ",
 "Show the window": "ವಿಂಡೋ ತೋರಿಸಿ",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "Wii (Attacca TV) ಮೂಲಕ ಟಿವಿಯಲ್ಲಿ ಏನು ಪ್ಲೇ ಆಗುತ್ತಿದೆ ಎಂದು ತೋರಿಸಿ, ಅದರ ರಿಮೋಟ್ ಪ್ಲೇಯರ್ ಅನ್ನು ನಿಯಂತ್ರಿಸುತ್ತದೆ",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "ಬಲಭಾಗದಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಇಟ್ಟುಕೊಂಡ ಪಟ್ಟಿಗಳಲ್ಲಿ ಇಡಲಾಗುತ್ತದೆ; ಉಳಿಸಿ ಅವುಗಳನ್ನು ಇತರ ಪ್ಲೇಯರ್‌ಗಳಿಗಾಗಿ ಮೇಲಿನ ಫೋಲ್ಡರ್‌ನಲ್ಲೂ ಬರೆಯುತ್ತದೆ.",
 "Shuffle": "ಶಫಲ್",
 "Side by side": "ಪಕ್ಕಪಕ್ಕದಲ್ಲಿ",
@@ -705,6 +707,7 @@
 "The Great Wall": "ಮಹಾ ಗೋಡೆ",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "Rockbox ಪ್ಲಗಿನ್ ಮತ್ತು ವೆಬ್ ಜನರೇಟರ್ ಈ ಫೈಲ್‌ನಿಂದ (attaccaplg.bpcr2) ಅದೇ ನಿಯಮಗಳೊಂದಿಗೆ ತಾವೇ ಜೋಡಿಸಿದ ಪಟ್ಟಿಗಳನ್ನು ಮಾಡುತ್ತವೆ. ಅದನ್ನು ಪ್ಲೇಯರ್‌ನ ಮೂಲಕ್ಕೆ ನಕಲಿಸಿ, ಅಥವಾ ವೆಬ್ ಜನರೇಟರ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ. ಸೇರ್ಪಡೆ ಪಟ್ಟಿ ಈಗ ಇರುವಂತೆಯೇ ಅದರಲ್ಲಿ ಸೇರುತ್ತದೆ.",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "Rockbox ಪ್ಲಗಿನ್ ಮತ್ತು ವೆಬ್ ಜನರೇಟರ್ ಈ ಫೈಲ್‌ನಿಂದ (attaccaplg.bpcr2, ಅಥವಾ .bpcr2 ನಲ್ಲಿ ಕೊನೆಗೊಳ್ಳುವ ಯಾವುದೇ ಹೆಸರು: ಪ್ಲಗಿನ್ ಅವುಗಳಲ್ಲಿ ಆಯ್ಕೆ ಮಾಡಲು ಬಿಡುತ್ತದೆ) ಅದೇ ನಿಯಮಗಳೊಂದಿಗೆ ತಾವೇ ಜೋಡಿಸಿದ ಪಟ್ಟಿಗಳನ್ನು ಮಾಡುತ್ತವೆ. ಅದನ್ನು ಪ್ಲೇಯರ್‌ನ ಮೂಲಕ್ಕೆ ನಕಲಿಸಿ, ಅಥವಾ ವೆಬ್ ಜನರೇಟರ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ. ಪ್ರತಿ ಸೇರ್ಪಡೆ ಪಟ್ಟಿಯೂ ಅದರಲ್ಲಿ ಸೇರುತ್ತದೆ, ಅಲ್ಲಿಂದ ಆಯ್ಕೆ ಮಾಡಲು.",
+"The Wii's address (only if it is not found by itself)": "Wii ವಿಳಾಸ (ಅದು ತಾನಾಗಿ ಸಿಗದಿದ್ದರೆ ಮಾತ್ರ)",
 "The accent colour from the playing track's cover": "ಪ್ಲೇ ಆಗುತ್ತಿರುವ ಹಾಡಿನ ಕವರ್‌ನಿಂದ ಆಕ್ಸೆಂಟ್ ಬಣ್ಣ",
 "The accent from the playing track's cover": "ಪ್ಲೇ ಆಗುತ್ತಿರುವ ಹಾಡಿನ ಕವರ್‌ನಿಂದ ಆಕ್ಸೆಂಟ್",
 "The background colour": "ಹಿನ್ನೆಲೆ ಬಣ್ಣ",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "{0} ಹಾಡುಗಳು: {1} ಧ್ವನಿ ಲಕ್ಷಣಗಳೊಂದಿಗೆ, {2} ಎರಡೂ ಅಂಚುಗಳೊಂದಿಗೆ.",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "{0} ಅವುಗಳ ಮೌನಗಳಿಲ್ಲದೆ (ಫೋನ್‌ನಿಂದ ತಂದವು): ಅವುಗಳ ಪಟ್ಟಿಗಳು ತುದಿಗಳಲ್ಲಿನ ಮೌನ ಬಿಟ್ಟುಬಿಡುವುದಿಲ್ಲ. “ಅವುಗಳನ್ನು ಅಳೆಯಿರಿ” ಅವನ್ನು ಮಾತ್ರ ಹುಡುಕುತ್ತದೆ, ಉಳಿದದ್ದನ್ನು ಇಟ್ಟುಕೊಂಡು.",
 "{0}, part {1} of {2}": "{0}, ಭಾಗ {1} / {2}",
-"… and {0} more": "… ಮತ್ತು ಇನ್ನೂ {0}"
+"… and {0} more": "… ಮತ್ತು ಇನ್ನೂ {0}",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "Wii ನಲ್ಲಿ Attacca'em'up ಆಡಿ: ಪ್ರತಿ ಹಾಡು ಒಂದು ಹಂತ, ಅದರ ರಾಕ್ಷಸರು ಸಂಗೀತಕ್ಕೆ ತಕ್ಕಂತೆ",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "ಇಬ್ಬರು ಆಟಗಾರರು, ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ಒಂದು Wii ರಿಮೋಟ್ (ಇದ್ದರೆ ಒಂದು ಬಂದೂಕಿನಲ್ಲಿ). ವಿರಾಮವಿಲ್ಲ: ಆಟ ಹಾಡಿನೊಂದಿಗೆ ಸಾಗುತ್ತದೆ. ಇಬ್ಬರೂ ಬಿದ್ದಾಗ, ಹಾಡು ಮತ್ತೆ ಆರಂಭವಾಗುತ್ತದೆ."
 }

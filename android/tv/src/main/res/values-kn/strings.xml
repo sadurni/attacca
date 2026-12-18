@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Attacca ಏನು ಪ್ಲೇ ಮಾಡುತ್ತಿದೆ ಎಂಬುದನ್ನು ಟಿವಿಯಲ್ಲಿ ತೋರಿಸುತ್ತದೆ, Attacca TV ಚಲಿಸುವ Wii ಮೂಲಕ, ಹಾಡನ್ನು ಅನುಸರಿಸುವ ದೃಶ್ಯದಲ್ಲಿ; Wii Remote ಸಂಗೀತವನ್ನು ನಿಯಂತ್ರಿಸುತ್ತದೆ.</string>
+    <string name="show_on_tv">ಟಿವಿಯಲ್ಲಿ ತೋರಿಸಿ</string>
+    <string name="attacca_connected">Attacca: ಸಂಪರ್ಕಿತ</string>
+    <string name="attacca_missing">Attacca: ಸಿಗಲಿಲ್ಲ (ಅದು ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿರಬೇಕು; ಅದರಲ್ಲಿ ಏನಾದರೂ ಪ್ಲೇ ಮಾಡಿ)</string>
+    <string name="tv_found">ಟಿವಿ: %1$s ನಲ್ಲಿ ಸಿಕ್ಕಿದೆ</string>
+    <string name="tv_looking">ಟಿವಿ: ನಿಮ್ಮ ಮನೆಯ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿ ಹುಡುಕುತ್ತಿದೆ…</string>
+    <string name="now_playing">ಪ್ಲೇ ಆಗುತ್ತಿದೆ: %1$s</string>
+    <string name="address">Wii ವಿಳಾಸ (ಅದು ತಾನಾಗಿ ಸಿಗದಿದ್ದರೆ ಮಾತ್ರ)</string>
+    <string name="on_the_wii">Wii ಯಲ್ಲಿ: ಅದೇ ಮನೆಯ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿ Homebrew Channel ನಿಂದ Attacca TV ತೆರೆಯಿರಿ. ಕಾಯುತ್ತಿರುವಾಗ ಅದು ತನ್ನ ವಿಳಾಸವನ್ನು ತೋರಿಸುತ್ತದೆ.</string>
+    <string name="privacy">Attacca ಗೆ ಸ್ವತಃ ಇಂಟರ್ನೆಟ್ ಪ್ರವೇಶ ಇಲ್ಲ. ನೆಟ್‌ವರ್ಕ್ ಪ್ರವೇಶ ಇರುವ ಏಕೈಕ ಭಾಗ ಈ ಚಿಕ್ಕ ಆ್ಯಪ್, ಮತ್ತು ಅದು ನಿಮ್ಮ ಮನೆಯ ನೆಟ್‌ವರ್ಕ್‌ನೊಂದಿಗೆ ಮಾತ್ರ ಮಾತನಾಡುತ್ತದೆ: ಖಾಸಗಿ ವಿಳಾಸಗಳಿಗೆ (192.168…, 10…, 172.16–31…) ಮಾತ್ರ ಕಳುಹಿಸುತ್ತದೆ ಮತ್ತು ಅವನ್ನು ಮಾತ್ರ ಕೇಳುತ್ತದೆ.</string>
+    <string name="channel_name">ಟಿವಿಯೊಂದಿಗೆ ಸಂಪರ್ಕ</string>
+    <string name="notification_text">Attacca ಪ್ಲೇ ಮಾಡುತ್ತಿರುವುದನ್ನು ಟಿವಿಯಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತಿದೆ</string>
+    <string name="stop">ನಿಲ್ಲಿಸಿ</string>
+    <string name="game">Wii ನಲ್ಲಿ Attacca\'em\'up ಆಡಿ</string>
+    <string name="game_hint">ಇಬ್ಬರಿಗಾಗಿ ಗುಂಡಿನ ಆಟ: ಪ್ರತಿ ಹಾಡು ಒಂದು ಹಂತ, ಅದರದೇ Attacca World ನಲ್ಲಿ ಅಥವಾ ಬೀದಿಯಲ್ಲಿ, ಅದರ ರಾಕ್ಷಸರು ಸಂಗೀತದಿಂದ. Wii Remote ನ + ಸಂಗೀತದೊಂದಿಗೆ ಇದನ್ನು ನಿಲ್ಲಿಸುತ್ತದೆ; ಇಬ್ಬರೂ ಆಟಗಾರರು ಬಿದ್ದಾಗ ಹಾಡು ಮತ್ತೆ ಆರಂಭವಾಗುತ್ತದೆ.</string>
+</resources>

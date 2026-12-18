@@ -1,0 +1,41 @@
+# Attacca TV (screensaver)
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ro_ro\n"
+
+msgctxt "#30000"
+msgid "Attacca TV"
+msgstr "Attacca TV"
+
+msgctxt "#30001"
+msgid "What shows"
+msgstr "Ce se afișează"
+
+msgctxt "#30010"
+msgid "O'rama"
+msgstr "O'rama"
+
+msgctxt "#30011"
+msgid "World"
+msgstr "World"
+
+msgctxt "#30012"
+msgid "Art-tacca"
+msgstr "Art-tacca"
+
+msgctxt "#30013"
+msgid "O'rama + World"
+msgstr "O'rama + World"
+
+msgctxt "#30014"
+msgid "World + Art-tacca"
+msgstr "World + Art-tacca"
+
+msgctxt "#30015"
+msgid "O'rama + Art-tacca"
+msgstr "O'rama + Art-tacca"
+
+msgctxt "#30016"
+msgid "All three"
+msgstr "Toate trei"

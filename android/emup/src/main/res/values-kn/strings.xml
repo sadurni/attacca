@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">ಹಂತ ಮುಗಿಯಿತು: %1$s</string>
+    <string name="level_figures">ರಾಕ್ಷಸರು: %1$d   ಗುರಿ: %2$d%%</string>
+    <string name="level_score">ಅಂಕಗಳು: %1$d</string>
+    <string name="place_crypt">ನೆಲಮಾಳಿಗೆ</string>
+    <string name="place_street">ರಾತ್ರಿಯ ಬೀದಿ</string>
+    <string name="new_year">ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು!</string>
+    <string name="boss">ನಾಯಕ!</string>
+    <string name="boss_down">ನಾಯಕ ಬಿದ್ದ!</string>
+    <string name="lives_plus">+2 ಜೀವ</string>
+    <string name="reload">ಮರುತುಂಬಿಸಿ!</string>
+    <string name="fell">ನೀವು ಬಿದ್ದಿರಿ!</string>
+    <string name="again_soon">ಹಾಡು ಮತ್ತೆ ಆರಂಭವಾಗುತ್ತದೆ…</string>
+    <string name="paused">Attacca ದಲ್ಲಿ ವಿರಾಮ</string>
+    <string name="again">ಮತ್ತೊಮ್ಮೆ!</string>
+    <string name="wait_attacca">ಈ ಫೋನ್‌ನಲ್ಲಿ Attacca ಹುಡುಕಲಾಗುತ್ತಿದೆ…</string>
+    <string name="wait_attacca_more">Attacca ಸ್ಥಾಪಿತವಾಗಿ ನವೀಕೃತವಾಗಿರಬೇಕು.</string>
+    <string name="wait_play">Attacca ದಲ್ಲಿ ಒಂದು ಪಟ್ಟಿ ಆರಿಸಿ ಪ್ಲೇ ಮಾಡಿ:</string>
+    <string name="wait_play_more">ಪ್ರತಿ ಹಾಡು ಒಂದು ಹಂತ, ಅದರ ರಾಕ್ಷಸರು ಸಂಗೀತದಿಂದ ಬರುತ್ತಾರೆ.</string>
+    <string name="plays">Attacca ನುಡಿಸುತ್ತಿದೆ:</string>
+    <string name="level_waits">ಅದರ ಹಂತ ಬರುತ್ತಿದೆ…</string>
+    <string name="how_to">ಗುಂಡು ಹಾರಿಸಲು ಮುಟ್ಟಿ. ಖಾಲಿ ಆಯುಧದಲ್ಲಿ, ಅಥವಾ ಎರಡು ಬೆರಳಿನಿಂದ ಮುಟ್ಟಿ ಮರುತುಂಬಿಸಿ.</string>
+    <string name="mode_song">ಆಟ: ಹಾಡಿನಂತೆ</string>
+    <string name="mode_bases">ಆಟ: ನೆಲೆಗಳಂತೆ</string>
+    <string name="base_cleared">ನೆಲೆ ತೆರವಾಯಿತು!</string>
+    <string name="pick_way">ಒಂದು ಬಾಣಕ್ಕೆ ಗುಂಡು ಹಾರಿಸಿ: ಪ್ರತಿ ದಾರಿ ಬೇರೆ ಹಾಡು ನುಡಿಸುತ್ತದೆ</string>
+    <string name="base_line">ನೆಲೆ %1$d · ಇನ್ನೂ %2$d</string>
+    <string name="way_calmer">ಶಾಂತ</string>
+    <string name="way_onward">ಮುಂದೆ</string>
+    <string name="way_fiercer">ಉತ್ಸಾಹದ</string>
+    <string name="bases_how">ನೆಲೆಗಳಂತೆ: ಪ್ರತಿ ನೆಲೆಯನ್ನು ತೆರವುಗೊಳಿಸಿ, ನಂತರ ಒಂದು ಬಾಣಕ್ಕೆ ಗುಂಡು ಹಾರಿಸಿ; ಪ್ರತಿ ದಾರಿ ಪಟ್ಟಿಯ ಬೇರೆ ಹಾಡು ನುಡಿಸುತ್ತದೆ.</string>
+    <string name="life_plus">+1 ಜೀವ</string>
+    <string name="play_on">ಮುಂದುವರಿಸಲು ಸ್ಪರ್ಶಿಸಿ</string>
+    <string name="how_more">ಫೋನ್ ಅಲುಗಾಡಿಸಿಯೂ ಮರುಲೋಡ್ ಮಾಡಿ. ಪೆಟ್ಟಿಗೆಗಳು, ಬ್ಯಾರೆಲ್‌ಗಳು, ಕಿಟಕಿಗಳು ಮತ್ತು ದೀಪಗಳಿಗೆ ಗುಂಡು ಹಾರಿಸಿ: ಕೆಲವು ಅಚ್ಚರಿ ಮರೆಮಾಡಿವೆ.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">ಬೀದಿ</string>
+    <string name="world_how">ಗುಂಡು ಹಾರಿಸಲು ನಿನ್ನತ್ತ ಬರುವುದನ್ನು ಮುಟ್ಟು. ಎರಡು ಬೆರಳು ಅಥವಾ ಅಲುಗಾಟ: ಮರುಭರ್ತಿ.</string>
+    <string name="world_coming">Attacca World ಬರುತ್ತಿದೆ…</string>
+    <string name="way_on">ಇನ್ನೊಂದು ಹಾಡಿಗೆ</string>
+    <string name="hold_on">ತಾಳಿಕೋ!</string>
+    <string name="hold_back">ನೆಲೆ ತಾಳುತ್ತಿದೆ: ಹಾಡು ಹಿಂದಕ್ಕೆ ಹೋಗುತ್ತದೆ</string>
+</resources>

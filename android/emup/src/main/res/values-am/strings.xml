@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">ደረጃ ተጠናቀቀ፦ %1$s</string>
+    <string name="level_figures">ጭራቆች፦ %1$d   ትክክለኛነት፦ %2$d%%</string>
+    <string name="level_score">ነጥብ፦ %1$d</string>
+    <string name="place_crypt">የመቃብር ቤት</string>
+    <string name="place_street">የሌሊት መንገድ</string>
+    <string name="new_year">መልካም አዲስ ዓመት!</string>
+    <string name="boss">አለቃ!</string>
+    <string name="boss_down">አለቃው ወደቀ!</string>
+    <string name="lives_plus">+2 ሕይወት</string>
+    <string name="reload">እንደገና ሙላ!</string>
+    <string name="fell">ወደቅክ!</string>
+    <string name="again_soon">ዘፈኑ እንደገና ይጀምራል…</string>
+    <string name="paused">በAttacca ቆሟል</string>
+    <string name="again">እንደገና!</string>
+    <string name="wait_attacca">በዚህ ስልክ Attaccaን በመፈለግ ላይ…</string>
+    <string name="wait_attacca_more">Attacca መጫን እና መዘመን አለበት።</string>
+    <string name="wait_play">በAttacca ዝርዝር ምረጥና አጫውት፦</string>
+    <string name="wait_play_more">እያንዳንዱ ዘፈን ደረጃ ነው፣ ጭራቆቹ ከሙዚቃው ይመጣሉ።</string>
+    <string name="plays">Attacca እያጫወተ ነው፦</string>
+    <string name="level_waits">ደረጃው እየመጣ ነው…</string>
+    <string name="how_to">ለመተኮስ ንካ። ጠመንጃው ባዶ ሲሆን ወይም በሁለት ጣቶች ንካ ለመሙላት።</string>
+    <string name="mode_song">ጨዋታ፦ በዘፈን</string>
+    <string name="mode_bases">ጨዋታ፦ በሰፈር</string>
+    <string name="base_cleared">ሰፈሩ ጸዳ!</string>
+    <string name="pick_way">ቀስት ይምቱ፦ እያንዳንዱ መንገድ ሌላ ዘፈን ያጫውታል</string>
+    <string name="base_line">ሰፈር %1$d · %2$d ቀሩ</string>
+    <string name="way_calmer">ረጋ ያለ</string>
+    <string name="way_onward">ወደፊት</string>
+    <string name="way_fiercer">ሕያው</string>
+    <string name="bases_how">በሰፈር፦ እያንዳንዱን ሰፈር ያጽዱ፣ ከዚያ ቀስት ይምቱ፤ እያንዳንዱ መንገድ ከዝርዝሩ ሌላ ዘፈን ያጫውታል።</string>
+    <string name="life_plus">+1 ሕይወት</string>
+    <string name="play_on">ለመቀጠል ይንኩ</string>
+    <string name="how_more">ስልኩን በመነቅነቅም ይሙሉ። ሳጥኖችን፣ በርሜሎችን፣ መስኮቶችንና መብራቶችን ይተኩሱ፤ አንዳንዶቹ አስገራሚ ነገር ይዘዋል።</string>
+    <string name="to_world">World</string>
+    <string name="to_street">መንገድ</string>
+    <string name="world_how">ለመተኮስ ወደ አንተ የሚመጣውን ንካ። ሁለት ጣቶች ወይም መንቀጥቀጥ፦ እንደገና ሙላ።</string>
+    <string name="world_coming">Attacca World እየመጣ ነው…</string>
+    <string name="way_on">ወደ ሌላ ዘፈን</string>
+    <string name="hold_on">ጽና!</string>
+    <string name="hold_back">መሠረቱ ጸንቷል፦ ዘፈኑ ወደ ኋላ ይመለሳል</string>
+</resources>

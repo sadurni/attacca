@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">يعرض ما يشغّله Attacca على التلفاز، عبر Wii يعمل عليه Attacca TV، في مشهد يتبع الأغنية؛ ويتحكّم جهاز Wii Remote في الموسيقى.</string>
+    <string name="show_on_tv">اعرض على التلفاز</string>
+    <string name="attacca_connected">Attacca: متصل</string>
+    <string name="attacca_missing">Attacca: غير موجود (يجب أن يكون مثبّتًا؛ شغّل فيه شيئًا)</string>
+    <string name="tv_found">التلفاز: وُجد على %1$s</string>
+    <string name="tv_looking">التلفاز: جارٍ البحث عنه في شبكة منزلك…</string>
+    <string name="now_playing">قيد التشغيل: %1$s</string>
+    <string name="address">عنوان Wii (فقط إن لم يُعثر عليه تلقائيًا)</string>
+    <string name="on_the_wii">على Wii: افتح Attacca TV من Homebrew Channel، على شبكة المنزل نفسها. يعرض عنوانه أثناء الانتظار.</string>
+    <string name="privacy">Attacca نفسه لا يصل إلى الإنترنت. هذا التطبيق الصغير هو الجزء الوحيد الذي يصل إلى الشبكة، ولا يتحدث إلا مع شبكة منزلك: لا يرسل إلا إلى عناوين خاصة (192.168…, 10…, 172.16–31…) ولا يستمع إلا إليها.</string>
+    <string name="channel_name">الاتصال بالتلفاز</string>
+    <string name="notification_text">عرض ما يشغّله Attacca على التلفاز</string>
+    <string name="stop">إيقاف</string>
+    <string name="game">العب Attacca\'em\'up على Wii</string>
+    <string name="game_hint">لعبة الرماية لشخصين: كل أغنية مرحلة، في Attacca World الخاص بها أو في شارع، ووحوشها من الموسيقى. زر + في Wii Remote يوقفها مؤقتًا مع الموسيقى؛ وعندما يسقط اللاعبان تبدأ الأغنية من جديد.</string>
+</resources>

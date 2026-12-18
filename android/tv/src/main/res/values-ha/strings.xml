@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Yana nuna abin da Attacca ke kunnawa a talabijin, ta Wii mai Attacca TV, a cikin wani yanayi da ke bin waƙar; Wii Remote yana sarrafa kiɗan.</string>
+    <string name="show_on_tv">Nuna a talabijin</string>
+    <string name="attacca_connected">Attacca: an haɗa</string>
+    <string name="attacca_missing">Attacca: ba a same shi ba (dole ne a girka shi; kunna wani abu a ciki)</string>
+    <string name="tv_found">Talabijin: an same ta a %1$s</string>
+    <string name="tv_looking">Talabijin: ana nemanta a hanyar sadarwar gidanka…</string>
+    <string name="now_playing">Ana kunnawa: %1$s</string>
+    <string name="address">Adireshin Wii (sai idan ba a same shi da kansa ba)</string>
+    <string name="on_the_wii">A Wii: buɗe Attacca TV daga Homebrew Channel, a kan hanyar sadarwar gida ɗaya. Yana nuna adireshinsa yayin da yake jira.</string>
+    <string name="privacy">Attacca da kansa ba shi da damar intanet. Wannan ƙaramar manhaja ita kaɗai ce ke da damar hanyar sadarwa, kuma tana magana ne kawai da hanyar sadarwar gidanka: tana aikawa ne kawai zuwa adiresoshi masu zaman kansu (192.168…, 10…, 172.16–31…) kuma tana sauraron su kawai.</string>
+    <string name="channel_name">Haɗi da talabijin</string>
+    <string name="notification_text">Ana nuna abin da Attacca ke kunnawa a talabijin</string>
+    <string name="stop">Tsaya</string>
+    <string name="game">Yi wasan Attacca\'em\'up a Wii</string>
+    <string name="game_hint">Wasan harbi na mutum biyu: kowace waƙa mataki ne, a cikin Attacca World nata ko a titi, dodanninta daga kiɗan. + a kan Wii Remote yana dakatar da shi tare da kiɗan; idan \'yan wasan biyu suka faɗi, waƙar ta sake farawa.</string>
+</resources>

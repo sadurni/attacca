@@ -304,6 +304,7 @@ internal fun Scene.groundVisitor(world: World) {
     val jump = bounce(poked(vid), 900)
     val foot = footNear(x, s * 0.5f) - (jump?.get(0) ?: 0f) * s * 2.2f
     if (jump != null && kind != Runner.SEAL) out.turn(dir * jump[1], x, foot - s * 0.5f)
+    else if (jump == null && (kind == Runner.DOG || kind == Runner.WOLF)) groundLean(x, foot, s * 0.6f)
     val c = Colors.darker(Colors.mix(p.near, p.mid, 0.3f), 0.55f)
     val stride = sin(now / 70.0).toFloat()
     when (kind) {

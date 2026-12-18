@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Attacca (ⴳ ⵜⵉⵍⵉⴼⵓⵏ) ⴷ Attacca Desktop ⵄⴱⴱⴰⵔⵏ ⴰⵥⴰⵡⴰⵏ ⵙ ⵢⴰⵜ ⵜⵖⴰⵔⴰ, ⵙ ⵡⴰⵢⴰ ⵢⴰⵜ ⵜⵎⵓⵏⵜ ⵜⵃⵜⴰⵊ ⴰⴷ ⵜⵜⵓⵄⴱⴱⵔ ⵢⴰⵜ ⵜⵉⵙ ⵖⴰⵙ: ⵙⵙⵓⴼⵖ ⵜⴰⵙⴷⵍⵉⵙⵜ ⵖⵉⵏⵏ ⴳ ⵜⵜⵓⵄⴱⴱⴰⵔ ⵜⵙⴽⵛⵎⴷ ⵜⵜ ⴳ ⵜⵙⴳⴰ ⵢⴰⴹⵏ (Attacca: ⵜⵉⵙⵖⴰⵍ → ⵜⴰⵏⵖⵍⵉⵜ ⵏ ⵓⵃⵔⴰⵣ). ⵉⵣⵍⴰⵏ ⵜⵜⵓⵎⵙⴰⵙⴰⵏ ⵙ ⵓⴱⵔⵉⴷ ⵏⵏⵙⵏ ⴳ ⵓⴽⴰⵔⴰⴹ ⵏ ⵓⵥⴰⵡⴰⵏ ⴷ ⵜⵙⵎⴽⵜ ⵏⵏⵙⵏ; ⵎⴰ ⵢⵓⵢⵢⵓⵔⵏ ⵉⵜⵜⵓⵄⴱⴱⴰⵔ ⵙ ⵓⵙⴼⵔⵣ ⴰⴹⴼⴼⴰⵔ.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Attacca Desktop ⵉⵙⵙⵉⵍⵉ ⵜⵜ ⵢⴰⴷ. ⵜⵜⵓⵃⴹⴰ ⴰⵎ cover.jpg ⴳ ⵓⴽⴰⵔⴰⴹ ⵏ ⵓⵍⴱⵓⵎ (ⵜⴰⵡⵉ ⴰⴷⵖⴰⵔ ⵏ ⵜⵡⵍⴰⴼⵜ ⵍⵍⵉ ⵉⵍⵍⴰⵏ ⵖⵉⵏⵏ), ⵜⵉⵍⵉⴼⵓⵏ ⴷ ⵉⵎⵖⵔⴰ ⵢⴰⴹⵏ ⵥⵕⵕⴰⵏ ⵜⵜ ⴰⵡⴷ.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Attacca Desktop ⵉⵙⵙⵉⵍⵉ ⵜⵜ ⵢⴰⴷ. ⵜⵜⵓⵃⴹⴰ ⴰⵎ cover.jpg ⴳ ⵓⴽⴰⵔⴰⴹ ⵏ ⵓⵍⴱⵓⵎ, ⵜⵉⵍⵉⴼⵓⵏ ⴷ ⵉⵎⵖⵔⴰ ⵢⴰⴹⵏ ⵥⵕⵕⴰⵏ ⵜⵜ ⴰⵡⴷ.",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Attacca TV ⵉⵜⵜⵎⵓⵙⵙⵓ ⴳ Wii ⵙⴳ Homebrew Channel, ⴳ ⵢⴰⵏ ⵓⵥⵟⵟⴰ ⵏ ⵜⴷⴷⴰⵔⵜ; ⵉⵙⵎⴰⵍ ⴰⵏⵙⴰ ⵏⵏⵙ ⴳ ⵓⴳⴷⵉⵍ. ⵓⵔ ⵉⵜⵜⴼⴼⵖ ⴽⵔⴰ ⵙⴳ ⵓⵥⵟⵟⴰ ⵏⵏⴽ.",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "Attacca ⵉⵙⵎⵢⴰⵏⴰⵡ ⵜ ⵙ ⵢⵉⵅⴼ ⵏⵏⵙ: ⵜⴰⵡⵍⴰⴼⵜ ⴷ ⵜⵍⴳⴰⵎⵜ ⵙ ⵥⵍⵎⴰⴹ, ⵎⴰ ⵢⵓⵢⵢⵓⵔⵏ ⵙ ⵓⴼⴰⵙⵙⵉ.",
 "Attack": "ⴰⵣⵣⵓⵣⵣⵔ",
 "Automatic": "ⵙ ⵢⵉⵅⴼ ⵏⵏⵙ",
@@ -644,6 +645,7 @@
 "Show O'rama here": "ⵙⴽⵏ O'rama ⴷⴰ",
 "Show the waveform here": "ⵙⴽⵏ ⵜⴰⵍⵖⴰ ⵏ ⵜⵎⵓⵊⵊⴰ ⴷⴰ",
 "Show the window": "ⵙⴽⵏ ⵜⴰⵙⴽⵓⴼⵜ",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "ⵙⵎⵍ ⵎⴰⵢⴷ ⵉⵜⵜⵓⵖⵔⴰⵏ ⴳ ⵜⵉⵍⵉⴼⵉⵣⵢⵓⵏ ⵙ Wii (Attacca TV), ⵜⴰⵏⴱⴹⴰⵢⵜ ⵏⵏⵙ ⴰⴷ ⵜⵏⴱⴹ ⴰⵎⵖⵔⴰ",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "ⵜⵜⴱⴰⵢⴰⵏⵏⵜ ⵙ ⵓⴼⴰⵙⵙⵉ ⴷ ⵜⵜⵓⵃⴹⴰⵏⵜ ⴳ ⵜⵉⵍⴳⴰⵎⵉⵏ ⵉⵜⵜⵓⵃⴹⴰⵏ; ⵃⴹⵓ ⵉⵔⴰ ⵜⵏⵜ ⴰⵡⴷ ⴳ ⵓⴽⴰⵔⴰⴹ ⵙ ⵉⴳⵏ, ⵉ ⵉⵎⵖⵔⴰ ⵢⴰⴹⵏ.",
 "Shuffle": "ⴰⵙⵎⵍⵍⵉ",
 "Side by side": "ⵢⴰⵏ ⴷⴰⵜ ⵡⴰⵢⵢⴰⴹ",
@@ -705,6 +707,7 @@
 "The Great Wall": "ⴰⴳⴷⴰⵍ ⴰⵎⵇⵔⴰⵏ ⵏ ⵚⵚⵉⵏ",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "ⴰⵙⵖⵍⴰⴼ Rockbox ⴷ ⵓⵎⵙⵏⵓⵍⴼⵓ ⵏ web ⵙⵏⵓⵍⴼⴰⵏ ⵙ ⵢⵉⵅⴼ ⵏⵏⵙⵏ ⵜⵉⵍⴳⴰⵎⵉⵏ ⵉⵜⵜⵓⵙⴷⵓⴽⴽⵍⵏ ⵙⴳ ⵓⴼⴰⵢⵍⵓ ⴰⴷ (attaccaplg.bpcr2), ⵙ ⵜⵍⵖⵓⴷⵉⵏ ⴰⴷ. ⵙⵏⵖⵍ ⵜ ⵖⵔ ⵓⵥⵓⵕ ⵏ ⵓⵎⵖⵔⵉ, ⵏⵖ ⵕⵥⵎ ⵜ ⴳ ⵓⵎⵙⵏⵓⵍⴼⵓ ⵏ web. ⵜⴰⵍⴳⴰⵎⵜ ⵏ ⵓⵙⵙⵉⴷⴼ ⵜⴽⵛⵎ ⴳⵉⵙ ⴰⵎ ⵜⵍⵍⴰ ⵖⵉⵍⴰ.",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "ⴰⵙⵖⵍⴰⴼ Rockbox ⴷ ⵓⵎⵙⵏⵓⵍⴼⵓ ⵏ web ⵙⵏⵓⵍⴼⴰⵏ ⵙ ⵢⵉⵅⴼ ⵏⵏⵙⵏ ⵜⵉⵍⴳⴰⵎⵉⵏ ⵉⵜⵜⵓⵙⴷⵓⴽⴽⵍⵏ ⵙⴳ ⵓⴼⴰⵢⵍⵓ ⴰⴷ (attaccaplg.bpcr2, ⵏⵖ ⴽⵓ ⵉⵙⵎ ⵉⵜⵜⴽⵎⵎⵉⵍⵏ ⵙ .bpcr2: ⴰⵙⵖⵍⴰⴼ ⵉⴼⴼⴰⵍ ⴽ ⴰⴷ ⵜⵙⵜⵉⴷ ⴳⵔⴰⵙⵏ), ⵙ ⵜⵍⵖⵓⴷⵉⵏ ⴰⴷ. ⵙⵏⵖⵍ ⵜ ⵖⵔ ⵓⵥⵓⵕ ⵏ ⵓⵎⵖⵔⵉ, ⵏⵖ ⵕⵥⵎ ⵜ ⴳ ⵓⵎⵙⵏⵓⵍⴼⵓ ⵏ web. ⴽⵓ ⵜⴰⵍⴳⴰⵎⵜ ⵏ ⵓⵙⵙⵉⴷⴼ ⵜⴽⵛⵎ ⴳⵉⵙ, ⴰⴷ ⵜⵙⵜⵉⴷ ⵙⴳ ⵖⵉⵏⵏ.",
+"The Wii's address (only if it is not found by itself)": "ⴰⵏⵙⴰ ⵏ Wii (ⵖⴰⵙ ⵎⴰ ⵓⵔ ⵉⵜⵜⵓⴼⴰ ⵙ ⵉⵅⴼ ⵏⵏⵙ)",
 "The accent colour from the playing track's cover": "ⴰⵏⵉ ⴰⴱⵔⵔⴰⵏ ⵙⴳ ⵜⵡⵍⴰⴼⵜ ⵏ ⵓⵣⵍⵉ ⵍⵍⵉ ⵉⵜⵜⵓⵖⵔⴰⵏ",
 "The accent from the playing track's cover": "ⴰⵏⵉ ⴰⴱⵔⵔⴰⵏ ⵙⴳ ⵜⵡⵍⴰⴼⵜ ⵏ ⵓⵣⵍⵉ ⵍⵍⵉ ⵉⵜⵜⵓⵖⵔⴰⵏ",
 "The background colour": "ⴰⵏⵉ ⵏ ⵓⴳⴰⵏⵙⵓ",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "{0} ⵏ ⵉⵣⵍⴰⵏ: {1} ⵙ ⵜⵎⵥⵍⴰⵢ ⵏ ⵓⵎⵙⵍⵉ, {2} ⵙ ⵙⵏⴰⵜ ⵜⵉⴳⵉⵔⴰ.",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "{0} ⵡⴰⵔ ⵉⵙⵓⵙⵎⵏ ⵏⵏⵙⵏ (ⵓⵛⴽⴰⵏ ⴷ ⵙⴳ ⵜⵉⵍⵉⴼⵓⵏ): ⵜⵉⵍⴳⴰⵎⵉⵏ ⵏⵏⵙⵏ ⵓⵔ ⵣⴳⴳⵔⵏⵜ ⴰⵙⵓⵙⵎ ⴳ ⵜⵉⴳⵉⵔⴰ. “ⵄⴱⴱⵔ ⵜⵏ” ⵉⵜⵜⴰⴼ ⵖⴰⵙ ⵜⵉⵏⵏⴰ, ⵉⵙⵙⵉⵍⵉ ⵎⴰ ⵢⵓⵢⵢⵓⵔⵏ.",
 "{0}, part {1} of {2}": "{0}, ⴰⴼⵔⴷⵉⵙ {1} ⵙⴳ {2}",
-"… and {0} more": "… ⴷ {0} ⵢⴰⴹⵏ"
+"… and {0} more": "… ⴷ {0} ⵢⴰⴹⵏ",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "ⵓⵔⴰⵔ ⵏ Attacca'em'up ⵖⴼ Wii: ⴽⵓ ⵜⴰⵥⵍⵉⵜ ⴷ ⴰⵙⵡⵉⵔ, ⵉⵡⵖⵣⵏ ⵏⵏⵙ ⵙ ⵓⵎⵣⵣⵉⴽ",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "ⵙⵉⵏ ⵉⵎⵓⵔⴰⵔⵏ, ⴽⵓ ⵢⴰⵏ ⵙ ⵜⵉⵍⵉⴽⵓⵎⴰⵏⴷ ⵏ Wii. ⵓⵔ ⵉⵍⵍⵉ ⵓⵙⵔⵙ: ⴰⵔⵔⴰⵍ ⵉⵜⵜⴷⴷⵓ ⴷ ⵜⴰⵥⵍⵉⵜ. ⵎⴽ ⵓⴷⵏ ⵙⵉⵏ, ⵜⴰⵥⵍⵉⵜ ⴰⴷ ⵜⴱⴷⵓ ⴷⴰⵖ."
 }

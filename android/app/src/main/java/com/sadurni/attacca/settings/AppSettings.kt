@@ -107,6 +107,8 @@ data class ChainSettings(
     val liveChoice: LiveChoice = LiveChoice.ANY,
     /** Tracks found damaged stay out of the lists Attacca makes. */
     val skipDamaged: Boolean = true,
+    /** Tracks repaired (they may jump where sound was left out) stay out of the lists Attacca makes too. */
+    val skipRepaired: Boolean = false,
     /** M3U8 list deciding which tracks may go into generated lists ("only included"). */
     val inclusionList: String? = null,
     val inclusionMode: com.sadurni.attacca.library.InclusionMode = com.sadurni.attacca.library.InclusionMode.ALLOW,
@@ -327,6 +329,7 @@ class AppSettings(context: Context) {
             listsOnlyIncluded = prefs.getBoolean("chain_only_included", false),
             liveChoice = LiveChoice.entries.firstOrNull { it.name == prefs.getString("chain_live", null) } ?: LiveChoice.ANY,
             skipDamaged = prefs.getBoolean("chain_skip_damaged", true),
+            skipRepaired = prefs.getBoolean("chain_skip_repaired", false),
             inclusionList = prefs.getString("inclusion_list", null),
             inclusionMode = runCatching {
                 com.sadurni.attacca.library.InclusionMode.valueOf(prefs.getString("inclusion_mode", null)!!)
@@ -359,6 +362,7 @@ class AppSettings(context: Context) {
             .putString("inclusion_sets", com.sadurni.attacca.library.InclusionSet.listToJson(updated.inclusionSets))
             .putString("inclusion_active", updated.activeSet)
             .putBoolean("chain_skip_damaged", updated.skipDamaged)
+            .putBoolean("chain_skip_repaired", updated.skipRepaired)
             .putString("inclusion_list", updated.inclusionList)
             .putString("inclusion_mode", updated.inclusionMode.name)
             .putBoolean("random_ask_mood", updated.randomAskMood)

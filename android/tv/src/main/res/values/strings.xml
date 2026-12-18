@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Attacca TV</string>
+    <color name="icon_background">#FF14465E</color>
+    <string name="intro">Shows what Attacca plays on the TV, through a Wii running Attacca TV, in a scene that follows the song; the Wii Remote controls the music.</string>
+    <string name="show_on_tv">Show on the TV</string>
+    <string name="attacca_connected">Attacca: connected</string>
+    <string name="attacca_missing">Attacca: not found (it must be installed; play something in it)</string>
+    <string name="tv_found">TV: found at %1$s</string>
+    <string name="tv_looking">TV: looking for it on your home network…</string>
+    <string name="now_playing">Playing: %1$s</string>
+    <string name="address">The Wii\'s address (only if it is not found by itself)</string>
+    <string name="on_the_wii">On the Wii: open Attacca TV from the Homebrew Channel, on the same home network. It shows its address while it waits.</string>
+    <string name="privacy">Attacca itself has no internet access. This small app is the only part with network access, and it only talks to your home network: it sends only to private addresses (192.168…, 10…, 172.16–31…) and listens only to them.</string>
+    <string name="channel_name">Link with the TV</string>
+    <string name="notification_text">Showing what Attacca plays on the TV</string>
+    <string name="stop">Stop</string>
+    <string name="game">"Play Attacca'em'up on the Wii"</string>
+    <string name="game_hint">The shooting game for two: each song a level, in its own Attacca World or in a street, its monsters from the music. + on the Wii Remote pauses it with the music; when both players fall, the song starts again.</string>
+</resources>

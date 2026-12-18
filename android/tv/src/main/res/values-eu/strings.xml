@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Attacca-k jotzen duena telebistan erakusten du, Attacca TV duen Wii baten bidez, abestiari jarraitzen dion eszena batean; Wii-aren agintea musika kontrolatzen du.</string>
+    <string name="show_on_tv">Erakutsi telebistan</string>
+    <string name="attacca_connected">Attacca: konektatuta</string>
+    <string name="attacca_missing">Attacca: ez da aurkitu (instalatuta egon behar du; jarri zerbait jotzen)</string>
+    <string name="tv_found">Telebista: %1$s helbidean aurkitua</string>
+    <string name="tv_looking">Telebista: etxeko sarean bilatzen…</string>
+    <string name="now_playing">Jotzen: %1$s</string>
+    <string name="address">Wii-aren helbidea (bere kabuz aurkitzen ez bada bakarrik)</string>
+    <string name="on_the_wii">Wii-an: ireki Attacca TV Homebrew Channel-etik, etxeko sare berean. Itxaroten duen bitartean bere helbidea erakusten du.</string>
+    <string name="privacy">Attacca-k berak ez du Interneterako sarbiderik. Aplikazio txiki hau da sarerako sarbidea duen zati bakarra, eta zure etxeko sarearekin bakarrik hitz egiten du: helbide pribatuetara (192.168…, 10…, 172.16–31…) bakarrik bidaltzen du eta horiei bakarrik entzuten die.</string>
+    <string name="channel_name">Telebistarekiko lotura</string>
+    <string name="notification_text">Attacca-k jotzen duena telebistan erakusten</string>
+    <string name="stop">Gelditu</string>
+    <string name="game">Attacca\'em\'up Wii-n jokatu</string>
+    <string name="game_hint">Bi lagunentzako tiro-jokoa: abesti bakoitza maila bat, bere Attacca World-ean edo kale batean, munstroak musikaren arabera. Wii Remote-ko +-k musikarekin batera pausatzen du; bi jokalariak erortzean, abestia berriro hasten da.</string>
+</resources>

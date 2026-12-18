@@ -669,7 +669,21 @@ private fun Scene.goldenPyramid(f: Float) {
     out.point(cx - s, foot + rise); out.point(cx, foot - s * 0.85f + rise); out.point(cx + s * 0.15f, foot + rise)
     out.polygon(Colors.alpha(0xFFC08A30.toInt(), f))
     out.point(cx + s * 0.15f, foot + rise); out.point(cx, foot - s * 0.85f + rise); out.point(cx + s, foot + rise)
-    out.circle(Colors.alpha(0xFFFFF6C0.toInt(), f * (0.6f + 0.4f * kick)), cx, foot - s * 0.85f + rise, s * 0.05f)
+    // A glint on the tip: a soft glow and a star of rays, twinkling and swelling with the beat.
+    val tx = cx
+    val ty = foot - s * 0.85f + rise
+    val twinkle = 0.75f + 0.25f * sin(now / 380.0).toFloat() + 0.12f * sin(now / 97.0).toFloat()
+    val g = f * f
+    out.circle(Colors.alpha(0xFFFFF0B0.toInt(), 0.3f * g), tx, ty, s * 0.12f * twinkle)
+    val long = s * 0.26f * twinkle * (0.85f + 0.3f * kick)
+    val short = long * 0.45f
+    val ray = Colors.alpha(0xFFFFF6D8.toInt(), 0.9f * g)
+    out.line(ray, s * 0.012f, tx - long, ty, tx + long, ty)
+    out.line(ray, s * 0.012f, tx, ty - long, tx, ty + long * 0.6f)
+    val d = short * 0.7071f
+    out.line(ray, s * 0.008f, tx - d, ty - d, tx + d, ty + d)
+    out.line(ray, s * 0.008f, tx - d, ty + d, tx + d, ty - d)
+    out.circle(Colors.alpha(0xFFFFFFF4.toInt(), g * (0.7f + 0.3f * kick)), tx, ty, s * 0.035f)
 }
 
 private fun Scene.dragon(f: Float) {

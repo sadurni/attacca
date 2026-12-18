@@ -68,8 +68,14 @@ fun ThemeGalleryScreen(viewModel: PlayerViewModel, onBack: () -> Unit, onEdit: (
             val copy = withContext(Dispatchers.IO) { ThemeStore.adopt(spec, themeName(context, spec)) }
             ThemeRuntime.version++
             if (use) {
-                com.sadurni.attacca.festive.FestiveState.themeChangedByHand()
-                settings.updateUi { it.copy(themeId = copy.id) }
+                // The festive theme of these days: the festive look comes back (with its touches
+                // in the views) and goes with its days, leaving the usual theme as it was.
+                val festive = com.sadurni.attacca.festive.FestiveState.period.value?.let { com.sadurni.attacca.festive.FestiveState.offeredTheme(it).id }
+                if (festive != null && spec.id == festive) com.sadurni.attacca.festive.FestiveState.turnOn()
+                else {
+                    com.sadurni.attacca.festive.FestiveState.themeChangedByHand()
+                    settings.updateUi { it.copy(themeId = copy.id) }
+                }
             }
             Toast.makeText(context, added.format(copy.name), Toast.LENGTH_SHORT).show()
             if (edit) onEdit(copy.id)

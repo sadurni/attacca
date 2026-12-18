@@ -507,7 +507,7 @@ fun OramaStrip(state: AppState, modifier: Modifier) {
         val tall = maxOf(size.height, size.width / 2.4f)
         offset = (tall - size.height) * 0.7f
         diorama.draw(list, size.width, tall, (p.positionMs - p.cutStartMs).coerceAtLeast(0), p.playing, if (heard) raw else null, now, stripTop = offset, stripHeight = size.height)
-        translate(top = -offset) { paint(list, path, cover, measurer) }
+        translate(top = -offset) { paint(list, path, cover, measurer, offset, offset + size.height) }
     }
 }
 
@@ -615,16 +615,19 @@ private fun DrawScope.mapBars(wave: FloatArray?, fileMs: Long, fromMs: Long, toM
 }
 
 /** Paints a frame of the diorama through its camera; [cover] is the track's cover, when it has one, [text] for its signs. */
-internal fun DrawScope.paint(list: DrawList, path: Path, cover: ImageBitmap? = null, text: TextMeasurer? = null) {
+internal fun DrawScope.paint(list: DrawList, path: Path, cover: ImageBitmap? = null, text: TextMeasurer? = null, top: Float = 0f, bottom: Float = Float.NaN) {
     withTransform({
         translate(list.shiftX, list.shiftY)
         scale(list.zoom, list.zoom, Offset(list.pivotX, list.pivotY))
-    }) { paintShapes(list, path, cover, text) }
+    }) { paintShapes(list, path, cover, text, top, if (bottom.isNaN()) size.height else bottom) }
 }
 
-private fun DrawScope.paintShapes(list: DrawList, path: Path, cover: ImageBitmap?, text: TextMeasurer?) {
+private fun DrawScope.paintShapes(list: DrawList, path: Path, cover: ImageBitmap?, text: TextMeasurer?, top: Float, bottom: Float) {
     val c = list.coords
+    val w = size.width
     for (i in 0 until list.size) {
+        // What is clear or off the screen is not drawn (a third of the shapes, often).
+        if (list.unseen(i, w, top, bottom)) continue
         val s = list.starts[i]
         val n = list.counts[i]
         val color = Color(list.colors[i])

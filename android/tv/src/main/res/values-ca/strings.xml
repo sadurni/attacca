@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Mostra el que sona a Attacca a la tele, a través d\'una Wii amb Attacca TV, en una escena que segueix la cançó; el comandament de la Wii controla la música.</string>
+    <string name="show_on_tv">Mostra a la tele</string>
+    <string name="attacca_connected">Attacca: connectada</string>
+    <string name="attacca_missing">Attacca: no trobada (ha d\'estar instal·lada; posa-hi alguna cosa a sonar)</string>
+    <string name="tv_found">Tele: trobada a %1$s</string>
+    <string name="tv_looking">Tele: buscant-la a la xarxa de casa…</string>
+    <string name="now_playing">Sona: %1$s</string>
+    <string name="address">L\'adreça de la Wii (només si no es troba sola)</string>
+    <string name="on_the_wii">A la Wii: obre Attacca TV des del Homebrew Channel, a la mateixa xarxa de casa. Mostra la seva adreça mentre espera.</string>
+    <string name="privacy">Attacca no té accés a Internet. Aquesta petita app és l\'única part amb accés a la xarxa, i només parla amb la teva xarxa de casa: només envia a adreces privades (192.168…, 10…, 172.16–31…) i només les escolta a elles.</string>
+    <string name="channel_name">Enllaç amb la tele</string>
+    <string name="notification_text">Mostrant a la tele el que sona a Attacca</string>
+    <string name="stop">Atura</string>
+    <string name="game">Jugar a Attacca\'em\'up a la Wii</string>
+    <string name="game_hint">El joc de trets per a dos: cada cançó un nivell, en el seu propi Attacca World o en un carrer, els seus monstres segons la música. + al Wii Remote el posa en pausa amb la música; quan cauen els dos jugadors, la cançó torna a començar.</string>
+</resources>

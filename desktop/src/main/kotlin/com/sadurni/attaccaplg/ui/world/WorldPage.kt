@@ -153,7 +153,8 @@ fun WorldPage(state: AppState, embedded: Boolean = false) {
         // All of the song at once for the picture (it reads them together).
         synchronized(input) {
             input.wave = wave
-            input.peakMs = if (item != null && wave != null) Diorama.Song(item.path, look ?: Diorama.NEUTRAL, wave).peakMs else -1.0
+            // (In the file's own time, as the land's timeline and the player's place.)
+            input.peakMs = if (item != null && wave != null) Diorama.Song(item.path, look ?: Diorama.NEUTRAL, wave).peakMs.let { if (it >= 0) it + wave.startMs else it } else -1.0
             input.look = shown
             input.sectioned = chosenWorld == null
             input.nextLook = next
@@ -179,7 +180,7 @@ fun WorldPage(state: AppState, embedded: Boolean = false) {
     }
     val signText = nextItem?.let { (nextPlace?.let { pl -> "$pl  " } ?: "") + it.title }
     LaunchedEffect(signText) {
-        input.sign = signText?.let { t -> withContext(Dispatchers.Default) { Boards.sign(t) } }
+        input.signText = signText
     }
     var fps60 by remember { mutableStateOf(state.prefs["orama_fps"] == "60") }
     var size by remember { mutableStateOf(IntSize.Zero) }

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Nivel terminat: %1$s</string>
+    <string name="level_figures">Monștri: %1$d   Precizie: %2$d%%</string>
+    <string name="level_score">Scor: %1$d</string>
+    <string name="place_crypt">Cripta</string>
+    <string name="place_street">Strada noaptea</string>
+    <string name="new_year">La mulți ani!</string>
+    <string name="boss">ȘEFUL!</string>
+    <string name="boss_down">ȘEFUL A CĂZUT!</string>
+    <string name="lives_plus">+2 vieți</string>
+    <string name="reload">REÎNCARCĂ!</string>
+    <string name="fell">Ai căzut!</string>
+    <string name="again_soon">Melodia începe din nou…</string>
+    <string name="paused">Pe pauză în Attacca</string>
+    <string name="again">Încă o dată!</string>
+    <string name="wait_attacca">Caut Attacca pe acest telefon…</string>
+    <string name="wait_attacca_more">Attacca trebuie să fie instalată și actualizată.</string>
+    <string name="wait_play">Alege o listă în Attacca și pornește-o:</string>
+    <string name="wait_play_more">fiecare melodie e un nivel, monștrii ei vin din muzică.</string>
+    <string name="plays">Attacca cântă:</string>
+    <string name="level_waits">Nivelul ei e pe drum…</string>
+    <string name="how_to">Atinge pentru a trage. Atinge cu arma goală, sau cu două degete, pentru a reîncărca.</string>
+    <string name="mode_song">Joc: pe melodii</string>
+    <string name="mode_bases">Joc: pe baze</string>
+    <string name="base_cleared">Bază curățată!</string>
+    <string name="pick_way">Trage într-o săgeată: fiecare drum pune altă melodie</string>
+    <string name="base_line">Baza %1$d · mai sunt %2$d</string>
+    <string name="way_calmer">Mai liniștită</string>
+    <string name="way_onward">Înainte</string>
+    <string name="way_fiercer">Mai vioaie</string>
+    <string name="bases_how">Pe baze: curăță fiecare bază, apoi trage într-o săgeată; fiecare drum pune altă melodie din listă.</string>
+    <string name="life_plus">+1 viață</string>
+    <string name="play_on">Atinge pentru a continua</string>
+    <string name="how_more">Scutură telefonul ca să reîncarci și așa. Trage în lăzi, butoaie, ferestre și felinare: unele ascund o surpriză.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Strada</string>
+    <string name="world_how">Atinge ce vine spre tine ca să tragi. Două degete sau o scuturare: reîncarcă.</string>
+    <string name="world_coming">Attacca World sosește…</string>
+    <string name="way_on">La altă melodie</string>
+    <string name="hold_on">Rezistă!</string>
+    <string name="hold_back">Baza rezistă: melodia se întoarce</string>
+</resources>

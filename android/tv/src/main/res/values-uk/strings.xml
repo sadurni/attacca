@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Показує на телевізорі, що грає Attacca, через Wii з Attacca TV, у сцені, що йде за треком; пульт Wii керує музикою.</string>
+    <string name="show_on_tv">Показати на телевізорі</string>
+    <string name="attacca_connected">Attacca: під’єднано</string>
+    <string name="attacca_missing">Attacca: не знайдено (має бути встановлена; увімкніть у ній щось)</string>
+    <string name="tv_found">Телевізор: знайдено за адресою %1$s</string>
+    <string name="tv_looking">Телевізор: шукаємо в домашній мережі…</string>
+    <string name="now_playing">Грає: %1$s</string>
+    <string name="address">Адреса Wii (лише якщо вона не знаходиться сама)</string>
+    <string name="on_the_wii">На Wii: відкрийте Attacca TV з Homebrew Channel у тій самій домашній мережі. Поки чекає, вона показує свою адресу.</string>
+    <string name="privacy">Сама Attacca не має доступу до інтернету. Цей маленький застосунок — єдина частина з доступом до мережі, і він спілкується лише з вашою домашньою мережею: надсилає лише на приватні адреси (192.168…, 10…, 172.16–31…) і слухає лише їх.</string>
+    <string name="channel_name">Зв’язок із телевізором</string>
+    <string name="notification_text">Показ на телевізорі того, що грає Attacca</string>
+    <string name="stop">Стоп</string>
+    <string name="game">Грати в Attacca\'em\'up на Wii</string>
+    <string name="game_hint">Стрілялка на двох: кожна пісня — рівень, у її власному Attacca World або на вулиці, монстри за музикою. + на Wii Remote ставить гру на паузу разом із музикою; коли падають обидва гравці, пісня починається знову.</string>
+</resources>

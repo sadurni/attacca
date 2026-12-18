@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Toont op de tv wat Attacca speelt, via een Wii met Attacca TV, in een scène die het nummer volgt; de Wii-afstandsbediening bestuurt de muziek.</string>
+    <string name="show_on_tv">Tonen op de tv</string>
+    <string name="attacca_connected">Attacca: verbonden</string>
+    <string name="attacca_missing">Attacca: niet gevonden (moet geïnstalleerd zijn; speel er iets in af)</string>
+    <string name="tv_found">Tv: gevonden op %1$s</string>
+    <string name="tv_looking">Tv: zoeken op je thuisnetwerk…</string>
+    <string name="now_playing">Speelt: %1$s</string>
+    <string name="address">Het adres van de Wii (alleen als hij niet vanzelf gevonden wordt)</string>
+    <string name="on_the_wii">Op de Wii: open Attacca TV vanuit het Homebrew Channel, op hetzelfde thuisnetwerk. Tijdens het wachten toont het zijn adres.</string>
+    <string name="privacy">Attacca zelf heeft geen internettoegang. Deze kleine app is het enige deel met netwerktoegang, en praat alleen met je thuisnetwerk: hij verstuurt alleen naar privéadressen (192.168…, 10…, 172.16–31…) en luistert alleen naar die.</string>
+    <string name="channel_name">Verbinding met de tv</string>
+    <string name="notification_text">Toont op de tv wat Attacca speelt</string>
+    <string name="stop">Stoppen</string>
+    <string name="game">Speel Attacca\'em\'up op de Wii</string>
+    <string name="game_hint">Het schietspel voor twee: elk nummer een level, in zijn eigen Attacca World of in een straat, de monsters volgens de muziek. + op de Wii Remote pauzeert het met de muziek; als beide spelers vallen, begint het nummer opnieuw.</string>
+</resources>

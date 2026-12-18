@@ -70,6 +70,13 @@ fun main(args: Array<String>) {
             }
         }
     }
+    // The sign with the next track before the end, on what it stands on in each world.
+    for (world in listOf("MEADOW", "CITY", "NEON", "ICE", "SPACE", "AMAZON", "REEF")) for (at in listOf(225_000L, 228_000L)) {
+        val d = Diorama()
+        val look = com.sadurni.attacca.diorama.Looks.inWorld(Looks.of(looks.getValue("meadow")), com.sadurni.attacca.diorama.World.valueOf(world))
+        d.show(Diorama.Song("sign-$world", look, SongWave(wave, 240_000, 2_000, 236_000)), SongWave(nextWave, 200_000, 1_000, 199_000), 0, "Next Song Title", "7/23")
+        shot(File(out, "sign-${world.lowercase()}-${at / 1000}.png"), 1280, 640, d, at, startMs = 30_000L)
+    }
     // Halfway through the change from the city to the ice.
     val d = Diorama()
     d.show(Diorama.Song("a", Looks.of(looks.getValue("city")), SongWave(wave, 240_000, 2_000, 236_000)), SongWave(nextWave, 200_000, 1_000, 199_000), 0)

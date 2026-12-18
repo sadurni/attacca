@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="screensaver.attacca.tv" version="@VERSION@" name="Attacca TV" provider-name="Attacca">
+  <requires>
+    <import addon="kodi.binary.global.main" version="@MAIN@"/>
+    <import addon="kodi.binary.global.general" version="@GENERAL@"/>
+    <import addon="kodi.binary.instance.screensaver" version="@SCREENSAVER@"/>
+  </requires>
+  <extension point="xbmc.ui.screensaver" library_linux="screensaver.attacca.tv.so"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">What Attacca plays, on the TV: Attacca O'rama, Attacca World, Art-tacca</summary>
+    <summary lang="es_ES">Lo que suena en Attacca, en la tele: Attacca O'rama, Attacca World, Art-tacca</summary>
+    <description lang="en_GB">Shows what Attacca plays (on the computer, or on the phone through the Attacca TV app) as Attacca O'rama, the song's moving landscape, as Attacca World in 3D or as Art-tacca's painting, or two or all three side by side (chosen in the settings): Attacca does the work and sends it over the home network, and this only paints it. The song's words show a while when it changes. Nothing leaves your home network.</description>
+    <description lang="es_ES">Muestra lo que suena en Attacca (en el ordenador, o en el móvil a través de la app Attacca TV) como Attacca O'rama, el paisaje en movimiento de la canción, como Attacca World en 3D o como el cuadro de Art-tacca, o dos o las tres lado a lado (se elige en los ajustes): Attacca hace el trabajo y lo envía por la red de casa, y esto solo lo pinta. Al cambiar de canción se ve su título un rato. Nada sale de la red de casa.</description>
+    <platform>linux</platform>
+    <license>MIT</license>
+    <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.jpg</fanart>
+    </assets>
+  </extension>
+</addon>

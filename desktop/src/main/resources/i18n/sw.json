@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Attacca (kwenye simu) na Attacca Desktop hupima muziki kwa njia ileile, hivyo mkusanyiko unahitaji kupimwa mara moja tu: hamisha maktaba mahali ilipopimwa na uiingize upande mwingine (Attacca: Mipangilio → Nakala rudufu). Nyimbo hulinganishwa kwa njia yake ndani ya folda ya muziki na ukubwa wake; zilizobaki hupimwa na uchanganuzi unaofuata.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Attacca Desktop tayari inaihifadhi. Ikihifadhiwa kama cover.jpg kwenye folda ya albamu (inachukua nafasi ya picha iliyopo), simu na vicheza vingine pia huiona.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Attacca Desktop tayari inaihifadhi. Ikihifadhiwa kama cover.jpg kwenye folda ya albamu, simu na vicheza vingine pia huiona.",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Attacca TV huendeshwa kwenye Wii kutoka Homebrew Channel, kwenye mtandao uleule wa nyumbani; huonyesha anwani yake kwenye skrini. Hakuna kinachotoka nje ya mtandao wako.",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "Attacca huipanga yenyewe: jalada na orodha kushoto, vingine kulia.",
 "Attack": "Shambulio",
 "Automatic": "Otomatiki",
@@ -644,6 +645,7 @@
 "Show O'rama here": "Onyesha O'rama hapa",
 "Show the waveform here": "Onyesha umbo la wimbi hapa",
 "Show the window": "Onyesha dirisha",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "Onyesha kinachocheza kwenye TV kwa Wii (Attacca TV), rimoti yake ikiendesha kicheza muziki",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "Huonyeshwa kulia na huhifadhiwa kwenye Orodha zilizohifadhiwa; Hifadhi pia huziandika kwenye folda iliyo juu, kwa vicheza vingine.",
 "Shuffle": "Changanya",
 "Side by side": "Kando kwa kando",
@@ -705,6 +707,7 @@
 "The Great Wall": "Ukuta Mkuu",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "Plugin ya Rockbox na kitengeneza cha wavuti huunda orodha zilizofuatanishwa vyenyewe kutoka faili hili (attaccaplg.bpcr2), kwa kanuni zilezile. Linakili kwenye mzizi wa kicheza, au ulifungue kwenye kitengeneza cha wavuti. Orodha ya ujumuishaji huingia ndani yake kama ilivyo sasa.",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "Plugin ya Rockbox na kitengeneza cha wavuti huunda orodha zilizofuatanishwa vyenyewe kutoka faili hili (attaccaplg.bpcr2, au jina lolote linaloishia na .bpcr2: plugin hukuwezesha kuchagua kati yake), kwa kanuni zilezile. Linakili kwenye mzizi wa kicheza, au ulifungue kwenye kitengeneza cha wavuti. Kila orodha ya ujumuishaji huingia ndani yake, kuchagua huko.",
+"The Wii's address (only if it is not found by itself)": "Anwani ya Wii (ikiwa tu haipatikani yenyewe)",
 "The accent colour from the playing track's cover": "Rangi ya msisitizo kutoka jalada la wimbo unaocheza",
 "The accent from the playing track's cover": "Msisitizo kutoka jalada la wimbo unaocheza",
 "The background colour": "Rangi ya mandharinyuma",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "Nyimbo {0}: {1} zenye sifa za sauti, {2} zenye ncha zote mbili.",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "{0} bila ukimya wake (zimeletwa kutoka simu): orodha zake haziruki ukimya kwenye ncha. “Zipime” hupata hizo tu, ikihifadhi zilizobaki.",
 "{0}, part {1} of {2}": "{0}, sehemu {1} kati ya {2}",
-"… and {0} more": "… na {0} zaidi"
+"… and {0} more": "… na {0} zaidi",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "Cheza Attacca'em'up kwenye Wii: kila wimbo ni kiwango, majitu yake kulingana na muziki",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "Wachezaji wawili, kila mmoja na rimoti ya Wii (ndani ya bunduki, kama unayo). Hakuna kusitisha: mchezo unaenda pamoja na wimbo. Wote wawili wakianguka, wimbo unaanza upya."
 }

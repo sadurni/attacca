@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Kiwango kimekamilika: %1$s</string>
+    <string name="level_figures">Majini: %1$d   Shabaha: %2$d%%</string>
+    <string name="level_score">Alama: %1$d</string>
+    <string name="place_crypt">Pango la makaburi</string>
+    <string name="place_street">Mtaa usiku</string>
+    <string name="new_year">Heri ya Mwaka Mpya!</string>
+    <string name="boss">BOSI!</string>
+    <string name="boss_down">BOSI AMEANGUKA!</string>
+    <string name="lives_plus">+2 maisha</string>
+    <string name="reload">JAZA RISASI!</string>
+    <string name="fell">Umeanguka!</string>
+    <string name="again_soon">Wimbo unaanza tena…</string>
+    <string name="paused">Imesitishwa kwenye Attacca</string>
+    <string name="again">Tena!</string>
+    <string name="wait_attacca">Inatafuta Attacca kwenye simu hii…</string>
+    <string name="wait_attacca_more">Attacca lazima iwe imesakinishwa na kusasishwa.</string>
+    <string name="wait_play">Chagua orodha kwenye Attacca na uicheze:</string>
+    <string name="wait_play_more">kila wimbo ni kiwango, majini yake yanatoka kwenye muziki.</string>
+    <string name="plays">Attacca inacheza:</string>
+    <string name="level_waits">Kiwango chake kinakuja…</string>
+    <string name="how_to">Gusa ili kupiga risasi. Gusa bunduki ikiwa tupu, au kwa vidole viwili, ili kujaza.</string>
+    <string name="mode_song">Mchezo: kwa wimbo</string>
+    <string name="mode_bases">Mchezo: kwa vituo</string>
+    <string name="base_cleared">Kituo kimesafishwa!</string>
+    <string name="pick_way">Piga mshale: kila njia inacheza wimbo mwingine</string>
+    <string name="base_line">Kituo %1$d · wamebaki %2$d</string>
+    <string name="way_calmer">Tulivu zaidi</string>
+    <string name="way_onward">Mbele</string>
+    <string name="way_fiercer">Changamfu zaidi</string>
+    <string name="bases_how">Kwa vituo: safisha kila kituo, kisha piga mshale; kila njia inacheza wimbo mwingine wa orodha.</string>
+    <string name="life_plus">+1 maisha</string>
+    <string name="play_on">Gusa kuendelea</string>
+    <string name="how_more">Tikisa simu kujaza risasi pia. Piga masanduku, mapipa, madirisha na taa: baadhi yana mshangao.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Mtaa</string>
+    <string name="world_how">Gusa kinachokujia ili ukipige risasi. Vidole viwili au kutikisa: jaza tena.</string>
+    <string name="world_coming">Attacca World inakuja…</string>
+    <string name="way_on">Kwenda wimbo mwingine</string>
+    <string name="hold_on">Shikilia!</string>
+    <string name="hold_back">Kambi inashikilia: wimbo unarudi nyuma</string>
+</resources>

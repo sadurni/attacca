@@ -127,6 +127,8 @@ class WorldRenderer(
 
     private var land: WorldLand? = null
     private var lastTz = 0f
+    private var lastTx = 0f
+    private var jumpLand: com.sadurni.attacca.world.WorldLand? = null
     private var landFor: Triple<String?, SongLook?, SongWave?>? = null
     private val chunks = HashMap<Int, Chunk>()
 
@@ -164,7 +166,7 @@ class WorldRenderer(
     private var recordShown = 0f
     private var coverOf: android.graphics.Bitmap? = null
     private var signTex = 0
-    private var signOf: String? = null
+    private var signOf: Pair<String, com.sadurni.attacca.world.SignFace>? = null
     private val texData = FloatArray(6 * 5)
     private val texFloats = ByteBuffer.allocateDirect(6 * 5 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
     private var sightAt = 0L
@@ -381,12 +383,12 @@ class WorldRenderer(
         // Mirrored about y = waterY: y → 2·waterY − y.
         val flip = Mat4.identity().also { it[5] = -1f; it[13] = 2 * waterY }
         val mirrored = Mat4.mul(viewProjection, flip)
-        val vpLoc = GLES30.glGetUniformLocation(land3d, "uViewProjection")
+        val vpLoc = uniform(land3d, "uViewProjection")
         GLES30.glUniformMatrix4fv(vpLoc, 1, false, mirrored, 0)
-        GLES30.glUniform3f(GLES30.glGetUniformLocation(land3d, "uEye"), camera.eyeX, 2 * waterY - camera.eyeY, camera.eyeZ)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uClip"), 1f)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uDetail"), 0f)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uMirror"), 0f)
+        GLES30.glUniform3f(uniform(land3d, "uEye"), camera.eyeX, 2 * waterY - camera.eyeY, camera.eyeZ)
+        GLES30.glUniform1f(uniform(land3d, "uClip"), 1f)
+        GLES30.glUniform1f(uniform(land3d, "uDetail"), 0f)
+        GLES30.glUniform1f(uniform(land3d, "uMirror"), 0f)
         val sight = sightMatrix
         sightMatrix = mirrored
         // Only the nearer land: farther off, its mirror would be lost in the haze anyway.
@@ -395,7 +397,7 @@ class WorldRenderer(
             if (b[2] < tz + MIRROR_REACH && inSight(b, 0f)) draw(c.pieces[i])
         }
         // The figures: those standing or swimming near the water, nearer than the land's reach.
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uTerrain"), 0f)
+        GLES30.glUniform1f(uniform(land3d, "uTerrain"), 0f)
         val box = FloatArray(6)
         for (d in draws) {
             if (d.alpha < 0.99f) continue
@@ -416,13 +418,13 @@ class WorldRenderer(
             }
         }
         GLES30.glUniformMatrix4fv(modelLoc, 1, false, IDENTITY, 0)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uTerrain"), 1f)
+        GLES30.glUniform1f(uniform(land3d, "uTerrain"), 1f)
         sightMatrix = sight
         // Its depth is not kept (nothing to store on a GPU that draws in tiles).
         GLES30.glInvalidateFramebuffer(GLES30.GL_FRAMEBUFFER, 1, intArrayOf(GLES30.GL_DEPTH_ATTACHMENT), 0)
         GLES30.glUniformMatrix4fv(vpLoc, 1, false, viewProjection, 0)
-        GLES30.glUniform3f(GLES30.glGetUniformLocation(land3d, "uEye"), camera.eyeX, camera.eyeY, camera.eyeZ)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uClip"), 0f)
+        GLES30.glUniform3f(uniform(land3d, "uEye"), camera.eyeX, camera.eyeY, camera.eyeZ)
+        GLES30.glUniform1f(uniform(land3d, "uClip"), 0f)
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, was)
         GLES30.glViewport(0, 0, frameW, frameH)
     }
@@ -513,6 +515,8 @@ class WorldRenderer(
     }
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+        // A new context: new programmes, whose places are looked up again.
+        uniforms.clear()
         land3d = program(LAND_VS, LAND_FS)
         sky = program(SKY_VS, SKY_FS)
         tex = program(TEX_VS, TEX_FS)
@@ -569,9 +573,12 @@ class WorldRenderer(
     }
 
     /** The matrices of [d]'s bones this frame (in [boneMatrices], until the next call). */
+    private var boneArray = emptyArray<FloatArray>()
+
     private fun bonesOf(d: com.sadurni.attacca.world.Draw): Array<FloatArray> {
         while (boneMatrices.size < d.rig.bones.size) boneMatrices += FloatArray(16)
-        val m = boneMatrices.toTypedArray()
+        if (boneArray.size != boneMatrices.size) boneArray = boneMatrices.toTypedArray()
+        val m = boneArray
         d.rig.matrices(d.base, d.pose, m)
         return m
     }
@@ -619,6 +626,10 @@ class WorldRenderer(
             val x = d.base[12]
             val y = d.base[13]
             val z = d.base[14]
+            val reach = reachOf(d.rig) * kotlin.math.sqrt(d.base[0] * d.base[0] + d.base[1] * d.base[1] + d.base[2] * d.base[2]) * SHADE_RINGS[0] + 0.5f
+            boneBox[0] = x - reach; boneBox[1] = y - 2f; boneBox[2] = z - reach
+            boneBox[3] = x + reach; boneBox[4] = y + 1.5f; boneBox[5] = z + reach
+            if (!inSight(boneBox, 0f)) continue
             val ground = land.heightAt(x, z)
             // Only what stands on the ground (not birds, nor what floats or flies).
             if (y - ground > 1.0f || ground - y > 1.5f || ground < WorldLand.WATER) continue
@@ -707,12 +718,22 @@ class WorldRenderer(
         // (Just after a new song came in the player may still give the last one's place: not taken.)
         val otherSong = feed.positionFor.let { it != null && it != landFor?.first }
         val stalePlace = otherSong || (nowMs < placeGuardUntil && target - posMs > 2500)
+        val posBefore = posMs
         if (holdOld || stalePlace) posMs += if (feed.playing) dtMs.toDouble() else 0.0
         else if (abs(target - posMs) > 1500) posMs = target
         else posMs += (if (feed.playing) dtMs.toDouble() else 0.0) + (target - posMs) * 0.08
         val tz = land.zAt(posMs)
+        val tzBefore = lastTz
         lastTz = tz
         val tx = land.centerAt(tz)
+        // For the log the user can send: the traveller going on in a jump (along or across the way).
+        if (land === jumpLand && (abs(tz - tzBefore) > 2.5f || abs(tx - lastTx) > 1.5f)) {
+            val line = "jump: row %.1f -> %.1f, across %.1f -> %.1f, place %.0f -> %.0f ms (player %.0f ms%s%s)".format(
+                tzBefore, tz, lastTx, tx, posBefore, posMs, target, if (holdOld) ", old land" else "", if (stalePlace) ", stale place" else "")
+            builder.execute { WorldLog.note(line) }
+        }
+        jumpLand = land
+        lastTx = tx
         val heading = land.headingAt(tz)
         val ty = land.pathAt(tz)
         cast?.let { person = it.personAt(tz) }
@@ -896,11 +917,11 @@ class WorldRenderer(
         val clip = transform(viewProjection, sx, sy, sz)
         // (Set up here, drawn after the land: only where no land is in front, see below.)
         GLES30.glUseProgram(sky)
-        GLES30.glUniform3f(GLES30.glGetUniformLocation(sky, "uTop"), top[0], top[1], top[2])
-        GLES30.glUniform3f(GLES30.glGetUniformLocation(sky, "uBottom"), haze[0], haze[1], haze[2])
-        GLES30.glUniform3f(GLES30.glGetUniformLocation(sky, "uSun"), sunColour[0], sunColour[1], sunColour[2])
+        GLES30.glUniform3f(uniform(sky, "uTop"), top[0], top[1], top[2])
+        GLES30.glUniform3f(uniform(sky, "uBottom"), haze[0], haze[1], haze[2])
+        GLES30.glUniform3f(uniform(sky, "uSun"), sunColour[0], sunColour[1], sunColour[2])
         val horizon = transform(viewProjection, camera.eyeX, camera.eyeY, camera.eyeZ + 1000f).let { if (it[3] > 0) it[1] / it[3] else -1f }
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(sky, "uHorizon"), horizon)
+        GLES30.glUniform1f(uniform(sky, "uHorizon"), horizon)
         if (clip[3] > 0 && !under) {
             feed.sunX = (clip[0] / clip[3] * 0.5f + 0.5f) * width
             feed.sunY = (0.5f - clip[1] / clip[3] * 0.5f) * height
@@ -911,20 +932,20 @@ class WorldRenderer(
         // Touched five times quickly, the sun turns into a record for the rest of the song, its cover on the label.
         val record = feed.recordOf != null && feed.recordOf == feed.songId
         recordShown += ((if (record) 1f else 0f) - recordShown) * 0.06f
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(sky, "uRecord"), recordShown)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(sky, "uStar"), if (feed.kings && !under) 1f else 0f)
+        GLES30.glUniform1f(uniform(sky, "uRecord"), recordShown)
+        GLES30.glUniform1f(uniform(sky, "uStar"), if (feed.kings && !under) 1f else 0f)
         val labelTex = if (recordShown > 0.01f) coverTexture() else 0
         GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, labelTex)
-        GLES30.glUniform1i(GLES30.glGetUniformLocation(sky, "uCover"), 0)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(sky, "uHasCover"), if (labelTex != 0) 1f else 0f)
+        GLES30.glUniform1i(uniform(sky, "uCover"), 0)
+        GLES30.glUniform1f(uniform(sky, "uHasCover"), if (labelTex != 0) 1f else 0f)
         if (clip[3] > 0 && !under) {
-            GLES30.glUniform3f(GLES30.glGetUniformLocation(sky, "uSunAt"), clip[0] / clip[3], clip[1] / clip[3], (0.6f + 0.4f * (1 - night)) * (1f + peak * 0.6f) * (0.85f + 0.3f * level + 0.25f * pulse.coerceAtMost(1f)))
+            GLES30.glUniform3f(uniform(sky, "uSunAt"), clip[0] / clip[3], clip[1] / clip[3], (0.6f + 0.4f * (1 - night)) * (1f + peak * 0.6f) * (0.85f + 0.3f * level + 0.25f * pulse.coerceAtMost(1f)))
         } else {
-            GLES30.glUniform3f(GLES30.glGetUniformLocation(sky, "uSunAt"), 0f, 0f, 0f)
+            GLES30.glUniform3f(uniform(sky, "uSunAt"), 0f, 0f, 0f)
         }
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(sky, "uAspect"), width.toFloat() / height)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(sky, "uNight"), night)
+        GLES30.glUniform1f(uniform(sky, "uAspect"), width.toFloat() / height)
+        GLES30.glUniform1f(uniform(sky, "uNight"), night)
         // The song's peak in the sky: northern lights over the ice, a red moon over the castles,
         // shooting stars in space, fireworks elsewhere.
         val peakKind = when (look.world) {
@@ -945,62 +966,62 @@ class WorldRenderer(
             com.sadurni.attacca.diorama.World.CITY -> if (night > 0.5f) 0f else 4f
             else -> if (night > 0.5f) 3f else 4f
         }
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(sky, "uPeak"), peak)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(sky, "uPeakKind"), peakKind)
+        GLES30.glUniform1f(uniform(sky, "uPeak"), peak)
+        GLES30.glUniform1f(uniform(sky, "uPeakKind"), peakKind)
         peakRainbow = peakKind == 4f
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(sky, "uTime"), (nowMs % 100_000L) / 1000f)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(sky, "uDragonX"), com.sadurni.attacca.world.SkyShow.screenX(dragonTurn, camera.skyTurn, dragonTan))
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(sky, "uFlash"), flash)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(sky, "uYaw"), kotlin.math.atan2(camera.atX - camera.eyeX, camera.atZ - camera.eyeZ))
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(sky, "uMoonRed"), if (look.world == com.sadurni.attacca.diorama.World.CASTLE) peak else 0f)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(sky, "uPump"), pulse.coerceAtMost(1f))
+        GLES30.glUniform1f(uniform(sky, "uTime"), (nowMs % 100_000L) / 1000f)
+        GLES30.glUniform1f(uniform(sky, "uDragonX"), com.sadurni.attacca.world.SkyShow.screenX(dragonTurn, camera.skyTurn, dragonTan))
+        GLES30.glUniform1f(uniform(sky, "uFlash"), flash)
+        GLES30.glUniform1f(uniform(sky, "uYaw"), kotlin.math.atan2(camera.atX - camera.eyeX, camera.atZ - camera.eyeZ))
+        GLES30.glUniform1f(uniform(sky, "uMoonRed"), if (look.world == com.sadurni.attacca.diorama.World.CASTLE) peak else 0f)
+        GLES30.glUniform1f(uniform(sky, "uPump"), pulse.coerceAtMost(1f))
         android.opengl.Matrix.invertM(inverse, 0, viewProjection, 0)
-        GLES30.glUniformMatrix4fv(GLES30.glGetUniformLocation(sky, "uInverse"), 1, false, inverse, 0)
+        GLES30.glUniformMatrix4fv(uniform(sky, "uInverse"), 1, false, inverse, 0)
 
         // The land.
         bench?.section(WorldBench.Section.LAND)
         GLES30.glUseProgram(land3d)
-        GLES30.glUniformMatrix4fv(GLES30.glGetUniformLocation(land3d, "uViewProjection"), 1, false, viewProjection, 0)
-        GLES30.glUniform3f(GLES30.glGetUniformLocation(land3d, "uEye"), camera.eyeX, camera.eyeY, camera.eyeZ)
-        GLES30.glUniform3f(GLES30.glGetUniformLocation(land3d, "uFog"), haze[0], haze[1], haze[2])
+        GLES30.glUniformMatrix4fv(uniform(land3d, "uViewProjection"), 1, false, viewProjection, 0)
+        GLES30.glUniform3f(uniform(land3d, "uEye"), camera.eyeX, camera.eyeY, camera.eyeZ)
+        GLES30.glUniform3f(uniform(land3d, "uFog"), haze[0], haze[1], haze[2])
         // Under the sea while the eye is under the water's surface.
         val underSea = camera.eyeY < WorldLand.WATER - 0.2f
-        GLES30.glUniform2f(GLES30.glGetUniformLocation(land3d, "uFogRange"), if (underSea) 12f else 45f, if (underSea) FAR * 0.62f else FAR)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uLight"), brightness)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uDetail"), if (fineNow && bench?.phase?.grain != false) 1f else 0f)
-        GLES30.glUniform3f(GLES30.glGetUniformLocation(land3d, "uSkyTop"), top[0], top[1], top[2])
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uWaterY"), WorldLand.WATER - 0.1f)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uTime"), (nowMs % 100_000L) / 1000f)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uWaveTime"), (nowMs % 100_000L) / 1000f)
+        GLES30.glUniform2f(uniform(land3d, "uFogRange"), if (underSea) 12f else 45f, if (underSea) FAR * 0.62f else FAR)
+        GLES30.glUniform1f(uniform(land3d, "uLight"), brightness)
+        GLES30.glUniform1f(uniform(land3d, "uDetail"), if (fineNow && bench?.phase?.grain != false) 1f else 0f)
+        GLES30.glUniform3f(uniform(land3d, "uSkyTop"), top[0], top[1], top[2])
+        GLES30.glUniform1f(uniform(land3d, "uWaterY"), WorldLand.WATER - 0.1f)
+        GLES30.glUniform1f(uniform(land3d, "uTime"), (nowMs % 100_000L) / 1000f)
+        GLES30.glUniform1f(uniform(land3d, "uWaveTime"), (nowMs % 100_000L) / 1000f)
         // Big waves with the beat (the low sound's rise), easing off.
         wave = max(wave * 0.97f, pulse.coerceAtMost(1.3f) * (0.4f + 0.6f * intensity))
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uWave"), wave)
+        GLES30.glUniform1f(uniform(land3d, "uWave"), wave)
         val sl = Math.sqrt((sunDir[0] * sunDir[0] + sunDir[1] * sunDir[1] + sunDir[2] * sunDir[2]).toDouble()).toFloat()
         // Light from the sun's side (from behind the camera's left, so faces turned to the viewer are lit).
-        GLES30.glUniform3f(GLES30.glGetUniformLocation(land3d, "uSunDir"), 0.5f, 0.75f, -0.42f)
+        GLES30.glUniform3f(uniform(land3d, "uSunDir"), 0.5f, 0.75f, -0.42f)
         val warm = FloatArray(3) { (sunColour[it] * 0.55f + WARM[it] * 0.45f) * (1.05f - 0.4f * night) }
-        GLES30.glUniform3f(GLES30.glGetUniformLocation(land3d, "uSunLight"), warm[0], warm[1], warm[2])
+        GLES30.glUniform3f(uniform(land3d, "uSunLight"), warm[0], warm[1], warm[2])
         val cool = FloatArray(3) { top[it] * 0.55f + 0.45f * COOL[it] }
-        GLES30.glUniform3f(GLES30.glGetUniformLocation(land3d, "uSkyLight"), cool[0], cool[1], cool[2])
+        GLES30.glUniform3f(uniform(land3d, "uSkyLight"), cool[0], cool[1], cool[2])
         if (sl < 0f) return
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uPulse"), pulse.coerceAtMost(1.5f))
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uBeat"), ((posMs / beatMs) % 64.0).toFloat())
+        GLES30.glUniform1f(uniform(land3d, "uPulse"), pulse.coerceAtMost(1.5f))
+        GLES30.glUniform1f(uniform(land3d, "uBeat"), ((posMs / beatMs) % 64.0).toFloat())
         // The sun (or the moon) as drawn, mirrored in the water; brighter at night so the water shows.
         val sl2 = kotlin.math.sqrt(sunSky[0] * sunSky[0] + sunSky[1] * sunSky[1] + sunSky[2] * sunSky[2])
-        GLES30.glUniform3f(GLES30.glGetUniformLocation(land3d, "uSunSky"), sunSky[0] / sl2, sunSky[1] / sl2, sunSky[2] / sl2)
+        GLES30.glUniform3f(uniform(land3d, "uSunSky"), sunSky[0] / sl2, sunSky[1] / sl2, sunSky[2] / sl2)
         val moonRed = if (look.world == com.sadurni.attacca.diorama.World.CASTLE) peak else 0f
-        GLES30.glUniform3f(GLES30.glGetUniformLocation(land3d, "uSunColour"), sunColour[0] + (0.95f - sunColour[0]) * moonRed, sunColour[1] * (1 - 0.75f * moonRed), sunColour[2] * (1 - 0.8f * moonRed))
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uNight"), night)
+        GLES30.glUniform3f(uniform(land3d, "uSunColour"), sunColour[0] + (0.95f - sunColour[0]) * moonRed, sunColour[1] * (1 - 0.75f * moonRed), sunColour[2] * (1 - 0.8f * moonRed))
+        GLES30.glUniform1f(uniform(land3d, "uNight"), night)
         // The traveller's light: a head torch, headlights, the submarine's lamp, a flaming torch.
         val lampAt = cast?.lamp
         if (lampAt != null && lampAt[6] > 0f) {
-            GLES30.glUniform3f(GLES30.glGetUniformLocation(land3d, "uLampPos"), lampAt[0], lampAt[1], lampAt[2])
-            GLES30.glUniform3f(GLES30.glGetUniformLocation(land3d, "uLampDir"), lampAt[3], lampAt[4], lampAt[5])
-            GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uLamp"), lampAt[6])
+            GLES30.glUniform3f(uniform(land3d, "uLampPos"), lampAt[0], lampAt[1], lampAt[2])
+            GLES30.glUniform3f(uniform(land3d, "uLampDir"), lampAt[3], lampAt[4], lampAt[5])
+            GLES30.glUniform1f(uniform(land3d, "uLamp"), lampAt[6])
         } else {
-            GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uLamp"), 0f)
+            GLES30.glUniform1f(uniform(land3d, "uLamp"), 0f)
         }
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uZ"), tz)
+        GLES30.glUniform1f(uniform(land3d, "uZ"), tz)
         // Rings: x, z, seconds since, strength.
         val rings = FloatArray(16)
         for (k in 0 until 4) {
@@ -1009,11 +1030,11 @@ class WorldRenderer(
             rings[k * 4 + 2] = if (ripples[k * 4 + 3] > 0f) (nowMs - ripples[k * 4 + 2].toLong() - rippleBase) / 1000f else 99f
             rings[k * 4 + 3] = ripples[k * 4 + 3]
         }
-        GLES30.glUniform4fv(GLES30.glGetUniformLocation(land3d, "uRipple"), 4, rings, 0)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uTerrain"), 1f)
-        val modelLoc = GLES30.glGetUniformLocation(land3d, "uModel")
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uGrassFade"), GRASS_AHEAD - 12f)
-        val alphaLoc = GLES30.glGetUniformLocation(land3d, "uAlpha")
+        GLES30.glUniform4fv(uniform(land3d, "uRipple"), 4, rings, 0)
+        GLES30.glUniform1f(uniform(land3d, "uTerrain"), 1f)
+        val modelLoc = uniform(land3d, "uModel")
+        GLES30.glUniform1f(uniform(land3d, "uGrassFade"), GRASS_AHEAD - 12f)
+        val alphaLoc = uniform(land3d, "uAlpha")
         GLES30.glUniform1f(alphaLoc, 1f)
         GLES30.glUniformMatrix4fv(modelLoc, 1, false, IDENTITY, 0)
         // Where the figures are this frame (before the mirror, which shows them too).
@@ -1033,18 +1054,18 @@ class WorldRenderer(
         if (mirrorNow) {
             bench?.section(WorldBench.Section.MIRROR)
             drawMirror(viewProjection, WorldLand.WATER - 0.1f, width, height, tz, modelLoc)
-            GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uDetail"), if (fineNow && bench?.phase?.grain != false) 1f else 0f)
+            GLES30.glUniform1f(uniform(land3d, "uDetail"), if (fineNow && bench?.phase?.grain != false) 1f else 0f)
             bench?.section(WorldBench.Section.LAND)
         }
         GLES30.glClearColor(haze[0], haze[1], haze[2], 1f)
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uMirror"), if (mirrorNow) 1f else 0f)
+        GLES30.glUniform1f(uniform(land3d, "uMirror"), if (mirrorNow) 1f else 0f)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE3)
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, if (mirrorNow) mirrorTex else 0)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
-        GLES30.glUniform1i(GLES30.glGetUniformLocation(land3d, "uReflect"), 3)
-        GLES30.glUniform2f(GLES30.glGetUniformLocation(land3d, "uScreen"), 1f / width, 1f / height)
-        for (c in chunks.values) draw(c)
+        GLES30.glUniform1i(uniform(land3d, "uReflect"), 3)
+        GLES30.glUniform2f(uniform(land3d, "uScreen"), 1f / width, 1f / height)
+        for (c in nearFirst(camera.eyeZ)) draw(c)
         // In high quality, the grass near the traveller.
         if (fineNow && bench?.phase?.grass != false) drawGrass(tz)
         if (stale.isNotEmpty()) {
@@ -1088,7 +1109,7 @@ class WorldRenderer(
 
         // The traveller, the vehicle, the dogs and the people at relays (no beat in their shape).
         bench?.section(WorldBench.Section.FIGURES)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(land3d, "uTerrain"), 0f)
+        GLES30.glUniform1f(uniform(land3d, "uTerrain"), 0f)
         // In high quality, a soft shade on the ground under each figure.
         if (shadesNow) drawShades(land, modelLoc, alphaLoc)
         // Clouds: soft heaps drifting high over the land, as many as the song's sky has.
@@ -1110,6 +1131,7 @@ class WorldRenderer(
             val gpus = rigGpu.getOrPut(d.rig) { d.rig.bones.map { gpu(it.mesh) } }
             val m = bonesOf(d)
             for (j in d.rig.bones.indices) {
+                if (!boneInSight(d.rig.bones[j].mesh, m[j])) continue
                 val a = d.rig.bones[j].alpha * d.alpha
                 if (a < 1f) {
                     GLES30.glEnable(GLES30.GL_BLEND)
@@ -1234,18 +1256,19 @@ class WorldRenderer(
         // The pictures, made again when they change.
         coverTexture()
         val signText = feed.nextTitle?.let { (feed.nextPlace?.let { p -> "$p  " } ?: "") + it }
-        if (signText != signOf) {
-            signOf = signText
+        val signKey = signText?.let { it to ex.signFace }
+        if (signKey != signOf) {
+            signOf = signKey
             if (signTex != 0) GLES30.glDeleteTextures(1, intArrayOf(signTex), 0)
-            signTex = signText?.let { texture(signBitmap(it), recycle = true) } ?: 0
+            signTex = signKey?.let { texture(signBitmap(it.first, it.second), recycle = true) } ?: 0
         }
         GLES30.glUseProgram(tex)
-        GLES30.glUniformMatrix4fv(GLES30.glGetUniformLocation(tex, "uViewProjection"), 1, false, viewProjection, 0)
-        GLES30.glUniform3f(GLES30.glGetUniformLocation(tex, "uEye"), camera.eyeX, camera.eyeY, camera.eyeZ)
-        GLES30.glUniform3f(GLES30.glGetUniformLocation(tex, "uFog"), haze[0], haze[1], haze[2])
-        GLES30.glUniform2f(GLES30.glGetUniformLocation(tex, "uFogRange"), if (underSea) 12f else 45f, if (underSea) FAR * 0.62f else FAR)
-        GLES30.glUniform1f(GLES30.glGetUniformLocation(tex, "uLight"), (light * 1.1f).coerceIn(0.35f, 1.2f))
-        GLES30.glUniform1i(GLES30.glGetUniformLocation(tex, "uTex"), 0)
+        GLES30.glUniformMatrix4fv(uniform(tex, "uViewProjection"), 1, false, viewProjection, 0)
+        GLES30.glUniform3f(uniform(tex, "uEye"), camera.eyeX, camera.eyeY, camera.eyeZ)
+        GLES30.glUniform3f(uniform(tex, "uFog"), haze[0], haze[1], haze[2])
+        GLES30.glUniform2f(uniform(tex, "uFogRange"), if (underSea) 12f else 45f, if (underSea) FAR * 0.62f else FAR)
+        GLES30.glUniform1f(uniform(tex, "uLight"), (light * 1.1f).coerceIn(0.35f, 1.2f))
+        GLES30.glUniform1i(uniform(tex, "uTex"), 0)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
         for (b in ex.billboards) {
             val t = if (b.kind == com.sadurni.attacca.world.Billboard.NEXT) signTex else coverTex
@@ -1289,22 +1312,24 @@ class WorldRenderer(
         return ids[0]
     }
 
-    /** The sign's face: "Next" over the next song's place and title, painted on wood. */
-    private fun signBitmap(text: String): android.graphics.Bitmap {
+    /** The sign's face: an arrow over the next song's place and title, painted as [face] says (wood, a street sign…). */
+    private fun signBitmap(text: String, face: com.sadurni.attacca.world.SignFace): android.graphics.Bitmap {
         val w = 512
         val h = 206
         val b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
         val c = android.graphics.Canvas(b)
-        c.drawColor(0xFF8A5A34.toInt())
-        val grain = android.graphics.Paint().apply { color = 0xFF7A4E2C.toInt(); strokeWidth = 3f }
-        for (y in 12 until h step 22) c.drawLine(0f, y.toFloat(), w.toFloat(), y + 6f, grain)
-        val edge = android.graphics.Paint().apply { color = 0xFF5A3A22.toInt(); style = android.graphics.Paint.Style.STROKE; strokeWidth = 12f }
+        c.drawColor(face.board)
+        if (face.grain != 0) {
+            val grain = android.graphics.Paint().apply { color = face.grain; strokeWidth = 3f }
+            for (y in 12 until h step 22) c.drawLine(0f, y.toFloat(), w.toFloat(), y + 6f, grain)
+        }
+        val edge = android.graphics.Paint().apply { color = face.edge; style = android.graphics.Paint.Style.STROKE; strokeWidth = 12f }
         c.drawRect(6f, 6f, w - 6f, h - 6f, edge)
         val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFFFF4DC.toInt()
+            color = face.text
             textAlign = android.graphics.Paint.Align.CENTER
-            typeface = android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD)
-            setShadowLayer(4f, 2f, 2f, 0xFF3A2414.toInt())
+            typeface = android.graphics.Typeface.create(if (face.serif) android.graphics.Typeface.SERIF else android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.BOLD)
+            setShadowLayer(4f, 2f, 2f, face.shadow)
         }
         p.textSize = 40f
         c.drawText("\u2192", w / 2f, 62f, p)
@@ -1354,6 +1379,43 @@ class WorldRenderer(
         // A strong beat may bring a move.
         cast?.beat(strength, land.intensityAt(z), nowMs, z, Math.random().toFloat())
     }
+
+    /** Uniform locations, looked up once per programme and name (they never change while it lives). */
+    private val uniforms = HashMap<Int, HashMap<String, Int>>()
+
+    private fun uniform(program: Int, name: String): Int =
+        uniforms.getOrPut(program) { HashMap() }.getOrPut(name) { GLES30.glGetUniformLocation(program, name) }
+
+    /** The radius about its own origin of each bone's mesh, for leaving out the bones out of sight. */
+    private val meshReach = java.util.IdentityHashMap<Mesh, Float>()
+
+    private fun meshReachOf(mesh: Mesh): Float = meshReach.getOrPut(mesh) {
+        val d = mesh.data
+        var r = 0f
+        var i = 0
+        while (i < d.size) {
+            r = max(r, d[i] * d[i] + d[i + 1] * d[i + 1] + d[i + 2] * d[i + 2])
+            i += Mesh.STRIDE
+        }
+        kotlin.math.sqrt(r)
+    }
+
+    private val boneBox = FloatArray(6)
+
+    /** Whether [mesh] drawn with the model matrix [m] may be in sight (a box about all it reaches). */
+    private fun boneInSight(mesh: Mesh, m: FloatArray): Boolean {
+        val sx = m[0] * m[0] + m[1] * m[1] + m[2] * m[2]
+        val sy = m[4] * m[4] + m[5] * m[5] + m[6] * m[6]
+        val sz = m[8] * m[8] + m[9] * m[9] + m[10] * m[10]
+        val r = meshReachOf(mesh) * kotlin.math.sqrt(max(sx, max(sy, sz))) + 0.5f
+        boneBox[0] = m[12] - r; boneBox[1] = m[13] - r; boneBox[2] = m[14] - r
+        boneBox[3] = m[12] + r; boneBox[4] = m[13] + r; boneBox[5] = m[14] + r
+        return inSight(boneBox, 0f)
+    }
+
+    /** The chunks nearest the eye first: what they hide farther off is then left undrawn by the depth test. */
+    private fun nearFirst(eyeZ: Float): List<Chunk> =
+        chunks.entries.sortedBy { abs(it.key * LandMesher.CHUNK + LandMesher.CHUNK / 2f - eyeZ) }.map { it.value }
 
     private fun draw(g: Gpu) {
         if (g.vertices == 0) return
@@ -1567,6 +1629,8 @@ uniform vec3 uEye;
 uniform vec3 uSkyTop;
 uniform float uWaterY;
 uniform float uTime;
+// The beat's rings (x, z, seconds since, strength): on the water, ripples like a stone's.
+uniform vec4 uRipple[4];
 uniform vec3 uSunSky;
 uniform vec3 uSunColour;
 uniform float uNight;
@@ -1659,6 +1723,21 @@ void main() {
         vec3 v = normalize(uEye - vWorld);
         vec3 wn = normalize(vec3(sin(vWorld.x * 1.7 + uTime * 1.3) * 0.05 + sin(vWorld.z * 0.9 - uTime) * 0.04, 1.0,
                                  cos(vWorld.z * 1.9 + uTime * 1.1) * 0.05 + sin(vWorld.x * 0.7 + uTime * 0.8) * 0.04));
+        // Each beat sends rings out over the water from where it struck, like a stone thrown in:
+        // a few ripples behind a front going out slowly, fading as they spread.
+        for (int k = 0; k < 4; k++) {
+            vec4 r = uRipple[k];
+            if (r.z < 3.0 && r.w > 0.0) {
+                vec2 dv = vWorld.xz - r.xy;
+                float d = length(dv) + 0.001;
+                float front = d - r.z * 8.0;
+                if (front < 3.0 && front > -14.0) {
+                    float env = exp(-front * front / 24.0) * exp(-r.z * 1.0) * min(r.w, 1.5);
+                    wn.xz += dv / d * cos(front * 2.6) * env * 0.32;
+                }
+            }
+        }
+        wn = normalize(wn);
         float fres = pow(1.0 - max(dot(v, wn), 0.0), 3.0);
         vec3 deep = vColor * (uSkyLight * 0.5 + uSunLight * 0.35);
         vec3 h = normalize(v + uSunDir);

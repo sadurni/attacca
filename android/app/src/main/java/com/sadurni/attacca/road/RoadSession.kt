@@ -76,10 +76,15 @@ class RoadSession(private val app: AttaccaApp) {
         set(v) {
             prefs.edit().putBoolean("keep_route", v).apply()
             _live.value?.let { _live.value = it.copy(keepRoute = v) }
+            // (A road list keeps it: changed on the way, it holds for the rest of the drive and the next.)
+            keepChoices()
         }
 
     /** The moods and sound families the drive's tracks keep to (null: any), as chosen in Other lists. */
     @Volatile var moods: Set<com.sadurni.attacca.chain.Mood>? = null
+        private set
+    /** With [moods]: only songs whose main mood is one of them. */
+    @Volatile var strictMoods: Boolean = false
         private set
     @Volatile var families: Set<Int>? = null
         private set
@@ -117,11 +122,13 @@ class RoadSession(private val app: AttaccaApp) {
         families: Set<Int>? = null,
         along: RoutePlan? = null,
         albums: String? = null,
+        strictMoods: Boolean = false,
     ) {
         lastWeather = weather
         if (_live.value == null) albumsFrom = albums
         if (_live.value == null) follow = along?.let { RouteFollow(it) }
         this.moods = moods?.takeIf { it.isNotEmpty() }
+        this.strictMoods = strictMoods
         this.families = families?.takeIf { it.isNotEmpty() }
         if (_live.value != null) {
             setWeather(weather)
@@ -142,6 +149,14 @@ class RoadSession(private val app: AttaccaApp) {
         val now = System.currentTimeMillis()
         _live.value = Live(now, weather, character, keepRoute, sense.state(now), dayNow(now), located = false, tone = null)
         startService()
+    }
+
+    /** The moods and sound families the drive keeps to, changed on the way (from the next song on). */
+    fun setMusic(moods: Set<com.sadurni.attacca.chain.Mood>?, strictMoods: Boolean, families: Set<Int>?) {
+        this.moods = moods?.takeIf { it.isNotEmpty() }
+        this.strictMoods = strictMoods
+        this.families = families?.takeIf { it.isNotEmpty() }
+        keepChoices()
     }
 
     /** The weather changed (at any time on the way). */
@@ -355,6 +370,7 @@ class RoadSession(private val app: AttaccaApp) {
         keepRoute = _live.value?.keepRoute ?: keepRoute,
         travel = chosenTravel,
         moods = moods,
+        strictMoods = strictMoods,
         families = families,
         albumsFrom = albumsFrom,
     )
@@ -386,7 +402,7 @@ class RoadSession(private val app: AttaccaApp) {
         character = c.character
         keepRoute = c.keepRoute
         chosenTravel = c.travel
-        start(c.weather, c.moods, c.families, albums = c.albumsFrom)
+        start(c.weather, c.moods, c.families, albums = c.albumsFrom, strictMoods = c.strictMoods)
         listFile = file
         endedFor = null
     }

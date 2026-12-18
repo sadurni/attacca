@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Pokazuje na telewizorze, co gra Attacca, przez Wii z Attacca TV, w scenie podążającej za utworem; pilot Wii steruje muzyką.</string>
+    <string name="show_on_tv">Pokaż na telewizorze</string>
+    <string name="attacca_connected">Attacca: połączono</string>
+    <string name="attacca_missing">Attacca: nie znaleziono (musi być zainstalowana; odtwórz coś w niej)</string>
+    <string name="tv_found">Telewizor: znaleziony pod %1$s</string>
+    <string name="tv_looking">Telewizor: szukam go w sieci domowej…</string>
+    <string name="now_playing">Gra: %1$s</string>
+    <string name="address">Adres Wii (tylko jeśli nie zostanie znaleziony sam)</string>
+    <string name="on_the_wii">Na Wii: otwórz Attacca TV z Homebrew Channel, w tej samej sieci domowej. Czekając, pokazuje swój adres.</string>
+    <string name="privacy">Sama Attacca nie ma dostępu do internetu. Ta mała aplikacja jest jedyną częścią z dostępem do sieci i rozmawia tylko z twoją siecią domową: wysyła tylko na adresy prywatne (192.168…, 10…, 172.16–31…) i tylko ich słucha.</string>
+    <string name="channel_name">Połączenie z telewizorem</string>
+    <string name="notification_text">Pokazuję na telewizorze, co gra Attacca</string>
+    <string name="stop">Zatrzymaj</string>
+    <string name="game">Graj w Attacca\'em\'up na Wii</string>
+    <string name="game_hint">Strzelanka dla dwojga: każdy utwór to poziom, we własnym Attacca World albo na ulicy, potwory według muzyki. + na Wii Remote pauzuje grę razem z muzyką; gdy obaj gracze padną, utwór zaczyna się od nowa.</string>
+</resources>

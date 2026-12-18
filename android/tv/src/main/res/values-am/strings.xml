@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Attacca የሚያጫውተውን በቴሌቪዥኑ ላይ ያሳያል፣ Attacca TV በሚሠራበት Wii በኩል፣ ዘፈኑን በሚከተል ትዕይንት፤ የWii ሪሞቱ ሙዚቃውን ይቆጣጠራል።</string>
+    <string name="show_on_tv">በቴሌቪዥኑ ላይ አሳይ</string>
+    <string name="attacca_connected">Attacca፦ ተገናኝቷል</string>
+    <string name="attacca_missing">Attacca፦ አልተገኘም (መጫን አለበት፤ በውስጡ የሆነ ነገር ያጫውቱ)</string>
+    <string name="tv_found">ቴሌቪዥን፦ በ%1$s ተገኝቷል</string>
+    <string name="tv_looking">ቴሌቪዥን፦ በቤትዎ አውታረ መረብ ላይ እየፈለገ ነው…</string>
+    <string name="now_playing">እየተጫወተ፦ %1$s</string>
+    <string name="address">የWii አድራሻ (በራሱ ካልተገኘ ብቻ)</string>
+    <string name="on_the_wii">በWii ላይ፦ Attacca TVን ከHomebrew Channel ይክፈቱ፣ በተመሳሳይ የቤት አውታረ መረብ ላይ። እየጠበቀ ሳለ አድራሻውን ያሳያል።</string>
+    <string name="privacy">Attacca ራሱ የኢንተርኔት መዳረሻ የለውም። ይህች ትንሽ መተግበሪያ የአውታረ መረብ መዳረሻ ያላት ብቸኛ ክፍል ናት፣ እና ከቤትዎ አውታረ መረብ ጋር ብቻ ትነጋገራለች፦ ወደ የግል አድራሻዎች (192.168…, 10…, 172.16–31…) ብቻ ትልካለች እና እነሱን ብቻ ትሰማለች።</string>
+    <string name="channel_name">ከቴሌቪዥኑ ጋር ያለ ግንኙነት</string>
+    <string name="notification_text">Attacca የሚያጫውተውን በቴሌቪዥኑ ላይ በማሳየት ላይ</string>
+    <string name="stop">አቁም</string>
+    <string name="game">Attacca\'em\'up በWii ላይ ይጫወቱ</string>
+    <string name="game_hint">የሁለት ሰዎች የተኩስ ጨዋታ፦ እያንዳንዱ ዘፈን አንድ ደረጃ፣ በራሱ Attacca World ወይም በመንገድ ላይ፣ ጭራቆቹ ከሙዚቃው። በWii Remote ላይ ያለው + ከሙዚቃው ጋር ያቆመዋል፤ ሁለቱም ተጫዋቾች ሲወድቁ ዘፈኑ እንደገና ይጀምራል።</string>
+</resources>

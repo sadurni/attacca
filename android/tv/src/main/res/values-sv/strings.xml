@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Visar på tv:n vad Attacca spelar, via en Wii med Attacca TV, i en scen som följer låten; Wii-fjärrkontrollen styr musiken.</string>
+    <string name="show_on_tv">Visa på tv:n</string>
+    <string name="attacca_connected">Attacca: ansluten</string>
+    <string name="attacca_missing">Attacca: hittades inte (den måste vara installerad; spela något i den)</string>
+    <string name="tv_found">Tv: hittad på %1$s</string>
+    <string name="tv_looking">Tv: letar i ditt hemnätverk…</string>
+    <string name="now_playing">Spelar: %1$s</string>
+    <string name="address">Wii:ns adress (bara om den inte hittas av sig själv)</string>
+    <string name="on_the_wii">På Wii: öppna Attacca TV från Homebrew Channel, i samma hemnätverk. Den visar sin adress medan den väntar.</string>
+    <string name="privacy">Attacca själv har ingen internetåtkomst. Den här lilla appen är den enda delen med nätverksåtkomst, och den pratar bara med ditt hemnätverk: den skickar bara till privata adresser (192.168…, 10…, 172.16–31…) och lyssnar bara på dem.</string>
+    <string name="channel_name">Länk till tv:n</string>
+    <string name="notification_text">Visar på tv:n vad Attacca spelar</string>
+    <string name="stop">Stoppa</string>
+    <string name="game">Spela Attacca\'em\'up på Wii</string>
+    <string name="game_hint">Skjutspelet för två: varje låt en bana, i sin egen Attacca World eller på en gata, monstren efter musiken. + på Wii Remote pausar det med musiken; när båda spelarna faller börjar låten om.</string>
+</resources>

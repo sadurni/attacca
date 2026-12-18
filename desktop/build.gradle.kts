@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "com.sadurni.attaccaplg"
-version = "1.10.1"
+version = "1.11.0"
 
 kotlin {
     jvmToolchain(17)
@@ -288,10 +288,37 @@ tasks.register<JavaExec>("placeShots") {
     args = (project.findProperty("shotArgs") as String? ?: "MEADOW - 0 places").split(" ").let { listOf(layout.buildDirectory.dir("place-shots").get().asFile.path) + it }
 }
 
-/** Development: Art-tacca's paintings on each festive day, to look at (build/art-festive). */
+/** Development: Attacca O'rama as it goes to the TV (sizes, and datagrams to replay). Args: folder, seconds, width, height. */
+tasks.register<JavaExec>("tvOramaFrames") {
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("com.sadurni.attaccaplg.ui.TvOramaFramesKt")
+    args = (project.findProperty("tvArgs") as String? ?: layout.buildDirectory.dir("tv-orama").get().asFile.path).split('|')
+}
+
+/** Development: the TV link with a made-up song, drawing O'rama for a TV that asks. Args: seconds. */
+tasks.register<JavaExec>("tvOramaLive") {
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("com.sadurni.attaccaplg.ui.TvOramaLiveKt")
+    args = listOf(project.findProperty("tvSeconds") as String? ?: "30")
+}
+
+/** Development: Attacca'em'up's levels from made-up songs, for the game on a Wii (or Dolphin). Args: seconds. */
 tasks.register<JavaExec>("artFestiveShots") {
     group = "verification"
     description = "Development: Art-tacca's paintings on each festive day, to look at (build/art-festive)"
     classpath = sourceSets["test"].runtimeClasspath
     mainClass.set("com.sadurni.attaccaplg.ArtFestiveShotsKt")
+}
+
+tasks.register<JavaExec>("tvGameLive") {
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("com.sadurni.attaccaplg.ui.TvGameLiveKt")
+    args = listOf(project.findProperty("tvSeconds") as String? ?: "120", project.findProperty("tvFestive") as String? ?: "")
+}
+
+/** Development: Attacca World as it goes to a TV that draws it (sizes, and the stream to replay). Args: folder|seconds|width|height. */
+tasks.register<JavaExec>("tvWorldFrames") {
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("com.sadurni.attaccaplg.ui.TvWorldFramesKt")
+    args = (project.findProperty("tvArgs") as String? ?: layout.buildDirectory.dir("tv-world").get().asFile.path).split('|')
 }

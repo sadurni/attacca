@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="script.attacca.tv" version="0.1.0" name="Attacca TV remote" provider-name="Attacca">
+  <requires>
+    <import addon="xbmc.python" version="2.26.0"/>
+  </requires>
+  <extension point="xbmc.python.script" library="default.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Control what Attacca plays with Kodi's remote</summary>
+    <summary lang="es_ES">Controla lo que suena en Attacca con el mando de Kodi</summary>
+    <description lang="en_GB">With this open, the remote controls what Attacca plays (on the computer, or on the phone through the Attacca TV app): OK play / pause, left and right previous / next, up and down volume, Info favourite, Back to close. After a few seconds without buttons, Attacca O'rama comes back when the Attacca TV screensaver is Kodi's. Nothing leaves your home network.</description>
+    <description lang="es_ES">Con esto abierto, el mando controla lo que suena en Attacca (en el ordenador, o en el móvil a través de la app Attacca TV): OK reproducir / pausa, izquierda y derecha anterior / siguiente, arriba y abajo volumen, Info favorita, Atrás para cerrar. Tras unos segundos sin pulsar, vuelve Attacca O'rama si el salvapantallas de Kodi es el de Attacca TV. Nada sale de la red de casa.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.jpg</fanart>
+    </assets>
+  </extension>
+</addon>

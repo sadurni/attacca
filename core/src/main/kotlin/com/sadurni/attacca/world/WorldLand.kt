@@ -48,6 +48,8 @@ class WorldLand(
     val before: Before? get() = beforeKept
 
     private fun forgetBefore() {
+        // The way's line goes on as it was: what it took from the one before is kept first.
+        joint
         beforeKept = null
     }
 
@@ -220,6 +222,13 @@ class WorldLand(
         const val BEND = 52f
         const val BEND_REACH = 15f
 
+        /** Rows (behind the start) from where the way's line before is kept, and at least how many ahead. */
+        private const val JOINT_FROM = -80f
+        private const val JOINT_MIN_ROWS = 48f
+        /** Rows over which the line before turns into this one's (moved over), and at least how long that moving over eases back. */
+        private const val JOINT_BLEND = 60f
+        private const val JOINT_SETTLE = 160f
+
         /**
          * Rows a new song's land keeps the last one's shape (and its things), then rows it turns
          * into its own: further than the eye reaches, so what was seen coming is what is there.
@@ -329,6 +338,8 @@ class WorldLand(
     }
 
     private val bendCache = java.util.concurrent.ConcurrentHashMap<Int, Float>()
+    /** The way's slow sway, where in its swing this song's land starts (0 … 2π). */
+    private val swayPhase = (seed and 0xFFFF) / 65536f * 6.2832f
 
     /** Where the way goes sideways at a bend's start: every [BEND] rows somewhere else. */
     private fun bend(k: Int): Float = bendCache.getOrPut(k) { (hash(k, 977) / 2147483647f - 0.5f) * 2f * BEND_REACH }
@@ -338,10 +349,34 @@ class WorldLand(
      * one bend to the next, never far from the middle of the land.
      */
     fun centerAt(z: Float): Float {
-        val own = ownCenterAt(z)
-        val b = beforeAt(z) ?: return own
-        val k = ownAt(z)
-        return b.land.centerAt(z + b.atZ) * (1 - k) + own * k
+        val j = joint ?: return ownCenterAt(z)
+        // This land's own line, moved over to where the one before was and back again slowly.
+        val own = ownCenterAt(z) + j.off * (1 - smoothstep(j.rows, j.rows + j.settle, z))
+        if (z >= j.rows + JOINT_BLEND) return own
+        val i = z - JOINT_FROM
+        val n = floor(i).toInt()
+        val old = if (n < 0) j.old[0] else if (n >= j.old.size - 1) j.old[j.old.size - 1] else j.old[n] + (j.old[n + 1] - j.old[n]) * (i - n)
+        val k = smoothstep(j.rows, j.rows + JOINT_BLEND, z)
+        return old * (1 - k) + own * k
+    }
+
+    /**
+     * How the way goes on from the one before's: its line as it was (kept here, row by row, so it
+     * never changes when that one is forgotten) for [rows], then this land's own, moved over by
+     * [off] to meet it and easing back over [settle] rows: no sharp jog sideways when a song
+     * starts early (a skip), and what stands ahead stays where it was.
+     */
+    private class Joint(val old: FloatArray, val rows: Float, val off: Float, val settle: Float)
+
+    private val joint: Joint? by lazy {
+        val b = beforeKept ?: return@lazy null
+        // Kept for a while ahead even after a skip (where the looks turn quickly): the figures and
+        // the land ahead are already there.
+        val rows = maxOf(contRows, JOINT_MIN_ROWS)
+        val count = (rows + JOINT_BLEND - JOINT_FROM).toInt() + 2
+        val old = FloatArray(count) { b.land.centerAt(JOINT_FROM + it + b.atZ) }
+        val off = b.land.centerAt(rows + b.atZ) - ownCenterAt(rows)
+        Joint(old, rows, off, maxOf(JOINT_SETTLE, abs(off) * 8f))
     }
 
     private fun ownCenterAt(z: Float): Float {
@@ -349,9 +384,11 @@ class WorldLand(
         val f = z / BEND - k
         // Mostly straight, then a turn about the middle of each stretch: the turns are the sharp
         // ones, never so sharp that the figures going round them look odd.
-        val t = smoothstep(0.15f, 0.85f, f)
+        val t = smoothstep(0.05f, 0.95f, f)
         val turns = bend(k) + (bend(k + 1) - bend(k)) * t
-        val sway = 4f * kotlin.math.sin(z * 0.045f + seed * 0.1f) + 1.4f * kotlin.math.sin(z * 0.11f + 1.7f)
+        // (The song's own phase kept small: a big seed times 0.1 as a float loses the row's
+        // fraction, and the line went on in steps sideways.)
+        val sway = 4f * kotlin.math.sin(z * 0.045f + swayPhase) + 1.4f * kotlin.math.sin(z * 0.11f + 1.7f)
         return turns + sway
     }
 

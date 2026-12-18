@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Το Attacca (στο κινητό) και το Attacca Desktop μετρούν τη μουσική με τον ίδιο τρόπο, οπότε μια συλλογή χρειάζεται μέτρηση μόνο μία φορά: εξαγάγετε τη βιβλιοθήκη εκεί όπου μετρήθηκε και εισαγάγετέ τη στην άλλη πλευρά (Attacca: Ρυθμίσεις → Αντίγραφο ασφαλείας). Τα κομμάτια αντιστοιχίζονται με τη διαδρομή τους μέσα στον φάκελο μουσικής και το μέγεθός τους· τα υπόλοιπα τα μετρά η επόμενη σάρωση.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Το Attacca Desktop το κρατά ήδη. Αποθηκευμένο ως cover.jpg στον φάκελο του άλμπουμ (παίρνει τη θέση της εικόνας που υπάρχει εκεί), το βλέπουν και το κινητό και άλλες συσκευές αναπαραγωγής.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Το Attacca Desktop το κρατά ήδη. Αποθηκευμένο ως cover.jpg στον φάκελο του άλμπουμ, το βλέπουν και το κινητό και άλλες συσκευές αναπαραγωγής.",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Το Attacca TV τρέχει στο Wii από το Homebrew Channel, στο ίδιο οικιακό δίκτυο· δείχνει τη διεύθυνσή του στην οθόνη. Τίποτα δεν βγαίνει από το δίκτυό σας.",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "Το Attacca τη διατάσσει μόνο του: το εξώφυλλο και η λίστα αριστερά, τα υπόλοιπα δεξιά.",
 "Attack": "Επίθεση",
 "Automatic": "Αυτόματες",
@@ -644,6 +645,7 @@
 "Show O'rama here": "Εμφάνιση του O'rama εδώ",
 "Show the waveform here": "Εμφάνιση της κυματομορφής εδώ",
 "Show the window": "Εμφάνιση του παραθύρου",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "Εμφάνιση όσων παίζουν στην τηλεόραση με ένα Wii (Attacca TV), με το χειριστήριό του να ελέγχει την αναπαραγωγή",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "Εμφανίζονται δεξιά και κρατιούνται στις Αποθηκευμένες λίστες· η Αποθήκευση τις γράφει επίσης στον παραπάνω φάκελο, για άλλα προγράμματα αναπαραγωγής.",
 "Shuffle": "Τυχαία σειρά",
 "Side by side": "Δίπλα-δίπλα",
@@ -705,6 +707,7 @@
 "The Great Wall": "Σινικό Τείχος",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "Το πρόσθετο του Rockbox και η γεννήτρια web φτιάχνουν μόνα τους λίστες σε αλυσίδα από αυτό το αρχείο (attaccaplg.bpcr2), με τους ίδιους κανόνες. Αντιγράψτε το στη ρίζα της συσκευής αναπαραγωγής ή ανοίξτε το στη γεννήτρια web. Η λίστα συμπερίληψης περιλαμβάνεται όπως είναι τώρα.",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "Το πρόσθετο του Rockbox και η γεννήτρια web φτιάχνουν μόνα τους λίστες σε αλυσίδα από αυτό το αρχείο (attaccaplg.bpcr2, ή οποιοδήποτε όνομα τελειώνει σε .bpcr2: το πρόσθετο σάς αφήνει να διαλέξετε ανάμεσά τους), με τους ίδιους κανόνες. Αντιγράψτε το στη ρίζα της συσκευής αναπαραγωγής ή ανοίξτε το στη γεννήτρια web. Όλες οι λίστες συμπερίληψης μπαίνουν μέσα, για να διαλέξετε από εκεί.",
+"The Wii's address (only if it is not found by itself)": "Η διεύθυνση του Wii (μόνο αν δεν βρεθεί μόνο του)",
 "The accent colour from the playing track's cover": "Το χρώμα έμφασης από το εξώφυλλο του κομματιού που παίζει",
 "The accent from the playing track's cover": "Η έμφαση από το εξώφυλλο του κομματιού που παίζει",
 "The background colour": "Το χρώμα φόντου",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "Κομμάτια: {0}· {1} με χαρακτηριστικά ήχου, {2} με τα δύο άκρα.",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "{0} χωρίς τις σιωπές τους (από το κινητό): οι λίστες τους δεν παραλείπουν τη σιωπή στα άκρα. Το «Μέτρησέ τα» βρίσκει μόνο αυτές, κρατώντας τα υπόλοιπα.",
 "{0}, part {1} of {2}": "{0}, μέρος {1} από {2}",
-"… and {0} more": "… και {0} ακόμη"
+"… and {0} more": "… και {0} ακόμη",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "Παίξε Attacca'em'up στο Wii: κάθε τραγούδι ένα επίπεδο, τα τέρατά του σύμφωνα με τη μουσική",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "Δύο παίκτες, από ένα χειριστήριο Wii ο καθένας (σε ένα πιστόλι, αν έχεις). Δεν υπάρχει παύση: το παιχνίδι πάει με το τραγούδι. Όταν πέσουν και οι δύο, το τραγούδι ξεκινά ξανά."
 }

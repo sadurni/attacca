@@ -222,7 +222,7 @@ object Places {
     }
 
     /** The x of the point [across] from the way's middle at row [z]. */
-    fun xAt(land: WorldLand, z: Float, across: Float): Float = land.centerAt(z) + across / cos(land.headingAt(z))
+    fun xAt(land: WorldLand, z: Float, across: Float): Float = land.centerAt(z) + across / cos(land.headingAt(z)).coerceAtLeast(0.6f)
 
     // ---- Stone and wood, baked into the land's chunks ----
 

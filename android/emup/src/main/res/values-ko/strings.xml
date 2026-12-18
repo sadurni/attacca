@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">레벨 완료: %1$s</string>
+    <string name="level_figures">몬스터: %1$d   명중률: %2$d%%</string>
+    <string name="level_score">점수: %1$d</string>
+    <string name="place_crypt">지하 묘지</string>
+    <string name="place_street">밤거리</string>
+    <string name="new_year">새해 복 많이 받으세요!</string>
+    <string name="boss">보스!</string>
+    <string name="boss_down">보스 처치!</string>
+    <string name="lives_plus">생명 +2</string>
+    <string name="reload">재장전!</string>
+    <string name="fell">쓰러졌습니다!</string>
+    <string name="again_soon">노래가 처음부터 다시 시작됩니다…</string>
+    <string name="paused">Attacca에서 일시정지됨</string>
+    <string name="again">다시!</string>
+    <string name="wait_attacca">이 휴대폰에서 Attacca를 찾는 중…</string>
+    <string name="wait_attacca_more">Attacca가 설치되어 있고 최신이어야 합니다.</string>
+    <string name="wait_play">Attacca에서 목록을 골라 재생하세요:</string>
+    <string name="wait_play_more">노래마다 한 레벨, 몬스터는 음악에서 나옵니다.</string>
+    <string name="plays">Attacca 재생 중:</string>
+    <string name="level_waits">레벨이 오는 중…</string>
+    <string name="how_to">탭하면 쏩니다. 총알이 없을 때 탭하거나 두 손가락으로 탭하면 재장전합니다.</string>
+    <string name="mode_song">플레이: 노래별</string>
+    <string name="mode_bases">플레이: 거점별</string>
+    <string name="base_cleared">거점 확보!</string>
+    <string name="pick_way">화살표를 쏘세요: 길마다 다른 노래가 나와요</string>
+    <string name="base_line">거점 %1$d · %2$d 남음</string>
+    <string name="way_calmer">차분하게</string>
+    <string name="way_onward">앞으로</string>
+    <string name="way_fiercer">신나게</string>
+    <string name="bases_how">거점별: 거점을 모두 정리한 뒤 화살표를 쏘세요. 길마다 목록의 다른 노래가 나와요.</string>
+    <string name="life_plus">생명 +1</string>
+    <string name="play_on">탭하여 계속</string>
+    <string name="how_more">휴대폰을 흔들어도 재장전됩니다. 상자, 통, 창문, 가로등을 쏘세요: 몇몇에는 깜짝 선물이 있어요.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">거리</string>
+    <string name="world_how">다가오는 것을 탭해서 쏘세요. 두 손가락 또는 흔들기: 재장전.</string>
+    <string name="world_coming">Attacca World가 오고 있어요…</string>
+    <string name="way_on">다른 노래로</string>
+    <string name="hold_on">버텨!</string>
+    <string name="hold_back">기지가 버팁니다: 노래가 되돌아갑니다</string>
+</resources>

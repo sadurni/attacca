@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- A sight over the waveform bars: the song as a game. -->
+    <path android:fillColor="#FF453A" android:pathData="M37,56h5v10h-5z" />
+    <path android:fillColor="#FF453A" android:pathData="M44,50h5v16h-5z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M59,50h5v16h-5z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M66,56h5v10h-5z" />
+    <path
+        android:pathData="M54,36 a18,18 0 1,0 0.01,0"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.5" />
+    <path android:fillColor="#FFFFFF" android:pathData="M52.5,28h3v12h-3z M52.5,68h3v12h-3z M28,52.5h12v3h-12z M68,52.5h12v3h-12z" />
+    <path android:fillColor="#FF453A" android:pathData="M51.5,51.5h5v5h-5z" />
+</vector>

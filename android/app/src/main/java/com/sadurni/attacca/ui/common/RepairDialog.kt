@@ -115,6 +115,7 @@ fun RepairDialog(paths: List<String>, onDismiss: () -> Unit) {
                                     lostMs += result.cutMs
                                     muchLost = muchLost || result.muchLost
                                     DamagedTracks.forget(path)
+                                    com.sadurni.attacca.library.RepairedTracks.note(path, result.cutMs.toLong())
                                     DamagedTracks.repaired.tryEmit(path)
                                 }
                             }

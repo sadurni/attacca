@@ -189,7 +189,7 @@ fun main(args: Array<String>) {
         input.songId = "song-" + world.name
         input.playing = true
         input.cover = Boards.of(coverImg)
-        input.sign = Boards.sign("7/23  Next Song Title")
+        input.signText = "7/23  Next Song Title"
         if ("peak" in flags) input.peakMs = sec * 1000
         if ("late" in flags) input.peakMs = sec * 1000 - 5800
         // Festive days (xmas, kings, diwali, eid, lunar) and the sun as a record (record).

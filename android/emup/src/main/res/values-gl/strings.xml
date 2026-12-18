@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Nivel superado: %1$s</string>
+    <string name="level_figures">Monstros: %1$d   Puntaría: %2$d%%</string>
+    <string name="level_score">Puntos: %1$d</string>
+    <string name="place_crypt">A cripta</string>
+    <string name="place_street">A rúa de noite</string>
+    <string name="new_year">Feliz Aninovo!</string>
+    <string name="boss">XEFE!</string>
+    <string name="boss_down">XEFE ABATIDO!</string>
+    <string name="lives_plus">+2 vidas</string>
+    <string name="reload">RECARGA!</string>
+    <string name="fell">Caíches!</string>
+    <string name="again_soon">A canción volve comezar…</string>
+    <string name="paused">En pausa en Attacca</string>
+    <string name="again">Outra vez!</string>
+    <string name="wait_attacca">Buscando Attacca neste móbil…</string>
+    <string name="wait_attacca_more">Attacca ten que estar instalada e ao día.</string>
+    <string name="wait_play">Escolle unha lista en Attacca e pona:</string>
+    <string name="wait_play_more">cada canción é un nivel, os seus monstros saen da música.</string>
+    <string name="plays">Attacca toca:</string>
+    <string name="level_waits">O seu nivel está a chegar…</string>
+    <string name="how_to">Toca para disparar. Toca coa arma baleira, ou con dous dedos, para recargar.</string>
+    <string name="mode_song">Xogo: por canción</string>
+    <string name="mode_bases">Xogo: por bases</string>
+    <string name="base_cleared">Base despexada!</string>
+    <string name="pick_way">Dispara a unha frecha: cada camiño pon outra canción</string>
+    <string name="base_line">Base %1$d · faltan %2$d</string>
+    <string name="way_calmer">Máis tranquila</string>
+    <string name="way_onward">Adiante</string>
+    <string name="way_fiercer">Máis movida</string>
+    <string name="bases_how">Por bases: despexa cada base e dispara a unha frecha; cada camiño pon outra canción da lista.</string>
+    <string name="life_plus">+1 vida</string>
+    <string name="play_on">Toca para seguir</string>
+    <string name="how_more">Axita o móbil para recargar tamén. Dispara a caixas, barrís, fiestras e farois: algúns agochan unha sorpresa.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Rúa</string>
+    <string name="world_how">Toca o que vén cara a ti para dispararlle. Dous dedos ou unha axitación: recargar.</string>
+    <string name="world_coming">Chega Attacca World…</string>
+    <string name="way_on">A outra canción</string>
+    <string name="hold_on">Aguanta!</string>
+    <string name="hold_back">A base resiste: a canción volve atrás</string>
+</resources>

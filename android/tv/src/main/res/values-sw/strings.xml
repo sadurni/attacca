@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Huonyesha kwenye TV kile Attacca inachocheza, kupitia Wii yenye Attacca TV, katika mandhari inayofuata wimbo; Wii Remote hudhibiti muziki.</string>
+    <string name="show_on_tv">Onyesha kwenye TV</string>
+    <string name="attacca_connected">Attacca: imeunganishwa</string>
+    <string name="attacca_missing">Attacca: haikupatikana (lazima iwe imesakinishwa; cheza kitu ndani yake)</string>
+    <string name="tv_found">TV: imepatikana kwenye %1$s</string>
+    <string name="tv_looking">TV: inatafutwa kwenye mtandao wa nyumbani kwako…</string>
+    <string name="now_playing">Inacheza: %1$s</string>
+    <string name="address">Anwani ya Wii (ikiwa tu haipatikani yenyewe)</string>
+    <string name="on_the_wii">Kwenye Wii: fungua Attacca TV kutoka Homebrew Channel, kwenye mtandao uleule wa nyumbani. Huonyesha anwani yake inaposubiri.</string>
+    <string name="privacy">Attacca yenyewe haina ufikiaji wa intaneti. Programu hii ndogo ndiyo sehemu pekee yenye ufikiaji wa mtandao, na huwasiliana tu na mtandao wa nyumbani kwako: hutuma tu kwa anwani za faragha (192.168…, 10…, 172.16–31…) na huzisikiliza hizo tu.</string>
+    <string name="channel_name">Kiungo na TV</string>
+    <string name="notification_text">Inaonyesha kwenye TV kile Attacca inachocheza</string>
+    <string name="stop">Simamisha</string>
+    <string name="game">Cheza Attacca\'em\'up kwenye Wii</string>
+    <string name="game_hint">Mchezo wa kufyatua risasi wa watu wawili: kila wimbo ni ngazi, katika Attacca World yake au mtaani, majini yake kutoka kwenye muziki. + kwenye Wii Remote huusimamisha pamoja na muziki; wachezaji wote wawili wakianguka, wimbo huanza upya.</string>
+</resources>

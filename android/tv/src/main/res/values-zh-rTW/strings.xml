@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">透過執行 Attacca TV 的 Wii，在電視上以隨歌曲變化的場景顯示 Attacca 正在播放的內容；用 Wii 遙控器控制音樂。</string>
+    <string name="show_on_tv">在電視上顯示</string>
+    <string name="attacca_connected">Attacca：已連線</string>
+    <string name="attacca_missing">Attacca：找不到（需要已安裝；請在其中播放點什麼）</string>
+    <string name="tv_found">電視：在 %1$s 找到</string>
+    <string name="tv_looking">電視：正在家用網路中尋找…</string>
+    <string name="now_playing">正在播放：%1$s</string>
+    <string name="address">Wii 的位址（僅在無法自動找到時填寫）</string>
+    <string name="on_the_wii">在 Wii 上：在同一家用網路中，從 Homebrew Channel 開啟 Attacca TV。等待時它會顯示自己的位址。</string>
+    <string name="privacy">Attacca 本身無法存取網際網路。這個小應用程式是唯一能存取網路的部分，而且只與你的家用網路通訊：只向私有位址 (192.168…, 10…, 172.16–31…) 傳送，也只接收來自它們的資料。</string>
+    <string name="channel_name">與電視的連線</string>
+    <string name="notification_text">正在電視上顯示 Attacca 播放的內容</string>
+    <string name="stop">停止</string>
+    <string name="game">在 Wii 上玩 Attacca\'em\'up</string>
+    <string name="game_hint">雙人射擊遊戲：每首歌一個關卡，在它自己的 Attacca World 或街道中，怪物隨音樂而來。Wii 遙控器上的 + 會連同音樂一起暫停；兩名玩家都倒下時，歌曲從頭開始。</string>
+</resources>

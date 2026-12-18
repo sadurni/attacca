@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Attacca (på telefonen) och Attacca Desktop mäter musiken på samma sätt, så en samling behöver bara mätas en gång: exportera biblioteket där det mättes och importera det på andra sidan (Attacca: Inställningar → Säkerhetskopia). Spåren matchas efter sökvägen i musikmappen och storleken; resten mäts vid nästa skanning.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Attacca Desktop behåller det redan. Sparat som cover.jpg i albumets mapp (det tar bildens plats där) ser även telefonen och andra spelare det.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Attacca Desktop behåller det redan. Sparat som cover.jpg i albumets mapp ser även telefonen och andra spelare det.",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Attacca TV körs på Wii från Homebrew Channel, i samma hemnätverk; den visar sin adress på skärmen. Inget lämnar ditt nätverk.",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "Attacca ordnar det själv: omslaget och listan till vänster, resten till höger.",
 "Attack": "Attack",
 "Automatic": "Automatiska",
@@ -644,6 +645,7 @@
 "Show O'rama here": "Visa O'rama här",
 "Show the waveform here": "Visa vågformen här",
 "Show the window": "Visa fönstret",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "Visa vad som spelas på tv:n med en Wii (Attacca TV), med dess fjärrkontroll som styr spelaren",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "Visas till höger och sparas i Sparade listor; Spara skriver dem också i mappen ovan, för andra spelare.",
 "Shuffle": "Blanda",
 "Side by side": "Sida vid sida",
@@ -705,6 +707,7 @@
 "The Great Wall": "Kinesiska muren",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "Rockbox-pluginet och webbgeneratorn gör själva kedjade listor från den här filen (attaccaplg.bpcr2), med samma regler. Kopiera den till spelarens rot eller öppna den i webbgeneratorn. Inkluderingslistan följer med som den är nu.",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "Rockbox-pluginet och webbgeneratorn gör själva kedjade listor från den här filen (attaccaplg.bpcr2, eller vilket namn som helst som slutar på .bpcr2: i pluginet kan du välja bland dem), med samma regler. Kopiera den till spelarens rot eller öppna den i webbgeneratorn. Alla inkluderingslistor följer med, så att du väljer där.",
+"The Wii's address (only if it is not found by itself)": "Wii:ns adress (bara om den inte hittas av sig själv)",
 "The accent colour from the playing track's cover": "Accentfärgen från omslaget till spåret som spelas",
 "The accent from the playing track's cover": "Accenten från omslaget till spåret som spelas",
 "The background colour": "Bakgrundsfärgen",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "{0} spår: {1} med ljudegenskaper, {2} med båda kanterna.",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "{0} utan sin tystnad (hämtade från telefonen): deras listor hoppar inte över tystnaden i ändarna. ”Mät dem” letar bara upp dem och behåller resten.",
 "{0}, part {1} of {2}": "{0}, del {1} av {2}",
-"… and {0} more": "… och {0} till"
+"… and {0} more": "… och {0} till",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "Spela Attacca'em'up på Wii: varje låt en bana, dess monster efter musiken",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "Två spelare, en Wii-kontroll var (i en pistol, om du har en). Det finns ingen paus: spelet följer låten. När båda faller börjar låten om."
 }

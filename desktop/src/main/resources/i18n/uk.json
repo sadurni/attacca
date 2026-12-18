@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Attacca (на телефоні) і Attacca Desktop вимірюють музику однаково, тож колекцію треба виміряти лише раз: експортуйте бібліотеку там, де її виміряно, й імпортуйте на іншому боці (Attacca: Налаштування → Резервна копія). Треки зіставляються за шляхом у папці з музикою та розміром; решту виміряє наступне сканування.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Attacca Desktop уже зберігає її. Збережена як cover.jpg у папці альбому (вона заміняє зображення, що там є), вона видна й телефону, й іншим плеєрам.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Attacca Desktop уже зберігає її. Збережена як cover.jpg у папці альбому, вона видна й телефону, й іншим плеєрам.",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Attacca TV працює на Wii з Homebrew Channel у тій самій домашній мережі; адреса показується на екрані. Ніщо не залишає вашу мережу.",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "Attacca розташовує сама: обкладинка й список ліворуч, решта праворуч.",
 "Attack": "Атака",
 "Automatic": "Автоматичні",
@@ -644,6 +645,7 @@
 "Show O'rama here": "Показати тут O'rama",
 "Show the waveform here": "Показати тут форму хвилі",
 "Show the window": "Показати вікно",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "Показувати на телевізорі, що грає, через Wii (Attacca TV), а її пульт керує плеєром",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "Показуються праворуч і зберігаються в «Збережених списках»; «Зберегти» також записує їх у папку вище, для інших плеєрів.",
 "Shuffle": "Перемішати",
 "Side by side": "Поруч",
@@ -705,6 +707,7 @@
 "The Great Wall": "Велика стіна",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "Плагін Rockbox і вебгенератор самі створюють зчеплені списки з цього файлу (attaccaplg.bpcr2) за тими самими правилами. Скопіюйте його в корінь плеєра або відкрийте у вебгенераторі. Список включення потрапляє в нього таким, який він зараз.",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "Плагін Rockbox і вебгенератор самі створюють зчеплені списки з цього файлу (attaccaplg.bpcr2 або будь-яка назва, що закінчується на .bpcr2: у плагіні можна вибрати між ними) за тими самими правилами. Скопіюйте його в корінь плеєра або відкрийте у вебгенераторі. У нього потрапляють усі списки включення, щоб вибирати там.",
+"The Wii's address (only if it is not found by itself)": "Адреса Wii (лише якщо вона не знаходиться сама)",
 "The accent colour from the playing track's cover": "Акцентний колір з обкладинки треку, що грає",
 "The accent from the playing track's cover": "Акцент з обкладинки треку, що грає",
 "The background colour": "Колір тла",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "Треків: {0}; з ознаками звуку: {1}, з обома краями: {2}.",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "Без виміряної тиші: {0} (взято з телефона): їхні списки не пропускають тишу на краях. «Виміряти їх» шукає лише це й зберігає решту.",
 "{0}, part {1} of {2}": "{0}, частина {1} з {2}",
-"… and {0} more": "… і ще {0}"
+"… and {0} more": "… і ще {0}",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "Грати в Attacca'em'up на Wii: кожна пісня — рівень, монстри за музикою",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "Двоє гравців, у кожного пульт Wii (у пістолеті, якщо є). Паузи немає: гра йде разом із піснею. Коли падають обидва, пісня починається знову."
 }

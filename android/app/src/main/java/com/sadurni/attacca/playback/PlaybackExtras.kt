@@ -68,6 +68,13 @@ private const val EXTEND_COUNT = 10
 private const val EXTEND_MIN = 3
 private const val EXTEND_FRESH_MS = 86_400_000L
 
+/**
+ * How far back the tracks heard are left out of what a list adds as it plays (On the road, a list
+ * going on by itself): a day, or the days of Settings → Chaining when longer.
+ */
+private fun freshMs(app: com.sadurni.attacca.AttaccaApp): Long =
+    maxOf(EXTEND_FRESH_MS, app.settings.chain.value.quickNotPlayedDays * 86_400_000L)
+
 /** On the road: the next track is chosen this long before the last one ends (in well before its fade). */
 private const val ROAD_AHEAD_MS = 60_000L
 
@@ -739,9 +746,10 @@ class PlaybackExtras(
                 val collection = runCatching { app.chainLists.collection(extra = known) }.getOrNull() ?: return@withContext emptyList()
                 val g = collection.generator
                 val index = g.indexOf(known).takeIf { it >= 0 } ?: return@withContext emptyList()
-                // Not what the list has (by any of its paths), nor what was heard today.
+                // Not what the list has (by any of its paths), nor what was heard lately (see freshMs:
+                // only when that leaves too few is it let in again).
+                val heard = app.listening.playedSince(System.currentTimeMillis() - freshMs(app))
                 val excluded = inList + inList.flatMap(com.sadurni.attacca.library.Inclusion::aliases) +
-                    app.listening.playedSince(System.currentTimeMillis() - EXTEND_FRESH_MS) +
                     // Live tracks as the list was made with them (left out, or only those).
                     app.chainLists.liveLeftOut(g.candidates.map { it.id }, app.chainLists.liveFor(_listSettings.value.inclusion), listOf(known))
                 val filters = com.sadurni.attacca.chain.ChainFilters(
@@ -758,9 +766,11 @@ class PlaybackExtras(
                     g.fromSeed(i, com.sadurni.attacca.chain.ChainFilters(), true, true, LESS_NEIGHBOURS + 1, 0).orEmpty()
                 }
                 val guided = filters.copy(excluded = filters.excluded.orEmpty() + lessNear)
-                // Same mood and sound family first; wider when that leaves too few.
-                val tries = listOf(true to true, false to true, false to false)
-                tries.firstNotNullOfOrNull { (mood, family) ->
+                val fresh = guided.copy(excluded = guided.excluded.orEmpty() + heard)
+                // Same mood and sound family first; wider when that leaves too few; and what was
+                // heard lately only when nothing else is left.
+                val tries = listOf(Triple(true, true, fresh), Triple(false, true, fresh), Triple(false, false, fresh), Triple(false, false, guided))
+                tries.firstNotNullOfOrNull { (mood, family, guided) ->
                     if (more.isEmpty()) {
                         g.fromSeed(index, guided, mood, family, EXTEND_COUNT + 1, spacing)?.drop(1)?.takeIf { it.size >= EXTEND_MIN }
                     } else {
@@ -873,12 +883,13 @@ class PlaybackExtras(
                 val held = ids.toHashSet() + inList + inList.flatMap(com.sadurni.attacca.library.Inclusion::aliases)
                 val liveOut = app.chainLists.liveLeftOut(g.candidates.map { it.id }, app.chainLists.liveFor(made), listOfNotNull(known))
                 val spacing = app.settings.chain.value.artistSpacing
-                val fresh = app.listening.playedSince(System.currentTimeMillis() - EXTEND_FRESH_MS)
+                val fresh = app.listening.playedSince(System.currentTimeMillis() - freshMs(app))
                 val moods = app.road.moods
+                val strict = app.road.strictMoods
                 val families = app.road.families
                 if (albumsFrom != null) {
                     // Whole albums: the next one (not one the drive has), artists apart counted in albums.
-                    val pool = app.chainLists.albumPool(g, albumsFrom, com.sadurni.attacca.chain.ChainFilters(inclusion = inclusion, excluded = liveOut.ifEmpty { null }, moods = moods, families = families))
+                    val pool = app.chainLists.albumPool(g, albumsFrom, com.sadurni.attacca.chain.ChainFilters(inclusion = inclusion, excluded = liveOut.ifEmpty { null }, moods = moods, strictMoods = strict, families = families))
                     val used = pool.indices.filter { i -> pool[i].tracks.any { g.candidates[it].id in held } }.toHashSet()
                     val albumOf = HashMap<Int, Int>()
                     pool.forEachIndexed { a, album -> album.tracks.forEach { albumOf[it] = a } }
@@ -886,10 +897,12 @@ class PlaybackExtras(
                     val last = known?.let(g::indexOf)?.takeIf { it >= 0 }
                     return@withContext g.pickAlbum(pool, used, recent, last, tone.energy, tone.positivity, ROAD_FIDELITY, want)?.let { a -> pool[a].tracks.map { g.candidates[it].id } }
                 }
-                // Not what was heard today; when that leaves nothing, only not what this drive has
-                // (and, the moods or families asked for leaving nothing, any).
-                (g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut + fresh, inclusion = inclusion, moods = moods, families = families), spacing, want)
-                    ?: g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut, inclusion = inclusion, moods = moods, families = families), spacing, want)
+                // Not what was heard lately (see freshMs); when that leaves nothing, only not what this drive has
+                // (and, the moods or families asked for leaving nothing, any; kept to their main mood
+                // when so chosen, then to a second mood of theirs too, before any).
+                (g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut + fresh, inclusion = inclusion, moods = moods, strictMoods = strict, families = families), spacing, want)
+                    ?: g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut, inclusion = inclusion, moods = moods, strictMoods = strict, families = families), spacing, want)
+                    ?: (if (strict) g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut, inclusion = inclusion, moods = moods, families = families), spacing, want) else null)
                     ?: g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut, inclusion = inclusion), spacing, want)
                     )?.let { listOf(it) }
             } ?: return false

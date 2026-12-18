@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Nivell superat: %1$s</string>
+    <string name="level_figures">Monstres: %1$d   Punteria: %2$d%%</string>
+    <string name="level_score">Punts: %1$d</string>
+    <string name="place_crypt">La cripta</string>
+    <string name="place_street">El carrer de nit</string>
+    <string name="new_year">Feliç Any Nou!</string>
+    <string name="boss">CAP!</string>
+    <string name="boss_down">CAP ABATUT!</string>
+    <string name="lives_plus">+2 vides</string>
+    <string name="reload">RECARREGA!</string>
+    <string name="fell">Has caigut!</string>
+    <string name="again_soon">La cançó torna a començar…</string>
+    <string name="paused">En pausa a Attacca</string>
+    <string name="again">Un altre cop!</string>
+    <string name="wait_attacca">Cercant Attacca en aquest mòbil…</string>
+    <string name="wait_attacca_more">Attacca ha d\'estar instal·lada i al dia.</string>
+    <string name="wait_play">Tria una llista a Attacca i posa-la:</string>
+    <string name="wait_play_more">cada cançó és un nivell, els seus monstres surten de la música.</string>
+    <string name="plays">Attacca toca:</string>
+    <string name="level_waits">El seu nivell està arribant…</string>
+    <string name="how_to">Toca per disparar. Toca amb l\'arma buida, o amb dos dits, per recarregar.</string>
+    <string name="mode_song">Joc: per cançó</string>
+    <string name="mode_bases">Joc: per bases</string>
+    <string name="base_cleared">Base netejada!</string>
+    <string name="pick_way">Dispara a una fletxa: cada camí posa una altra cançó</string>
+    <string name="base_line">Base %1$d · en falten %2$d</string>
+    <string name="way_calmer">Més tranquil·la</string>
+    <string name="way_onward">Endavant</string>
+    <string name="way_fiercer">Més moguda</string>
+    <string name="bases_how">Per bases: neteja cada base i dispara a una fletxa; cada camí posa una altra cançó de la llista.</string>
+    <string name="life_plus">+1 vida</string>
+    <string name="play_on">Toca per continuar</string>
+    <string name="how_more">Sacseja el mòbil per recarregar també. Dispara a caixes, barrils, finestres i fanals: alguns amaguen una sorpresa.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Carrer</string>
+    <string name="world_how">Toca el que ve cap a tu per disparar-hi. Dos dits o una sacsejada: recarregar.</string>
+    <string name="world_coming">Arriba Attacca World…</string>
+    <string name="way_on">A una altra cançó</string>
+    <string name="hold_on">Aguanta!</string>
+    <string name="hold_back">La base resisteix: la cançó torna enrere</string>
+</resources>

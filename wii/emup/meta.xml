@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+	<name>Attacca'em'up</name>
+	<coder>Attacca</coder>
+	<version>0.1</version>
+	<release_date>20261204000000</release_date>
+	<short_description>Shoot the monsters of the songs Attacca plays</short_description>
+	<long_description>A shooting game for one or two players, a Wii Remote each (in a gun, if you have one), in which every song Attacca plays is a level: its monsters come with the music, more and fiercer where it is loud, a breather where it is quiet, the boss at its loudest. It happens in the song's own Attacca World, through the traveller's eyes, its creatures coming out from behind trees and houses, each traveller with its own weapon (a laser on the ship, torpedoes on the submarine, a revolver on a horse...); or in a street at night or a crypt. The game goes with the song: + pauses both; when both players fall, the song starts again.
+
+B (or a gun's trigger) shoots, A reloads (or shoot off the screen), A brings a fallen player back while the other holds on, - plays by song or by bases, 2 switches between World and the street, HOME back to the Homebrew Channel.
+
+By bases: stay at each base until its monsters are down, then shoot an arrow; each way plays another song of the list (the next, a calmer one, a livelier one), and Attacca plays that one next.
+
+Choose a list in Attacca and play it: Attacca Desktop with "Show what plays on the TV with a Wii" and "Play Attacca'em'up" on (Settings, Playback), or the phone with the Attacca TV app; on the same home network. Nothing leaves your network.</long_description>
+</app>

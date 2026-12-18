@@ -62,6 +62,9 @@ class WorldInput {
     @Volatile var cover: Picture? = null
     @Volatile var sign: Picture? = null
 
+    /** The next song's place and title for the sign (painted as the land's sign wants it; else [sign]). */
+    @Volatile var signText: String? = null
+
     /** The festive days' look (null: none), with the Three Kings; [vikram]: the Hindu new year's show going on. */
     @Volatile var festive: com.sadurni.attacca.festive.Festivity? = null
     @Volatile var kings: Boolean = false
@@ -107,6 +110,20 @@ class SoftWorld(private val input: WorldInput, val camera: WorldCamera) {
     private var openness = 1f
     private var openTarget = 1f
     private var openAt = 0L
+    // The sign's face, painted again when its text or its look changes.
+    private var signPic: Picture? = null
+    private var signPicOf: Pair<String, com.sadurni.attacca.world.SignFace>? = null
+
+    private fun signPicture(face: com.sadurni.attacca.world.SignFace): Picture? {
+        val text = input.signText ?: return input.sign
+        val key = text to face
+        if (key != signPicOf) {
+            signPic = Boards.sign(text, face)
+            signPicOf = key
+        }
+        return signPic
+    }
+
     private var extras: com.sadurni.attacca.world.Extras? = null
     private var oldCast: Cast? = null
     private var oldDz = 0f
@@ -544,7 +561,7 @@ class SoftWorld(private val input: WorldInput, val camera: WorldCamera) {
         // The boards' pictures: the cover by the way, the next song's sign.
         val boards = ArrayList<Board>()
         ex?.billboards?.forEach { bb ->
-            val pic = if (bb.kind == com.sadurni.attacca.world.Billboard.NEXT) input.sign else input.cover
+            val pic = if (bb.kind == com.sadurni.attacca.world.Billboard.NEXT) signPicture(ex.signFace) else input.cover
             if (pic != null) board(bb.corners, pic)?.let { boards += it }
         }
         val t3 = System.nanoTime()
@@ -778,6 +795,13 @@ class SoftWorld(private val input: WorldInput, val camera: WorldCamera) {
                     r += sunColourNow[0] * path + skyTop[0] * 0.18f * nightNow * (0.4f + fres)
                     g += sunColourNow[1] * path + skyTop[1] * 0.18f * nightNow * (0.4f + fres)
                     b += sunColourNow[2] * path + skyTop[2] * 0.18f * nightNow * (0.4f + fres)
+                    // The beat's rings: ripples running out, their crests catching the light.
+                    val rings = waterRings(x, z)
+                    if (rings != 0f) {
+                        y += rings * 0.12f
+                        val shine = rings.coerceAtLeast(0f) * 0.3f
+                        r += (sunLight[0] + skyTop[0]) * shine; g += (sunLight[1] + skyTop[1]) * shine; b += (sunLight[2] + skyTop[2]) * shine
+                    }
                 }
             } else {
                 // The beat's rings swell the land as they run out over it.
@@ -825,6 +849,26 @@ class SoftWorld(private val input: WorldInput, val camera: WorldCamera) {
             val front = sqrt(dx * dx + dz * dz) - t * 22f
             if (abs(front) > 8f) continue
             s += strength * exp(-front * front / 6f) * exp(-t * 1.4f)
+        }
+        return s
+    }
+
+    /**
+     * The beat's rings on the water at ([x], [z]): ripples like a stone's, a few behind a front
+     * going out slowly, fading as they spread (up and down, -1 … 1 times their strength).
+     */
+    private fun waterRings(x: Float, z: Float): Float {
+        var s = 0f
+        for (k in 0 until 4) {
+            val strength = ripples[k * 4 + 3]
+            if (strength <= 0f) continue
+            val t = ripples[k * 4 + 2]
+            if (t >= 3f) continue
+            val dx = x - ripples[k * 4]
+            val dz = z - ripples[k * 4 + 1]
+            val front = sqrt(dx * dx + dz * dz) - t * 8f
+            if (front > 3f || front < -14f) continue
+            s += strength.coerceAtMost(1.5f) * cos(front * 1.3f) * exp(-front * front / 24f) * exp(-t * 1f)
         }
         return s
     }

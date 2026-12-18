@@ -670,6 +670,19 @@ internal class Scene(
         val hy = by - s * 0.15f + graze * s * 0.55f
         out.line(if (cow) body else dark, s * 0.22f, cx + s * 0.6f, by - s * 0.1f, hx, hy)
         out.circle(if (cow) body else dark, hx + s * 0.08f, hy, s * 0.2f)
+        if (cow) {
+            // Two short horns curving up from the top of the head (one behind the other, seen side on).
+            val horn = 0xFFE6DCC4.toInt()
+            val tip = 0xFF8A7A62.toInt()
+            for ((dx, k) in listOf(-0.06f to 0.85f, 0.12f to 1f)) {
+                val bx = hx + s * dx
+                val by0 = hy - s * 0.16f
+                val mx = bx - s * 0.1f * k
+                val my = by0 - s * 0.12f * k
+                out.line(horn, s * 0.07f, bx, by0, mx, my)
+                out.line(tip, s * 0.05f, mx, my, mx + s * 0.02f, my - s * 0.12f * k)
+            }
+        }
     }
 
     fun house(cx: Float, ground: Float, s: Float, windmill: Boolean, hid: Int = 0) {

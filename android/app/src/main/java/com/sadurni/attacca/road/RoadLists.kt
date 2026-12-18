@@ -18,6 +18,7 @@ object RoadLists {
         val keepRoute: Boolean = false,
         val travel: Travel = Travel.CAR,
         val moods: Set<com.sadurni.attacca.chain.Mood>? = null,
+        val strictMoods: Boolean = false,
         val families: Set<Int>? = null,
         val albumsFrom: String? = null,
     )
@@ -34,6 +35,7 @@ object RoadLists {
             keepRoute = o.optBoolean("keepRoute", false),
             travel = runCatching { Travel.valueOf(o.optString("travel")) }.getOrDefault(Travel.CAR),
             moods = o.optJSONArray("moods")?.let { a -> (0 until a.length()).mapNotNull { runCatching { com.sadurni.attacca.chain.Mood.valueOf(a.getString(it)) }.getOrNull() }.toHashSet() }?.ifEmpty { null },
+            strictMoods = o.optBoolean("strictMoods", false),
             families = o.optJSONArray("families")?.let { a -> (0 until a.length()).map { a.getInt(it) }.toHashSet() }?.ifEmpty { null },
             albumsFrom = o.optString("albumsFrom").ifBlank { null },
         )
@@ -47,6 +49,7 @@ object RoadLists {
                 .put("keepRoute", choices.keepRoute)
                 .put("travel", choices.travel.name)
             choices.moods?.let { o.put("moods", JSONArray(it.map { m -> m.name })) }
+            if (choices.strictMoods) o.put("strictMoods", true)
             choices.families?.let { o.put("families", JSONArray(it.toList())) }
             choices.albumsFrom?.let { o.put("albumsFrom", it) }
             fileOf(list).writeText(o.toString())

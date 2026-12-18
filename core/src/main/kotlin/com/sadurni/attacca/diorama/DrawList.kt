@@ -64,6 +64,58 @@ class DrawList {
     var shiftY = 0f
         private set
 
+    /**
+     * Whether shape [i] leaves nothing to see: wholly clear (but a gradient half clear), or wholly
+     * outside x 0 … [w], y [top] … [bottom] once through the camera. Text is never left out (its
+     * width is not known here).
+     */
+    fun unseen(i: Int, w: Float, top: Float, bottom: Float): Boolean {
+        val kind = kinds[i]
+        if (kind == Kind.TEXT) return false
+        if (colors[i] ushr 24 == 0 && (kind != Kind.GRADIENT || colors2[i] ushr 24 == 0)) return true
+        val c = coords
+        val s = starts[i]
+        val n = counts[i]
+        var x0: Float
+        var x1: Float
+        var y0: Float
+        var y1: Float
+        when (kind) {
+            Kind.CIRCLE, Kind.RING, Kind.COVER -> {
+                // A cover's side, turned any way, stays within the circle through its corners.
+                val r = when (kind) {
+                    Kind.CIRCLE -> c[s + 2]
+                    Kind.RING -> c[s + 2] + widths[i] / 2f
+                    else -> c[s + 2] * 0.71f
+                }
+                x0 = c[s] - r; x1 = c[s] + r; y0 = c[s + 1] - r; y1 = c[s + 1] + r
+            }
+            else -> {
+                if (n < 2) return true
+                x0 = c[s]; x1 = x0; y0 = c[s + 1]; y1 = y0
+                var k = 2
+                while (k + 1 < n) {
+                    val x = c[s + k]
+                    val y = c[s + k + 1]
+                    if (x < x0) x0 = x else if (x > x1) x1 = x
+                    if (y < y0) y0 = y else if (y > y1) y1 = y
+                    k += 2
+                }
+                if (kind == Kind.LINE) {
+                    val half = widths[i] / 2f
+                    x0 -= half; x1 += half; y0 -= half; y1 += half
+                }
+            }
+        }
+        // Through the camera (a shake moves it, the zoom scales it about the pivot), a pixel to spare.
+        val z = zoom
+        val sx0 = (x0 - pivotX) * z + pivotX + shiftX - 1f
+        val sx1 = (x1 - pivotX) * z + pivotX + shiftX + 1f
+        val sy0 = (y0 - pivotY) * z + pivotY + shiftY - 1f
+        val sy1 = (y1 - pivotY) * z + pivotY + shiftY + 1f
+        return minOf(sx0, sx1) > w || maxOf(sx0, sx1) < 0f || minOf(sy0, sy1) > bottom || maxOf(sy0, sy1) < top
+    }
+
     fun camera(zoom: Float, pivotX: Float, pivotY: Float, shiftX: Float, shiftY: Float) {
         this.zoom = zoom
         this.pivotX = pivotX

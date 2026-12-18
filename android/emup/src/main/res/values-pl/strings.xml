@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Poziom ukończony: %1$s</string>
+    <string name="level_figures">Potwory: %1$d   Celność: %2$d%%</string>
+    <string name="level_score">Wynik: %1$d</string>
+    <string name="place_crypt">Krypta</string>
+    <string name="place_street">Ulica nocą</string>
+    <string name="new_year">Szczęśliwego Nowego Roku!</string>
+    <string name="boss">BOSS!</string>
+    <string name="boss_down">BOSS POKONANY!</string>
+    <string name="lives_plus">+2 życia</string>
+    <string name="reload">PRZEŁADUJ!</string>
+    <string name="fell">Padłeś!</string>
+    <string name="again_soon">Utwór zaczyna się od nowa…</string>
+    <string name="paused">Wstrzymane w Attacca</string>
+    <string name="again">Jeszcze raz!</string>
+    <string name="wait_attacca">Szukam Attacca na tym telefonie…</string>
+    <string name="wait_attacca_more">Attacca musi być zainstalowana i aktualna.</string>
+    <string name="wait_play">Wybierz listę w Attacca i ją odtwórz:</string>
+    <string name="wait_play_more">każdy utwór to poziom, jego potwory biorą się z muzyki.</string>
+    <string name="plays">Attacca gra:</string>
+    <string name="level_waits">Poziom jest w drodze…</string>
+    <string name="how_to">Dotknij, aby strzelić. Dotknij przy pustej broni lub dwoma palcami, aby przeładować.</string>
+    <string name="mode_song">Gra: utworami</string>
+    <string name="mode_bases">Gra: bazami</string>
+    <string name="base_cleared">Baza oczyszczona!</string>
+    <string name="pick_way">Strzel w strzałkę: każda droga gra inny utwór</string>
+    <string name="base_line">Baza %1$d · zostało %2$d</string>
+    <string name="way_calmer">Spokojniej</string>
+    <string name="way_onward">Naprzód</string>
+    <string name="way_fiercer">Żywiej</string>
+    <string name="bases_how">Bazami: oczyść każdą bazę, potem strzel w strzałkę; każda droga gra inny utwór z listy.</string>
+    <string name="life_plus">+1 życie</string>
+    <string name="play_on">Dotknij, aby grać dalej</string>
+    <string name="how_more">Potrząśnij telefonem, by też przeładować. Strzelaj w skrzynie, beczki, okna i latarnie: niektóre kryją niespodziankę.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Ulica</string>
+    <string name="world_how">Dotknij tego, co na ciebie idzie, aby strzelić. Dwa palce lub potrząśnięcie: przeładuj.</string>
+    <string name="world_coming">Attacca World nadchodzi…</string>
+    <string name="way_on">Do innego utworu</string>
+    <string name="hold_on">Wytrzymaj!</string>
+    <string name="hold_back">Baza się trzyma: utwór się cofa</string>
+</resources>

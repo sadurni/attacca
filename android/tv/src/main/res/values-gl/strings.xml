@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Amosa o que soa en Attacca na tele, a través dunha Wii con Attacca TV, nunha escena que segue a canción; o mando da Wii manexa a música.</string>
+    <string name="show_on_tv">Amosar na tele</string>
+    <string name="attacca_connected">Attacca: conectada</string>
+    <string name="attacca_missing">Attacca: non atopada (ten que estar instalada; pon algo a soar)</string>
+    <string name="tv_found">Tele: atopada en %1$s</string>
+    <string name="tv_looking">Tele: buscándoa na rede da casa…</string>
+    <string name="now_playing">Soa: %1$s</string>
+    <string name="address">O enderezo da Wii (só se non se atopa soa)</string>
+    <string name="on_the_wii">Na Wii: abre Attacca TV desde o Homebrew Channel, na mesma rede da casa. Amosa o seu enderezo mentres agarda.</string>
+    <string name="privacy">Attacca non ten acceso a Internet. Esta pequena app é a única parte con acceso á rede, e só fala coa túa rede da casa: só envía a enderezos privados (192.168…, 10…, 172.16–31…) e só os escoita a eles.</string>
+    <string name="channel_name">Ligazón coa tele</string>
+    <string name="notification_text">Amosando na tele o que soa en Attacca</string>
+    <string name="stop">Parar</string>
+    <string name="game">Xogar a Attacca\'em\'up na Wii</string>
+    <string name="game_hint">O xogo de disparos para dous: cada canción un nivel, no seu propio Attacca World ou nunha rúa, os seus monstros segundo a música. + no Wii Remote pono en pausa coa música; cando caen os dous xogadores, a canción volve comezar.</string>
+</resources>

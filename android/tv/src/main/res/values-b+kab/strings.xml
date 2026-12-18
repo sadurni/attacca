@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Yesskan ayen yettɣeṛ Attacca deg tiliẓri, s Wii ideg iteddu Attacca TV, deg usayes yettḍafaren tizlit; tilikumand n Wii tettnehhu aẓawan.</string>
+    <string name="show_on_tv">Sken-it deg tiliẓri</string>
+    <string name="attacca_connected">Attacca: yeqqen</string>
+    <string name="attacca_missing">Attacca: ulac-it (ilaq ad yili yebded; sɣeṛ kra deg-s)</string>
+    <string name="tv_found">Tiliẓri: tettwaf deg %1$s</string>
+    <string name="tv_looking">Tiliẓri: anadi fell-as deg uẓeṭṭa n wexxam-ik…</string>
+    <string name="now_playing">Yettɣeṛ: %1$s</string>
+    <string name="address">Tansa n Wii (ala ma ur tettwaf ara i yiman-is)</string>
+    <string name="on_the_wii">Deg Wii: ldi Attacca TV seg Homebrew Channel, deg yiwen n uẓeṭṭa n wexxam. Yesskan tansa-s mi ara yettraǧu.</string>
+    <string name="privacy">Attacca s yiman-is ur ɣur-s ara anekcum ɣer internet. Asnas-a amecṭuḥ d yiwen n uḥric kan i yesɛan anekcum ɣer uẓeṭṭa, yettmeslay kan d uẓeṭṭa n wexxam-ik: yettazen kan ɣer tansiwin tusligin (192.168…, 10…, 172.16–31…) u yesmeḥsis kan i nutenti.</string>
+    <string name="channel_name">Tuqqna d tiliẓri</string>
+    <string name="notification_text">Askan n wayen yettɣeṛ Attacca deg tiliẓri</string>
+    <string name="stop">Seḥbes</string>
+    <string name="game">Urar Attacca\'em\'up ɣef Wii</string>
+    <string name="game_hint">Urar n ussewḍen i sin: yal tizlit d aswir, deg Attacca World-is neɣ deg yiwen n ubrid, iwaɣzniwen-is seg uẓawan. + deg Wii Remote ad t-isbedd akked uẓawan; mi ara ɣlin sin yimyuraren, tizlit ad tales seg tazwara.</string>
+</resources>

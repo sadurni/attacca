@@ -882,8 +882,11 @@ class Cast(private val land: WorldLand, val kind: Traveller, private val firstPe
             // sharp turn they round it at their side, never bunched on the line or swung about.
             pup.heading = turnTo(pup.heading, land.softHeadingAt(along), min(1f, dt * 4f))
             val gh = pup.heading
-            val gx = land.centerAt(along) + pup.sx * cos(gh)
-            val gz = along - pup.sx * sin(gh)
+            // (Their place square to the way as it is here, not to their eased heading, which lags in
+            // a sharp turn and would put them up the bank for a moment.)
+            val wayH = land.softHeadingAt(along)
+            val gx = land.centerAt(along) + pup.sx * cos(wayH)
+            val gz = along - pup.sx * sin(wayH)
             val gr = rest(gx, gz, gh, 0.4f)
             var gy = max(gr[0] - 0.04f, pierAt(gz) + 0.02f)
             if (aboard) {
@@ -1040,10 +1043,16 @@ class Cast(private val land: WorldLand, val kind: Traveller, private val firstPe
         lamp[6] = kind
     }
 
-    /** Height and tilt for something [half] long each way from (x, z) along [heading], resting on both ends (never sunk). */
+    /**
+     * Height and tilt for something [half] long each way from (x, z), resting on both ends (never
+     * sunk). The ends are taken along the way itself, not along [heading] (eased, it lags in a sharp
+     * turn and would reach onto the bank: a jump up and down as the turn is taken).
+     */
+    @Suppress("UNUSED_PARAMETER")
     private fun rest(x: Float, z: Float, heading: Float, half: Float): FloatArray {
-        val dx = sin(heading) * half
-        val dz = cos(heading) * half
+        val along = land.softHeadingAt(z)
+        val dx = sin(along) * half
+        val dz = cos(along) * half
         val front = land.heightAt(x + dx, z + dz)
         val back = land.heightAt(x - dx, z - dz)
         // The drawn land is straight between its points: a little above the true height keeps

@@ -25,6 +25,8 @@ enum class VoiceFilter { ANY, VOICE, INSTRUMENTAL }
 /** Filters for generated lists; null means "any". Energy and positivity are percentiles 0 … 1. */
 data class ChainFilters(
     val moods: Set<Mood>? = null,
+    /** With [moods]: a track's main mood must be one of them (not only its second one). */
+    val strictMoods: Boolean = false,
     val families: Set<Int>? = null,
     val artist: String? = null,
     val genre: String? = null,
@@ -85,7 +87,7 @@ class ListGenerator(
     fun passes(i: Int, f: ChainFilters): Boolean {
         val c = candidates[i]
         val k = classification
-        if (f.moods != null && !k.hasMood(i, f.moods)) return false
+        if (f.moods != null && !(if (f.strictMoods) k.moods[i] in f.moods else k.hasMood(i, f.moods))) return false
         if (f.families != null && k.families[i] !in f.families) return false
         if (!f.artist.isNullOrBlank() && !c.artist.contains(f.artist.trim(), ignoreCase = true)) return false
         if (!f.genre.isNullOrBlank() && !c.genre.contains(f.genre.trim(), ignoreCase = true)) return false
@@ -254,7 +256,7 @@ class ListGenerator(
             ?: counted.firstOrNull { it.second >= count * MIN_FACTOR }
             ?: counted.last()
         // Back to the user's own mood and family choices (the switches set those).
-        return SeedFit(chosen.first.copy(moods = base.moods, families = base.families), chosen.second)
+        return SeedFit(chosen.first.copy(moods = base.moods, strictMoods = base.strictMoods, families = base.families), chosen.second)
     }
 
     /**

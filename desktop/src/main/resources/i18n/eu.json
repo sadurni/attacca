@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Attaccak (telefonoan) eta Attacca Desktopek berdin neurtzen dute musika, beraz bilduma bat behin bakarrik neurtu behar da: esportatu liburutegia neurtu zen lekuan eta inportatu beste aldean (Attacca: Ezarpenak → Babeskopia). Pistak musika-karpetaren barruko bideagatik eta tamainagatik parekatzen dira; gainerakoa hurrengo eskaneatzeak neurtzen du.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Attacca Desktop-ek gordeta du jada. Albumaren karpetan cover.jpg gisa gordeta (han dagoen irudiaren lekua hartzen du), telefonoak eta beste erreproduzigailuek ere ikusten dute.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Attacca Desktop-ek gordeta du jada. Albumaren karpetan cover.jpg gisa gordeta, telefonoak eta beste erreproduzigailuek ere ikusten dute.",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Attacca TV Wii-an dabil Homebrew Channel-etik, etxeko sare berean; bere helbidea pantailan erakusten du. Ezer ez da zure saretik ateratzen.",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "Attaccak berak antolatzen du: azala eta zerrenda ezkerrean, gainerakoa eskuinean.",
 "Attack": "Erasoa",
 "Automatic": "Automatikoak",
@@ -644,6 +645,7 @@
 "Show O'rama here": "Erakutsi O'rama hemen",
 "Show the waveform here": "Erakutsi uhin-forma hemen",
 "Show the window": "Erakutsi leihoa",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "Erakutsi telebistan entzuten ari dena Wii batekin (Attacca TV), bere urruneko agintea erreproduzigailua kontrolatzen",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "Eskuinean ikusten dira eta Gordetako zerrendak atalean gordetzen dira; Gorde aukerak goiko karpetan ere idazten ditu, beste erreproduzigailuetarako.",
 "Shuffle": "Ausazkoa",
 "Side by side": "Bata bestearen ondoan",
@@ -705,6 +707,7 @@
 "The Great Wall": "Txinako Harresi Handia",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "Rockbox-eko pluginak eta web-sorgailuak zerrenda kateatuak egiten dituzte beren kabuz fitxategi honetatik (attaccaplg.bpcr2), arau berekin. Kopiatu erreproduzigailuaren erroan, edo ireki web-sorgailuan. Inklusio-zerrenda barruan doa, orain dagoen bezala.",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "Rockbox-eko pluginak eta web-sorgailuak zerrenda kateatuak egiten dituzte beren kabuz fitxategi honetatik (attaccaplg.bpcr2, edo .bpcr2-z amaitzen den edozein izen: pluginak haien artean aukeratzen uzten dizu), arau berekin. Kopiatu erreproduzigailuaren erroan, edo ireki web-sorgailuan. Inklusio-zerrenda guztiak doaz barruan, handik aukeratzeko.",
+"The Wii's address (only if it is not found by itself)": "Wii-aren helbidea (bere kabuz aurkitzen ez bada bakarrik)",
 "The accent colour from the playing track's cover": "Erreproduzitzen ari den pistaren azaleko nabarmentze-kolorea",
 "The accent from the playing track's cover": "Erreproduzitzen ari den pistaren azaleko nabarmentze-kolorea",
 "The background colour": "Atzeko planoaren kolorea",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "{0} pista: {1} soinu-ezaugarriekin, {2} bi ertzekin.",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "{0} beren isiluneak gabe (telefonotik ekarriak): haien zerrendek ez dituzte muturretako isiluneak saltatzen. «Neurtu» aukerak horiek bakarrik bilatzen ditu, eta gainerakoa gordetzen du.",
 "{0}, part {1} of {2}": "{0}, {2} zatitik {1}.a",
-"… and {0} more": "… eta {0} gehiago"
+"… and {0} more": "… eta {0} gehiago",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "Attacca'em'up Wii-n jokatu: abesti bakoitza maila bat, munstroak musikaren arabera",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "Bi jokalari, Wii aginte bana (pistola batean, baduzu). Ez dago etenaldirik: jokoak abestiarekin batera doa. Biak erortzen direnean, abestia berriro hasten da."
 }

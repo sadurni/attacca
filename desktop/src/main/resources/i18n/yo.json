@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Attacca (lórí fóònù) àti Attacca Desktop ń wọn orin lọ́nà kan náà, nítorí náà àkójọpọ̀ kan nílò wíwọ̀n lẹ́ẹ̀kan ṣoṣo: kó ilé-ìkówèésí jáde níbi tí a ti wọ̀n ọ́n kí o sì kó o wọlé ní ẹ̀gbẹ́ kejì (Attacca: Ètò → Ẹ̀dà àfipamọ́). A ń bá àwọn orin mu nípa ọ̀nà wọn nínú fódà orin àti ìwọ̀n wọn; àyẹ̀wò tó kàn ń wọn ìyókù.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Attacca Desktop ti ń pa á mọ́. Tí a fi pamọ́ bí cover.jpg nínú fódà àwo-orin (ó ń gba ipò àwòrán tó wà níbẹ̀), fóònù àti àwọn ẹ̀rọ orin míì náà ń rí i.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Attacca Desktop ti ń pa á mọ́. Tí a fi pamọ́ bí cover.jpg nínú fódà àwo-orin, fóònù àti àwọn ẹ̀rọ orin míì náà ń rí i.",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Attacca TV ń ṣiṣẹ́ lórí Wii láti Homebrew Channel, lórí nẹ́tíwọ̀ọ̀kì ilé kan náà; ó ń fi àdírẹ́sì rẹ̀ hàn lójú iboju. Kò sí ohun tó ń jáde kúrò nínú nẹ́tíwọ̀ọ̀kì rẹ.",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "Attacca ń tò ó fúnra rẹ̀: àwòrán èèpo àti àkójọ ní òsì, ìyókù ní ọ̀tún.",
 "Attack": "Ìkọlù",
 "Automatic": "Aládàáṣe",
@@ -644,6 +645,7 @@
 "Show O'rama here": "Fi O'rama hàn níbí",
 "Show the waveform here": "Fi ìrísí ìgbì ohùn hàn níbí",
 "Show the window": "Fi fèrèsé hàn",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "Fi ohun tó ń dún hàn lórí TV pẹ̀lú Wii (Attacca TV), kí rìmótì rẹ̀ máa darí ẹ̀rọ orin",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "Tí a fihàn ní ọ̀tún tí a sì pa mọ́ nínú Àwọn àkójọ tí a pa mọ́; Fi pamọ́ tún ń kọ wọ́n sínú fódà òkè, fún àwọn ẹ̀rọ orin míì.",
 "Shuffle": "Dàpọ̀ láìlétò",
 "Side by side": "Ẹ̀gbẹ́ sí ẹ̀gbẹ́",
@@ -705,6 +707,7 @@
 "The Great Wall": "Odi Ńlá",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "Plugin Rockbox àti olùṣe orí wẹ́ẹ̀bù ń ṣe àkójọ ẹ̀wọ̀n fúnra wọn láti inú fáìlì yìí (attaccaplg.bpcr2), pẹ̀lú àwọn òfin kan náà. Ṣe ẹ̀dà rẹ̀ sí gbòǹgbò ẹ̀rọ orin, tàbí ṣí i nínú olùṣe orí wẹ́ẹ̀bù. Àkójọ ìfisí ń lọ sínú rẹ̀ bí ó ṣe wà báyìí.",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "Plugin Rockbox àti olùṣe orí wẹ́ẹ̀bù ń ṣe àkójọ ẹ̀wọ̀n fúnra wọn láti inú fáìlì yìí (attaccaplg.bpcr2, tàbí orúkọ èyíkéyìí tó parí pẹ̀lú .bpcr2: plugin ń jẹ́ kí o yàn láàárín wọn), pẹ̀lú àwọn òfin kan náà. Ṣe ẹ̀dà rẹ̀ sí gbòǹgbò ẹ̀rọ orin, tàbí ṣí i nínú olùṣe orí wẹ́ẹ̀bù. Gbogbo àkójọ ìfisí ń lọ sínú rẹ̀, láti yàn níbẹ̀.",
+"The Wii's address (only if it is not found by itself)": "Àdírẹ́sì Wii (bí a kò bá rí i fúnra rẹ̀ nìkan)",
 "The accent colour from the playing track's cover": "Àwọ̀ àfihàn láti àwòrán èèpo orin tó ń dún",
 "The accent from the playing track's cover": "Àwọ̀ àfihàn láti àwòrán èèpo orin tó ń dún",
 "The background colour": "Àwọ̀ ẹ̀yìn",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "Orin {0}: {1} pẹ̀lú àbùdá ohùn, {2} pẹ̀lú òpin méjèèjì.",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "{0} láìsí ìdákẹ́jẹ́ẹ́ wọn (tí a mú wá láti fóònù): àwọn àkójọ wọn kì í fo ìdákẹ́jẹ́ẹ́ ní àwọn òpin. “Wọ̀n wọ́n” ń rí àwọn yẹn nìkan, ó sì ń pa ìyókù mọ́.",
 "{0}, part {1} of {2}": "{0}, apá {1} nínú {2}",
-"… and {0} more": "… àti {0} míì"
+"… and {0} more": "… àti {0} míì",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "Ṣe Attacca'em'up lórí Wii: orin kọ̀ọ̀kan jẹ́ ìpele kan, àwọn abàmì rẹ̀ bí orin ṣe rí",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "Òṣèré méjì, ọ̀kọ̀ọ̀kan pẹ̀lú rìmóòtù Wii kan (nínú ìbọn, tí o bá ní). Kò sí ìdádúró: eré náà ń lọ pẹ̀lú orin. Nígbà tí àwọn méjèèjì bá ṣubú, orin náà yóò bẹ̀rẹ̀ lẹ́ẹ̀kan sí i."
 }

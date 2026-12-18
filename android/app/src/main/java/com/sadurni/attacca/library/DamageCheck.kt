@@ -172,6 +172,10 @@ object DamageCheck {
      * True when done.
      */
     fun repairMp3(file: File, keepOriginal: Boolean): Boolean =
-        (com.sadurni.attacca.playback.Mp3Damage.repairFile(file, keepOriginal) != null).also { if (it) DamagedTracks.forget(file.absolutePath) }
+        com.sadurni.attacca.playback.Mp3Damage.repairFile(file, keepOriginal)?.let {
+            DamagedTracks.forget(file.absolutePath)
+            RepairedTracks.note(file.absolutePath, it.cutMs.toLong())
+            true
+        } ?: false
 
 }

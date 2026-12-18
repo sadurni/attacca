@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Attacca (a waya) da Attacca Desktop suna auna kiɗa ta hanya ɗaya, don haka tarin yana buƙatar auna sau ɗaya kawai: fitar da laburare inda aka auna shi ka shigo da shi a ɗayan gefen (Attacca: Saituna → Madadi). Ana daidaita waƙoƙi ta hanyarsu a cikin babban fayil na kiɗa da girmansu; sauran ana auna su a bincike na gaba.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Attacca Desktop ta riga ta riƙe shi. Idan an ajiye shi a matsayin cover.jpg a babban fayil na kundin (yana maye gurbin hoton da ke can), waya da sauran na'urorin kunnawa ma suna ganin sa.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Attacca Desktop ta riga ta riƙe shi. Idan an ajiye shi a matsayin cover.jpg a babban fayil na kundin, waya da sauran na'urorin kunnawa ma suna ganin sa.",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Attacca TV yana aiki a Wii daga Homebrew Channel, a kan hanyar sadarwar gida ɗaya; yana nuna adireshinsa a allo. Babu abin da ke barin hanyar sadarwarka.",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "Attacca tana tsara shi da kanta: bango da jeri a hagu, sauran a dama.",
 "Attack": "Farmaki",
 "Automatic": "Kai tsaye",
@@ -644,6 +645,7 @@
 "Show O'rama here": "Nuna O'rama a nan",
 "Show the waveform here": "Nuna siffar sauti a nan",
 "Show the window": "Nuna taga",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "Nuna abin da ke kunne a talabijin da Wii (Attacca TV), rimot ɗinta na sarrafa na'urar kunnawa",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "Ana nuna su a dama kuma ana riƙe su a Jerin da aka riƙe; Ajiye kuma yana rubuta su a babban fayil na sama, don sauran na'urorin kunnawa.",
 "Shuffle": "Gauraya",
 "Side by side": "Gefe da gefe",
@@ -705,6 +707,7 @@
 "The Great Wall": "Babban Katanga",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "Plugin na Rockbox da mai ƙirƙira na yanar gizo suna yin jeri a sarƙe da kansu daga wannan fayil (attaccaplg.bpcr2), da dokoki iri ɗaya. Kwafa shi zuwa tushen na'urar kunnawa, ko buɗe shi a mai ƙirƙira na yanar gizo. Jerin haɗawa yana shiga cikinsa kamar yadda yake yanzu.",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "Plugin na Rockbox da mai ƙirƙira na yanar gizo suna yin jeri a sarƙe da kansu daga wannan fayil (attaccaplg.bpcr2, ko kowane suna da ke ƙarewa da .bpcr2: plugin ɗin yana ba ka damar zaɓa a cikinsu), da dokoki iri ɗaya. Kwafa shi zuwa tushen na'urar kunnawa, ko buɗe shi a mai ƙirƙira na yanar gizo. Kowane jerin haɗawa yana shiga cikinsa, don zaɓa daga can.",
+"The Wii's address (only if it is not found by itself)": "Adireshin Wii (sai idan ba a same shi da kansa ba)",
 "The accent colour from the playing track's cover": "Launin fifiko daga bangon waƙar da ke kunne",
 "The accent from the playing track's cover": "Launin fifiko daga bangon waƙar da ke kunne",
 "The background colour": "Launin bango",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "Waƙoƙi {0}: {1} da siffofin sauti, {2} da gefuna biyu.",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "{0} ba tare da shirunsu ba (an kawo daga waya): jerinsu ba sa tsallake shiru a gefuna. “Auna su” yana samun waɗannan kawai, yana riƙe sauran.",
 "{0}, part {1} of {2}": "{0}, sashe {1} cikin {2}",
-"… and {0} more": "… da ƙarin {0}"
+"… and {0} more": "… da ƙarin {0}",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "Yi wasan Attacca'em'up a Wii: kowace waƙa mataki ce, dodanninta bisa ga kiɗa",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "'Yan wasa biyu, kowanne da rimot na Wii (a cikin bindiga, idan kana da ita). Babu tsayawa: wasan yana tafiya tare da waƙar. Idan duka biyun suka faɗi, waƙar za ta sake farawa."
 }

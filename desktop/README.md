@@ -121,6 +121,19 @@ all those connected, without choosing anything.
 - **Right-click** on tracks (Music, Tracks, the queue, the lists made) and albums: play, play next,
   add to the queue, add to a list, favourite, a list from the track, a bridge from or to it, its
   information (tags, file, format, mood, family, BPM, energy, positivity, loudness) and its folder.
+- **Attacca TV** (Settings → Playback, prototype): a Wii with the Homebrew Channel running Attacca TV
+  (see `wii/`) shows what plays on the TV, in a scene that follows the song, as Attacca O'rama
+  (drawn here at the TV's size), as Attacca World in 3D (worked out here, drawn by the Wii) or as
+  Art-tacca (painted here for the TV, sent as a picture), or two or three side by side — a menu on
+  button 1 of the Wii Remote — and its remote controls the player
+  (play / pause, next / previous, volume, favourite). Only on the home network. On the Wii,
+  **Attacca'em'up** (`wii/emup`) makes a shooting game of the list for two: each song a level, its
+  monsters worked out here from the music; when both players fall, the song starts again. It is
+  played in the song's own Attacca World, through the traveller's eyes (the game itself played
+  here, the Wii showing it and aiming), each traveller with its own weapon, or in a street or a
+  crypt (button 2 on the Wii Remote). Or by
+  bases (− on a Wii Remote), at the players' pace: the song is held while a base holds out, and the
+  arrow shot once it is cleared chooses the next song of the queue (the next, a calmer, a livelier).
 - **On the system**: the keyboard's media keys (play/pause, next, previous, stop) work with the
   window in the background (Windows, Linux on X11, macOS); an icon in the system tray with the
   transport, the mini player and quitting, where the music can go on playing when the window is

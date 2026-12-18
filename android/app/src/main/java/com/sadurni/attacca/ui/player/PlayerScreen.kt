@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
+import com.sadurni.attacca.ui.art.meltEdges
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -1341,30 +1343,41 @@ private fun Progress(
             // (While it moves, the screen is asked to keep calm too, as with the views.)
             val calm = com.sadurni.attacca.ui.common.CalmScreenRate(covers = false)
             val stripShape = calm.fillMaxWidth().aspectRatio(if (wide) 6f else 3.6f).clip(com.sadurni.attacca.ui.theme.AttaccaShapes.small)
+            // Side by side, the parts reach a little into the next one and fade out there, as in the
+            // whole views: World under the others, the painting and O'rama melting into it.
+            val melt = 14.dp
+            @Composable
+            fun parts(content: @Composable androidx.compose.foundation.layout.BoxWithConstraintsScope.() -> Unit) =
+                androidx.compose.foundation.layout.BoxWithConstraints(stripShape) { content() }
+            fun Modifier.at(x: androidx.compose.ui.unit.Dp, width: androidx.compose.ui.unit.Dp) = this.offset(x = x).width(width).fillMaxHeight()
             when (uiSettings.stripView) {
                 "WORLD" -> com.sadurni.attacca.ui.world.WorldStrip(viewModel, stripShape, onOpenWorld)
-                "SPLIT" -> Row(stripShape) {
-                    com.sadurni.attacca.ui.world.WorldStrip(viewModel, Modifier.weight(1f).fillMaxHeight(), {
+                "SPLIT" -> parts {
+                    val half = maxWidth / 2
+                    com.sadurni.attacca.ui.world.WorldStrip(viewModel, Modifier.at(0.dp, half + melt), {
                         com.sadurni.attacca.ui.orama.OramaShared.split.value = true
                         onOpenWorld()
                         com.sadurni.attacca.ui.orama.OramaShared.split.value = true
                     })
-                    com.sadurni.attacca.ui.orama.OramaStrip(viewModel, Modifier.weight(1f).fillMaxHeight(), onOpenOrama)
+                    com.sadurni.attacca.ui.orama.OramaStrip(viewModel, Modifier.at(half - melt, half + melt).meltEdges(melt * 2, 0.dp), onOpenOrama)
                 }
                 // Art-tacca, alone or beside O'rama or Attacca World (a tap opens it so).
                 "ART" -> com.sadurni.attacca.ui.art.ArtStrip(viewModel, stripShape) { onOpenArt(null) }
-                "ART_ORAMA" -> Row(stripShape) {
-                    com.sadurni.attacca.ui.art.ArtStrip(viewModel, Modifier.weight(1f).fillMaxHeight()) { onOpenArt("ORAMA") }
-                    com.sadurni.attacca.ui.orama.OramaStrip(viewModel, Modifier.weight(1f).fillMaxHeight()) { onOpenArt("ORAMA") }
+                "ART_ORAMA" -> parts {
+                    val half = maxWidth / 2
+                    com.sadurni.attacca.ui.art.ArtStrip(viewModel, Modifier.at(0.dp, half + melt)) { onOpenArt("ORAMA") }
+                    com.sadurni.attacca.ui.orama.OramaStrip(viewModel, Modifier.at(half - melt, half + melt).meltEdges(melt * 2, 0.dp)) { onOpenArt("ORAMA") }
                 }
-                "ART_WORLD" -> Row(stripShape) {
-                    com.sadurni.attacca.ui.art.ArtStrip(viewModel, Modifier.weight(1f).fillMaxHeight()) { onOpenArt("WORLD") }
-                    com.sadurni.attacca.ui.world.WorldStrip(viewModel, Modifier.weight(1f).fillMaxHeight()) { onOpenArt("WORLD") }
+                "ART_WORLD" -> parts {
+                    val half = maxWidth / 2
+                    com.sadurni.attacca.ui.world.WorldStrip(viewModel, Modifier.at(half - melt, half + melt)) { onOpenArt("WORLD") }
+                    com.sadurni.attacca.ui.art.ArtStrip(viewModel, Modifier.at(0.dp, half + melt), com.sadurni.attacca.ui.art.Fade(right = melt * 2)) { onOpenArt("WORLD") }
                 }
-                "ART_ALL" -> Row(stripShape) {
-                    com.sadurni.attacca.ui.art.ArtStrip(viewModel, Modifier.weight(1f).fillMaxHeight()) { onOpenArt("BOTH") }
-                    com.sadurni.attacca.ui.world.WorldStrip(viewModel, Modifier.weight(1f).fillMaxHeight()) { onOpenArt("BOTH") }
-                    com.sadurni.attacca.ui.orama.OramaStrip(viewModel, Modifier.weight(1f).fillMaxHeight()) { onOpenArt("BOTH") }
+                "ART_ALL" -> parts {
+                    val third = maxWidth / 3
+                    com.sadurni.attacca.ui.world.WorldStrip(viewModel, Modifier.at(third - melt, third + melt * 2)) { onOpenArt("BOTH") }
+                    com.sadurni.attacca.ui.art.ArtStrip(viewModel, Modifier.at(0.dp, third + melt), com.sadurni.attacca.ui.art.Fade(right = melt * 2)) { onOpenArt("BOTH") }
+                    com.sadurni.attacca.ui.orama.OramaStrip(viewModel, Modifier.at(third * 2 - melt, third + melt).meltEdges(melt * 2, 0.dp)) { onOpenArt("BOTH") }
                 }
                 else -> com.sadurni.attacca.ui.orama.OramaStrip(viewModel, stripShape, onOpenOrama)
             }

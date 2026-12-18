@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Arată la televizor ce redă Attacca, printr-un Wii cu Attacca TV, într-o scenă care urmează piesa; telecomanda Wii controlează muzica.</string>
+    <string name="show_on_tv">Arată la televizor</string>
+    <string name="attacca_connected">Attacca: conectat</string>
+    <string name="attacca_missing">Attacca: negăsit (trebuie să fie instalat; redă ceva în el)</string>
+    <string name="tv_found">Televizor: găsit la %1$s</string>
+    <string name="tv_looking">Televizor: îl caut în rețeaua de acasă…</string>
+    <string name="now_playing">Se redă: %1$s</string>
+    <string name="address">Adresa Wii-ului (doar dacă nu e găsit singur)</string>
+    <string name="on_the_wii">Pe Wii: deschide Attacca TV din Homebrew Channel, în aceeași rețea de acasă. Își arată adresa cât așteaptă.</string>
+    <string name="privacy">Attacca însuși nu are acces la internet. Această mică aplicație este singura parte cu acces la rețea și vorbește doar cu rețeaua ta de acasă: trimite doar la adrese private (192.168…, 10…, 172.16–31…) și le ascultă doar pe ele.</string>
+    <string name="channel_name">Legătura cu televizorul</string>
+    <string name="notification_text">Se arată la televizor ce redă Attacca</string>
+    <string name="stop">Oprește</string>
+    <string name="game">Joacă Attacca\'em\'up pe Wii</string>
+    <string name="game_hint">Jocul de împușcat pentru doi: fiecare melodie un nivel, în propria Attacca World sau pe o stradă, monștrii după muzică. + pe Wii Remote îl pune pe pauză cu muzica; când cad ambii jucători, melodia reîncepe.</string>
+</resources>

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
@@ -39,6 +40,7 @@ fun RoadLine() {
     val live by road.live.collectAsStateWithLifecycle()
     val now = live ?: return
     var choosing by remember { mutableStateOf(false) }
+    var music by remember { mutableStateOf(false) }
     val colors = LocalAttaccaColors.current
     Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -66,7 +68,40 @@ fun RoadLine() {
                         },
                     )
                 }
+                // Whether Art-tacca draws the route at the end (a road list keeps it for the next times).
+                androidx.compose.material3.HorizontalDivider()
+                // The moods and families the drive keeps to (from the next song on).
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.more_lists_narrow) + "…") },
+                    onClick = { choosing = false; music = true },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.road_keep_route)) },
+                    trailingIcon = { androidx.compose.material3.Checkbox(checked = now.keepRoute, onCheckedChange = null) },
+                    onClick = { road.keepRoute = !now.keepRoute },
+                )
             }
+        }
+        if (music) {
+            var choices by remember {
+                mutableStateOf(com.sadurni.attacca.settings.ListChoices(moods = road.moods, strictMoods = road.strictMoods, families = road.families))
+            }
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { music = false },
+                title = { Text(stringResource(R.string.more_lists_narrow)) },
+                text = {
+                    androidx.compose.foundation.layout.Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+                        com.sadurni.attacca.ui.chain.MusicToInclude(choices, folded = false) { choices = it }
+                        com.sadurni.attacca.ui.settings.Hint(stringResource(R.string.road_music_hint))
+                    }
+                },
+                confirmButton = {
+                    androidx.compose.material3.TextButton({
+                        road.setMusic(choices.moods, choices.strictMoods, choices.families)
+                        music = false
+                    }) { Text(stringResource(R.string.ok)) }
+                },
+            )
         }
         Text(
             stringResource(R.string.road_end),

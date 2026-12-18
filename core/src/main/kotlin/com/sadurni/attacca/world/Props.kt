@@ -660,6 +660,41 @@ object Props {
         b.rig()
     }
 
+    /**
+     * The glint on the peak pyramid's tip: a flat star facing +z (turned to the camera where it is
+     * drawn), four long rays and four short ones round a bright middle, both sides showing.
+     */
+    val peakSpark: Rig by lazy {
+        val b = RigBuilder()
+        b.bone(-1, 0f, 0f, 0f) {
+            val core = glow(0xFFFFFBE8.toInt())
+            val rayC = glow(0xFFFFE9A8.toInt())
+            fun twoSided(ax: Float, ay: Float, bx: Float, by: Float, cx: Float, cy: Float, c: Int) {
+                tri(ax, ay, 0f, bx, by, 0f, cx, cy, 0f, c)
+                tri(ax, ay, 0f, cx, cy, 0f, bx, by, 0f, c)
+            }
+            // A ray: a thin diamond from the middle out to [len] at angle [a].
+            fun ray(a: Float, len: Float, wide: Float, c: Int) {
+                val dx = kotlin.math.cos(a)
+                val dy = kotlin.math.sin(a)
+                val px = -dy * wide
+                val py = dx * wide
+                val mx = dx * len * 0.18f
+                val my = dy * len * 0.18f
+                twoSided(0f, 0f, mx + px, my + py, dx * len, dy * len, c)
+                twoSided(0f, 0f, dx * len, dy * len, mx - px, my - py, c)
+            }
+            for (k in 0 until 4) ray(k * Math.PI.toFloat() / 2f, 1f, 0.07f, rayC)
+            for (k in 0 until 4) ray(Math.PI.toFloat() / 4f + k * Math.PI.toFloat() / 2f, 0.45f, 0.05f, rayC)
+            for (k in 0 until 8) {
+                val a0 = k * Math.PI.toFloat() / 4f
+                val a1 = (k + 1) * Math.PI.toFloat() / 4f
+                twoSided(0f, 0f, kotlin.math.cos(a0) * 0.12f, kotlin.math.sin(a0) * 0.12f, kotlin.math.cos(a1) * 0.12f, kotlin.math.sin(a1) * 0.12f, core)
+            }
+        }
+        b.rig()
+    }
+
     /** Copies [m] into [out] turned [yaw], scaled [s] and moved to (x, y, z) (for the places' parts). */
     internal fun bakeMesh(m: Mesh, x: Float, y: Float, z: Float, yaw: Float, s: Float, out: FloatList) = bake(m, x, y, z, yaw, s, out)
 

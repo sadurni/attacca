@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Attacca (ɣef tiliɣri) d Attacca Desktop ktalen aẓawan s yiwet n tarrayt, ihi tagrumma tesra taktalt yiwet n tikkelt kan: sifeḍ tamkarḍit anda tettwaktal syen kter-itt ɣer tama nniḍen (Attacca: Iɣewwaṛen → Aḥraz). Tizlatin ttwamṣadant s ubrid-nsent deg ukaram n uẓawan d teɣzi-nsent; ayen nniḍen yettwaktal deg usnirem i d-iteddun.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Attacca Desktop yeḥrez-itt yakan. Yettwasekles d cover.jpg deg ukaram n walbum (yeṭṭef adeg n tugna yellan din), tiliɣri d yimeɣriyen nniḍen ttwalin-tt daɣen.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Attacca Desktop yeḥrez-itt yakan. Yettwasekles d cover.jpg deg ukaram n walbum, tiliɣri d yimeɣriyen nniḍen ttwalin-tt daɣen.",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Attacca TV iteddu ɣef Wii seg Homebrew Channel, deg yiwen n uẓeṭṭa n wexxam; yesskan tansa-s ɣef ugdil. Ulac ayen ara yeffɣen seg uẓeṭṭa-k.",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "Attacca yessuddus-itt iman-is: taɣlaft d tebdart ɣer uzelmaḍ, ayen nniḍen ɣer uyeffus.",
 "Attack": "Asenṭeḍ",
 "Automatic": "Awurman",
@@ -644,6 +645,7 @@
 "Show O'rama here": "Sken O'rama da",
 "Show the waveform here": "Sken talɣa n tmewjt da",
 "Show the window": "Sken asfaylu",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "Sken ayen yettɛeddin deg tiliẓri s Wii (Attacca TV), s tilikumand-is ara yessenkaren ameɣri",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "Ttwaseknent ɣer uyeffus, ttwaḥerzent deg Tibdarin yettwaḥerzen; Sekles yettaru-tent daɣen deg ukaram nnig-a, i yimeɣriyen nniḍen.",
 "Shuffle": "Asemlili",
 "Side by side": "Yiwen ɣer tama n wayeḍ",
@@ -705,6 +707,7 @@
 "The Great Wall": "Aɣrib Ameqqran n Ccin",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "Asiɣzef Rockbox d umsirew web snulfuyen-d tibdarin yettwasedduyen iman-nsen seg ufaylu-a (attaccaplg.bpcr2), s yilugan-nni. Nɣel-it ɣer uẓar n umeɣri, neɣ ldi-t deg umsirew web. Tabdart n usekcem tettekcam deg-s akken tella tura.",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "Asiɣzef Rockbox d umsirew web snulfuyen-d tibdarin yettwasedduyen iman-nsen seg ufaylu-a (attaccaplg.bpcr2, neɣ yal isem yekfan s .bpcr2: asiɣzef yeǧǧa-k ad tferneḍ gar-asen), s yilugan-nni. Nɣel-it ɣer uẓar n umeɣri, neɣ ldi-t deg umsirew web. Yal tabdart n usekcem tettekcam deg-s, akken ad tettwafren din.",
+"The Wii's address (only if it is not found by itself)": "Tansa n Wii (ala ma ur tettwaf ara i yiman-is)",
 "The accent colour from the playing track's cover": "Ini agejdan seg teɣlaft n tezlit itteddun",
 "The accent from the playing track's cover": "Ini agejdan seg teɣlaft n tezlit itteddun",
 "The background colour": "Ini n ugilal",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "{0} n tezlatin: {1} s tulmisin n yimesli, {2} s snat n tiṭṭfin.",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "{0} war tisusmiwin-nsent (ttwawint-d seg tiliɣri): tibdarin-nsent ur ttɛeddayent ara tasusmi deg yiran. “Ktal-itent” yettaf kan tigi, yeḥrez tiyiḍ.",
 "{0}, part {1} of {2}": "{0}, aḥric {1} seg {2}",
-"… and {0} more": "… d {0} nniḍen"
+"… and {0} more": "… d {0} nniḍen",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "Urar Attacca'em'up ɣef Wii: yal tizlit d aswir, iwaɣzen-is akken tella tmuzikt",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "Sin yimuraren, yal yiwen s tilikumand n Wii (deg ubaṛud, ma tesɛiḍ). Ulac asteɛfu: urar iteddu akked tezlit. Mi ara ɣlin i sin, tizlit ad tebdu tikkelt-nniḍen."
 }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Attacca\'nın çaldığını, Attacca TV çalışan bir Wii aracılığıyla, şarkıyı izleyen bir sahnede televizyonda gösterir; Wii Remote müziği yönetir.</string>
+    <string name="show_on_tv">Televizyonda göster</string>
+    <string name="attacca_connected">Attacca: bağlı</string>
+    <string name="attacca_missing">Attacca: bulunamadı (yüklü olmalı; içinde bir şey çalın)</string>
+    <string name="tv_found">Televizyon: %1$s adresinde bulundu</string>
+    <string name="tv_looking">Televizyon: ev ağınızda aranıyor…</string>
+    <string name="now_playing">Çalıyor: %1$s</string>
+    <string name="address">Wii\'nin adresi (yalnızca kendiliğinden bulunamazsa)</string>
+    <string name="on_the_wii">Wii\'de: aynı ev ağında, Homebrew Channel\'dan Attacca TV\'yi açın. Beklerken adresini gösterir.</string>
+    <string name="privacy">Attacca\'nın kendisinin internet erişimi yoktur. Ağ erişimi olan tek parça bu küçük uygulamadır ve yalnızca ev ağınızla konuşur: yalnızca özel adreslere (192.168…, 10…, 172.16–31…) gönderir ve yalnızca onları dinler.</string>
+    <string name="channel_name">Televizyon bağlantısı</string>
+    <string name="notification_text">Attacca\'nın çaldığı televizyonda gösteriliyor</string>
+    <string name="stop">Durdur</string>
+    <string name="game">Wii\'de Attacca\'em\'up oyna</string>
+    <string name="game_hint">İki kişilik nişancı oyunu: her şarkı bir bölüm, kendi Attacca World\'ünde ya da bir sokakta, canavarlar müziğe göre. Wii Remote\'taki + müzikle birlikte duraklatır; iki oyuncu da düşünce şarkı baştan başlar.</string>
+</resources>

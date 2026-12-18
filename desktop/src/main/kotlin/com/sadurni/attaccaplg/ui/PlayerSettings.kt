@@ -70,6 +70,39 @@ fun PlaybackSection(state: AppState) {
             })
             Text("  " + tr("The keyboard's media keys control the player, also with the window in the background", "Las teclas multimedia del teclado manejan el reproductor, también con la ventana detrás"))
         }
+        // Attacca TV: what plays shown on a Wii, its remote as the player's.
+        var tvLink by remember { mutableStateOf(state.prefs["tv_link"] == "true") }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Switch(tvLink, { on ->
+                tvLink = on
+                state.prefs["tv_link"] = on.toString()
+                if (on) startTvLink(state) else TvLink.stop()
+            })
+            Text("  " + tr("Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player", "Mostrar lo que suena en la tele con una Wii (Attacca TV), con su mando para manejar el reproductor"))
+        }
+        if (tvLink) {
+            var tvAddress by remember { mutableStateOf(state.prefs["tv_address"].orEmpty()) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.OutlinedTextField(
+                    tvAddress, { v -> tvAddress = v.trim(); state.prefs["tv_address"] = v.trim() },
+                    label = { Text(tr("The Wii's address (only if it is not found by itself)", "Dirección de la Wii (solo si no se encuentra sola)")) },
+                    singleLine = true, modifier = Modifier.width(420.dp),
+                )
+            }
+            Hint(tr(
+                "Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.",
+                "Attacca TV se abre en la Wii desde el Homebrew Channel, en la misma red de casa; muestra su dirección en la pantalla. Nada sale de tu red.",
+            ))
+            var tvGame by remember { mutableStateOf(state.prefs["tv_game"] != "false") }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(tvGame, { on -> tvGame = on; state.prefs["tv_game"] = on.toString() })
+                Text("  " + tr("Play Attacca'em'up on the Wii: each song a level, its monsters from the music", "Jugar a Attacca'em'up en la Wii: cada canción un nivel, sus monstruos según la música"))
+            }
+            if (tvGame) Hint(tr(
+                "Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.",
+                "Dos jugadores, un mando de Wii cada uno (en una pistola, si tienes). No hay pausa: el juego va con la canción. Cuando caen los dos, la canción vuelve a empezar.",
+            ))
+        }
         var perOutput by remember { mutableStateOf(state.prefs["device_lists"] != "false") }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Switch(perOutput, { on -> perOutput = on; state.prefs["device_lists"] = on.toString() })

@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Attacca (no teléfono) e Attacca Desktop miden a música igual, así que unha colección só cómpre medila unha vez: exporta a biblioteca onde se mediu e impórtaa no outro lado (Attacca: Axustes → Copia de seguranza). As pistas emparéllanse pola súa ruta dentro do cartafol de música e o seu tamaño; o resto mídeo o seguinte escaneo.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Attacca Desktop xa a garda. Gardada como cover.jpg no cartafol do álbum (ocupa o lugar da imaxe que hai alí), o teléfono e outros reprodutores tamén a ven.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Attacca Desktop xa a garda. Gardada como cover.jpg no cartafol do álbum, o teléfono e outros reprodutores tamén a ven.",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Attacca TV funciona na Wii desde o Homebrew Channel, na mesma rede da casa; amosa o seu enderezo na pantalla. Nada sae da túa rede.",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "Attacca dispóna soa: a portada e a lista á esquerda, o resto á dereita.",
 "Attack": "Ataque",
 "Automatic": "Automáticas",
@@ -644,6 +645,7 @@
 "Show O'rama here": "Amosar aquí O'rama",
 "Show the waveform here": "Amosar aquí a forma de onda",
 "Show the window": "Amosar a xanela",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "Amosar o que soa na tele cunha Wii (Attacca TV), co seu mando controlando o reprodutor",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "Vense á dereita e gárdanse en Listas gardadas; Gardar escríbeas ademais no cartafol de arriba, para outros reprodutores.",
 "Shuffle": "Aleatorio",
 "Side by side": "Unha ao lado doutra",
@@ -705,6 +707,7 @@
 "The Great Wall": "Gran Muralla",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "O complemento de Rockbox e o xerador web fan listas encadeadas pola súa conta a partir deste ficheiro (attaccaplg.bpcr2), coas mesmas regras. Cópiao á raíz do reprodutor, ou ábreo no xerador web. A lista de inclusión vai dentro tal como está agora.",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "O complemento de Rockbox e o xerador web fan listas encadeadas pola súa conta a partir deste ficheiro (attaccaplg.bpcr2, ou calquera nome que remate en .bpcr2: o complemento deixa escoller entre eles), coas mesmas regras. Cópiao á raíz do reprodutor, ou ábreo no xerador web. Todas as listas de inclusión van dentro, para escoller desde alí.",
+"The Wii's address (only if it is not found by itself)": "O enderezo da Wii (só se non se atopa soa)",
 "The accent colour from the playing track's cover": "A cor de realce da portada da pista que soa",
 "The accent from the playing track's cover": "A cor de realce da portada da pista que soa",
 "The background colour": "A cor de fondo",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "{0} pistas: {1} con trazos do son, {2} cos dous bordos.",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "{0} sen os seus silencios (traídas do teléfono): as súas listas non saltan o silencio dos extremos. «Medilas» busca só iso e conserva o demais.",
 "{0}, part {1} of {2}": "{0}, parte {1} de {2}",
-"… and {0} more": "… e {0} máis"
+"… and {0} more": "… e {0} máis",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "Xogar a Attacca'em'up na Wii: cada canción un nivel, os seus monstros segundo a música",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "Dous xogadores, un mando de Wii cada un (nunha pistola, se tes). Non hai pausa: o xogo vai coa canción. Cando caen os dous, a canción volve comezar."
 }

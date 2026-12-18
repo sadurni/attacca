@@ -103,6 +103,13 @@ object FestiveState {
         refresh()
     }
 
+    /** The festive theme chosen by hand (from the gallery): the festive look on for these days, with its touches in the views. */
+    fun turnOn() {
+        val p = _period.value ?: return
+        prefs.edit().putBoolean("on_${p.key}", true).remove("off_${p.key}").apply()
+        refresh()
+    }
+
     /** A theme was chosen by hand: during festive days the festive one goes, and never comes on by itself again. */
     fun themeChangedByHand() {
         val p = _period.value ?: return

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Bölüm tamam: %1$s</string>
+    <string name="level_figures">Canavarlar: %1$d   İsabet: %%%2$d</string>
+    <string name="level_score">Puan: %1$d</string>
+    <string name="place_crypt">Mahzen</string>
+    <string name="place_street">Gece sokak</string>
+    <string name="new_year">Mutlu yıllar!</string>
+    <string name="boss">PATRON!</string>
+    <string name="boss_down">PATRON DÜŞTÜ!</string>
+    <string name="lives_plus">+2 can</string>
+    <string name="reload">DOLDUR!</string>
+    <string name="fell">Düştün!</string>
+    <string name="again_soon">Şarkı yeniden başlıyor…</string>
+    <string name="paused">Attacca\'da duraklatıldı</string>
+    <string name="again">Yine!</string>
+    <string name="wait_attacca">Bu telefonda Attacca aranıyor…</string>
+    <string name="wait_attacca_more">Attacca yüklü ve güncel olmalı.</string>
+    <string name="wait_play">Attacca\'da bir liste seç ve çal:</string>
+    <string name="wait_play_more">her şarkı bir bölüm, canavarları müzikten gelir.</string>
+    <string name="plays">Attacca çalıyor:</string>
+    <string name="level_waits">Bölümü geliyor…</string>
+    <string name="how_to">Ateş etmek için dokun. Silah boşken ya da iki parmakla dokunarak doldur.</string>
+    <string name="mode_song">Oyun: şarkı şarkı</string>
+    <string name="mode_bases">Oyun: üs üs</string>
+    <string name="base_cleared">Üs temizlendi!</string>
+    <string name="pick_way">Bir oku vur: her yol başka bir şarkı çalar</string>
+    <string name="base_line">Üs %1$d · %2$d kaldı</string>
+    <string name="way_calmer">Daha sakin</string>
+    <string name="way_onward">İleri</string>
+    <string name="way_fiercer">Daha hareketli</string>
+    <string name="bases_how">Üs üs: her üssü temizle, sonra bir oku vur; her yol listeden başka bir şarkı çalar.</string>
+    <string name="life_plus">+1 can</string>
+    <string name="play_on">Devam etmek için dokun</string>
+    <string name="how_more">Şarjör doldurmak için telefonu da sallayabilirsin. Sandıklara, varillere, pencerelere ve lambalara ateş et: bazılarında sürpriz var.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Sokak</string>
+    <string name="world_how">Ateş etmek için üstüne geleni dokun. İki parmak ya da sallama: doldur.</string>
+    <string name="world_coming">Attacca World geliyor…</string>
+    <string name="way_on">Başka bir şarkıya</string>
+    <string name="hold_on">Dayan!</string>
+    <string name="hold_back">Üs dayanıyor: şarkı geri dönüyor</string>
+</resources>

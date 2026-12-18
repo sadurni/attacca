@@ -146,6 +146,9 @@ plays them so one song flows into the next.
   plays silent: a short jump instead of noise; the encoder's information frame made to match),
   the original kept beside it as `.bk` (not taken for music; a later repair starts again from it)
   or deleted, as chosen. A track repaired while it plays is read again from where it was.
+  Repaired tracks stay marked ✚ (they play without noise, but may jump where sound was left out;
+  those repaired before are found by their `.bk` copy), Settings → Library lists them, and they
+  can be left out of the lists Attacca makes too.
 - **Other sounds**: a notification or another app sounding briefly lowers the volume, pauses the
   music or is ignored, as chosen; after a call the music can come back by itself.
 - **Track information** screen: pictures first, then file, audio format (codec, bit rate, sample
@@ -318,8 +321,9 @@ plays them so one song flows into the next.
 - **Lists made are kept** (optional, Settings → Chaining): lists made from a track (quick and
   random ones too) and generated lists are saved among your lists as soon as they play. While a
   list is being made the buttons that make lists wait, and a second quick list from the playing
-  list's own track is not made again. Quick and random lists can leave out the tracks played in
-  the last days (Settings → Chaining).
+  list's own track is not made again. The lists Attacca makes (quick and random lists, the other
+  lists, On the road and a list going on by itself) can leave out the tracks played in the last
+  days (Settings → Chaining; they come back only when too few are left).
 - **Shuffle by album**: albums in random order, each album's tracks in order — gathered from
   wherever they are in the list. Every album is kept, and the albums of each artist are spread
   evenly over the whole list (as far apart as the list allows, with no pile of leftovers at the
@@ -410,7 +414,8 @@ plays them so one song flows into the next.
   chosen (on foot or by bike the way has its own states: strolling, walking, a brisk pace; easy
   pedalling, cycling, fast; uphill, downhill). The list is one of your lists from the start, kept with its choices and growing as it
   goes: rename it (one for walking, another for the car…) and play it again, from Lists, the recent
-  lists or a device, and the drive goes on adding to it. **For a route (GPX)** makes the whole list before setting off, from a route
+  lists or a device, and the drive goes on adding to it. On the way the weather's menu also changes
+  the music to include and whether the route is drawn, kept with the list. **For a route (GPX)** makes the whole list before setting off, from a route
   planned in any route planner or a trip recorded, on foot, by bike or by car (a recorded trip
   shows which by its speed; a planned one is timed for it), the list filling the route's time.
 - **A route followed live**: For a route (GPX) → Follow it live with the GPS makes the list as you
@@ -420,7 +425,8 @@ plays them so one song flows into the next.
   On the road, a route, a picture or a text made of whole albums from one of your lists, each in its
   order, artists apart counted in albums.
 - **Music to include** (Other lists): moods and sound families every list there keeps to, On the
-  road and the lists from a picture, a text or a route too.
+  road and the lists from a picture, a text or a route too. A song counts for a mood that is its
+  main one or its second one, or, when so chosen, only its main one.
 - **Open with Attacca**: a picture, a text file or a GPX route opened or shared from another app
   opens the dialog that makes a list from it.
 - **Lists from a text** (Other lists → From a text, or share a text with Attacca): the mood of a
@@ -854,6 +860,82 @@ and the error itself when the app fails. `Music/Attacca/attacca-transitions.txt`
 change of track went, with the time: the track that ended, how it blended into the next one (shape
 and length), whether its end was ready and how well it lined up with what had played, and any
 dropout — so a fault heard at a given moment can be found.
+
+### Attacca TV (prototype)
+
+A separate small app, `tv/` in this Gradle project (`./gradlew :tv:assembleRelease`): it shows what
+Attacca plays on a TV through Attacca TV for the Wii (`../wii`), and the Wii Remote controls the
+music. Attacca itself keeps no network access: the small app reads what plays from Attacca's media
+session on the phone (Attacca adds the track's energy, positivity, tempo, mood and favourite to the
+session's extras only while it is connected) and is the only part with network access, sending
+only to private home network addresses and listening only to them.
+
+When the Wii shows Attacca O'rama (button 1), it asks for it; the small app passes the ask on to
+Attacca (a custom command of the session), which draws a landscape of its own for the TV, at its
+size and with the sound it plays (`playback/TvOrama.kt`, whatever the phone shows meanwhile), and
+hands each frame back as the shapes to paint (core `tv/TvDraw.kt`); the small app sends them on to
+that Wii alone, about 25 a second, until it stops asking. For Attacca World the Wii connects to the
+small app (TCP 4792); Attacca is told, works the world out (`playback/TvWorldSource.kt`, core
+`tv/TvWorld.kt`) and hands back the land and figures once and each frame's camera and places,
+which the small app passes on (letting frames go, never the land, when the network is slow).
+When the Wii shows Art-tacca (alone or beside the others, chosen in its menu), it says so over the
+same connection; Attacca paints one of its own for the TV off screen (`ui/art/TvArtPainter.kt`, a
+GL surface of the picture's size) and hands back the squares that changed, ten times a second (core
+`tv/TvArt.kt`).
+
+For **Attacca'em'up** (`../wii/emup`, the shooting game) the Wii says so over the same connection;
+Attacca works each song's level out from its sound (core `tv/TvGame.kt`) and hands it back once,
+and when both players fall the small app is asked to start the song again ("Play Attacca'em'up on
+the Wii" in the small app, on by default).
+
+Played by bases, the game also says which way on was chosen and when a song must be held: each
+level carries up to three ways on (songs coming in the list: the next, the calmest and the liveliest
+of the next eight when clearly calmer or livelier, from their looks), and the game sends "go" (that
+song next, now: it is moved up behind the playing one and skipped to, blending) or "hold" (back to a
+moment of the song, behind a short dip, `FadingPlayer.fadedSeek`). Attacca takes them as the custom
+command `TV_GAME` (`do`, `number`) from the small app or from the game app below.
+
+In **Attacca World** (the game's first way, the Wii asking for "WH"), Attacca plays the game itself
+(core `tv/TvHunt.kt`) on the World it works out for the TV, seen through the traveller's eyes: it
+places World's creatures from the song's plan (behind trees and houses, in the water, in the sky, on
+bridges), draws each traveller's weapon at the bottom of the picture, and adds a HUNT message to each
+frame (the players, the boss, what happened). The game's shots, aim and reloads come back as lines
+`ATVH …`, through the small app as the custom command `TV_HUNT` (`line`); a shot carries the moment
+of the picture it was fired at, and counts for what was there then.
+
+### Attacca'em'up for the phone (prototype)
+
+Another small app, `emup/` in this Gradle project (`./gradlew :emup:assembleRelease`): the shooting
+game of `../wii/emup` on the phone's own screen, for one player, while Attacca plays. It has no
+network access: it connects to Attacca's media session as the Attacca TV app does, asks every second
+for the levels (the same custom command, what "G"), and gets each song's level back as the World's
+messages (`TV_WORLD_DATA`: a deflated GAME message from core `tv/TvGame.kt`). It follows the song by
+the session's position, and when its five lives are gone it seeks the song to its start. Attacca
+accepts it like the Attacca TV app (`PlaybackService.EMUP_PACKAGE`).
+
+It is a port of the Wii game to Kotlin with OpenGL ES 2 (no native code): `G.kt` draws (2D in a
+layout 480 high, 3D with textures, a sun and up to seven point lights, haze; words made into
+textures of their own, so every language's script shows), `Tex.kt` makes the textures, `Scene.kt`
+the street or crypt, `Monsters.kt` the monsters, their pieces and the marks on the scenery, `Game.kt`
+the play, `Sound.kt` its sounds (made at the start, mixed into one stream that never asks for the
+sound to itself, so the music goes on), `Link.kt` the link with Attacca. A tap shoots; a tap with the
+gun empty, a second finger on the screen, or a shake of the phone (the accelerometer), reloads. The
+pause button (top right) pauses Attacca's music through the session, and the game with it. The way
+turns and passes crossings: the pieces are made straight and bent as they are drawn (`G.bendFn`, the
+way's course from `Scene.makeWay`), and a tap is turned back into the way's own coordinates. Crates
+and barrels (some with a surprise), lit windows and lamps break when shot.
+
+The button at the top right switches to playing **by bases** (kept): the player stays at a base until
+its monsters are down, then shoots one of the arrows, the ways on; each is a song coming in Attacca's
+list, and the one shot plays next (`Link.go`); while a base holds out near its song's end, Attacca is
+asked to go back to a like moment of it, sixteen beats at a time (`Link.hold`). On a debug build,
+`--ez autoplay true` in the start intent makes the game play itself (a test).
+
+It plays first **in Attacca World** (`WorldView.kt`, World drawn with OpenGL ES 2 as the Wii draws
+it, and `Hunt.kt`, the game over it): it asks for "WH", Attacca plays the game on its own World and
+sends it with each picture; a tap is a shot, sent back as `TV_HUNT` with the picture's moment. The
+"Street" button goes back to the street and the crypt (kept), the "World" button on the street's
+waiting screen comes back.
 
 ## Project structure
 

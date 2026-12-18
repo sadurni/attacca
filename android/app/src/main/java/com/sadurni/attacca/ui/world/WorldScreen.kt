@@ -383,7 +383,8 @@ internal fun rememberWorldFeed(viewModel: PlayerViewModel): WorldFeed {
         // All of the song at once for the renderer (it reads them together).
         synchronized(feed) {
             feed.wave = wave
-            feed.peakMs = if (id != null && wave != null) Diorama.Song(id, look ?: Diorama.NEUTRAL, wave).peakMs else -1.0
+            // (In the file's own time, as the land's timeline: the peak is found from the song's start.)
+            feed.peakMs = if (id != null && wave != null) Diorama.Song(id, look ?: Diorama.NEUTRAL, wave).peakMs.let { if (it >= 0) it + wave.startMs else it } else -1.0
             feed.look = newLook
             feed.sectioned = chosen == null
             feed.originMs = newOrigin
@@ -396,7 +397,9 @@ internal fun rememberWorldFeed(viewModel: PlayerViewModel): WorldFeed {
         // (The place and the song it belongs to: the player may give the next song's place a
         // moment before the song shown changes.)
         feed.positionFor = positionItem
-        feed.positionMs = position
+        // (The player counts from where the song starts sounding; the land from the file's start:
+        // a song come in part way through, as a blend can take it, would leave the land behind.)
+        feed.positionMs = now.clipStartMs + position
         feed.positionAtNs = System.nanoTime()
         feed.playing = now.isPlaying
     }

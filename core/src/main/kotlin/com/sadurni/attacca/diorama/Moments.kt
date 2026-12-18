@@ -221,17 +221,22 @@ private inline fun Scene.landmarks(each: (Landmark, Int, Float, Float) -> Unit) 
 
 internal val Scene.travellerSize get() = min(h * 0.11f, w * 0.12f)
 
-/** The places' parts behind the traveller. */
-internal fun Scene.landmarksBack() = landmarks { kind, i, a, b ->
-    when (kind) {
-        Landmark.BRIDGE -> bridge(a, b)
-        Landmark.TUNNEL -> tunnelInside(a, b)
-        Landmark.STATION -> station(a, b)
-        Landmark.WHEEL -> bigWheel((a + b) / 2f)
-        Landmark.SCREEN -> bigScreen((a + b) / 2f)
-        Landmark.VILLAGE -> if (crossesVillage(i)) village(a, b, i, row = -1)
-        else -> {}
+/**
+ * The places' parts behind the traveller. A tunnel's dark goes last: a station's track and train,
+ * running on past the platform, pass behind its hill, not through it.
+ */
+internal fun Scene.landmarksBack() {
+    landmarks { kind, i, a, b ->
+        when (kind) {
+            Landmark.BRIDGE -> bridge(a, b)
+            Landmark.STATION -> station(a, b)
+            Landmark.WHEEL -> bigWheel((a + b) / 2f)
+            Landmark.SCREEN -> bigScreen((a + b) / 2f)
+            Landmark.VILLAGE -> if (crossesVillage(i)) village(a, b, i, row = -1)
+            else -> {}
+        }
     }
+    landmarks { kind, _, a, b -> if (kind == Landmark.TUNNEL) tunnelInside(a, b) }
 }
 
 /**
@@ -960,15 +965,98 @@ internal fun Scene.finish() {
         val sx = xAt(len - 7000.0, 1f)
         if (sx > -w * 0.3f && sx < w * 1.3f) {
             val g = nearY(sx)
-            val wood = Colors.mix(0xFF8A6440.toInt(), p.near, 0.2f)
             val boardW = s * 2.8f
             val boardH = s * 0.6f
-            val top = g - s * 1.8f
-            out.line(wood, s * 0.08f, sx, g, sx, top + boardH)
+            val world = lane.look.world
+            val bob = sin(now / 700.0).toFloat() * s * 0.03f
+            // What the sign stands on: a post on the ground, a street sign in the cities, a buoy
+            // on the sea (held over the floor by a chain under it), a small raft on the river, a
+            // glowing panel floating in space.
+            val wood = when (world) {
+                World.CITY, World.NEON, World.SPACE -> Colors.mix(0xFF2E3138.toInt(), p.near, 0.15f)
+                World.ICE, World.REEF -> 0xFFD8D2C4.toInt()
+                else -> Colors.mix(0xFF8A6440.toInt(), p.near, 0.2f)
+            }
+            val top = when (world) {
+                World.SPACE -> {
+                    val y = g - s * 2.1f + sin(now / 900.0).toFloat() * s * 0.06f
+                    val glowC = 0xFF8AE6FF.toInt()
+                    val orbY = y + boardH + s * 0.42f
+                    out.circle(Colors.alpha(glowC, 0.18f), sx, orbY, s * 0.34f)
+                    out.circle(Colors.alpha(glowC, 0.35f), sx, orbY, s * 0.2f)
+                    out.circle(0xFFE6FBFF.toInt(), sx, orbY, s * 0.1f)
+                    out.line(glowC, s * 0.03f, sx, orbY - s * 0.1f, sx, y + boardH)
+                    y
+                }
+                World.CITY, World.NEON -> {
+                    val y = g - s * 1.8f
+                    val metal = 0xFF8C9098.toInt()
+                    for (px in floatArrayOf(sx - boardW * 0.33f, sx + boardW * 0.33f)) out.line(metal, s * 0.05f, px, g, px, y + boardH)
+                    // The lamp over it.
+                    out.rect(wood, sx - boardW * 0.42f, y - s * 0.1f, sx + boardW * 0.42f, y - s * 0.04f)
+                    out.rect(if (world == World.NEON) 0xFFFF5AD8.toInt() else 0xFFFFF4D8.toInt(), sx - boardW * 0.38f, y - s * 0.04f, sx + boardW * 0.38f, y - s * 0.015f)
+                    y
+                }
+                World.ICE, World.REEF -> {
+                    // The buoy: on the sea's swell, or under the sea a little over the floor.
+                    val water = if (world == World.ICE) seaY(sx) + s * 0.05f else g - s * 1.1f + bob
+                    if (world == World.REEF) out.line(0xFF34383E.toInt(), s * 0.025f, sx, water, sx, g)
+                    val bw = s * 0.42f
+                    val red = 0xFFD83A2E.toInt()
+                    out.polygon(red)
+                    for (k in 0..8) {
+                        val a = PI * k / 8
+                        out.point(sx - cos(a).toFloat() * bw, water - sin(a).toFloat() * bw * 0.85f)
+                    }
+                    if (world == World.REEF) for (k in 1..7) {
+                        val a = PI * k / 8
+                        out.point(sx + cos(a).toFloat() * bw, water + sin(a).toFloat() * bw * 0.6f)
+                    }
+                    out.line(0xFFF2F0EA.toInt(), s * 0.06f, sx - bw * 0.9f, water - bw * 0.35f, sx + bw * 0.9f, water - bw * 0.35f)
+                    val y = water - bw * 0.8f - s * 0.55f - boardH
+                    val cage = 0xFF34383E.toInt()
+                    out.line(cage, s * 0.03f, sx - bw * 0.5f, water - bw * 0.7f, sx - bw * 0.2f, y + boardH)
+                    out.line(cage, s * 0.03f, sx + bw * 0.5f, water - bw * 0.7f, sx + bw * 0.2f, y + boardH)
+                    out.line(cage, s * 0.03f, sx, y, sx, y - s * 0.18f)
+                    out.circle(Colors.alpha(0xFFFFD86A.toInt(), 0.3f), sx, y - s * 0.24f, s * 0.12f)
+                    out.circle(0xFFFFE29A.toInt(), sx, y - s * 0.24f, s * 0.06f)
+                    y
+                }
+                World.AMAZON -> {
+                    // A small raft of logs on the river, the sign on a post.
+                    val water = seaY(sx) + s * 0.04f
+                    val log = 0xFF7A5232.toInt()
+                    val logEnd = 0xFFB08A5E.toInt()
+                    val half = s * 0.75f
+                    out.rect(log, sx - half, water - s * 0.12f, sx + half, water + s * 0.02f)
+                    out.line(Colors.darker(log, 0.3f), s * 0.015f, sx - half, water - s * 0.06f, sx + half, water - s * 0.06f)
+                    out.circle(logEnd, sx - half, water - s * 0.05f, s * 0.07f)
+                    out.circle(logEnd, sx + half, water - s * 0.05f, s * 0.07f)
+                    val y = water - s * 1.7f
+                    out.line(wood, s * 0.08f, sx, water - s * 0.1f, sx, y + boardH)
+                    y
+                }
+                else -> {
+                    val y = g - s * 1.8f
+                    out.line(wood, s * 0.08f, sx, g, sx, y + boardH)
+                    y
+                }
+            }
             out.polygon(wood)
             out.point(sx - boardW / 2f, top); out.point(sx + boardW / 2f, top); out.point(sx + boardW / 2f + boardH * 0.4f, top + boardH / 2f); out.point(sx + boardW / 2f, top + boardH); out.point(sx - boardW / 2f, top + boardH)
+            if (world == World.SPACE) {
+                // Its edges glowing.
+                val edge = 0xFF8AE6FF.toInt()
+                val r = sx + boardW / 2f
+                out.line(edge, s * 0.03f, sx - boardW / 2f, top, r, top)
+                out.line(edge, s * 0.03f, r, top, r + boardH * 0.4f, top + boardH / 2f)
+                out.line(edge, s * 0.03f, r + boardH * 0.4f, top + boardH / 2f, r, top + boardH)
+                out.line(edge, s * 0.03f, r, top + boardH, sx - boardW / 2f, top + boardH)
+                out.line(edge, s * 0.03f, sx - boardW / 2f, top + boardH, sx - boardW / 2f, top)
+            }
+            val textC = if (world == World.ICE || world == World.REEF) 0xFF2A2A30.toInt() else 0xFFFFF8EC.toInt()
             val shown = if (title.length > 24) title.take(23) + "…" else title
-            out.text(0xFFFFF8EC.toInt(), sx, top + boardH / 2f, boardH * 0.42f, shown)
+            out.text(textC, sx, top + boardH / 2f, boardH * 0.42f, shown)
             lane.nextPlace?.let { place ->
                 // A small plate on top: where the next track is in the list.
                 val plateW = boardH * (0.5f + 0.22f * place.length)
@@ -1316,7 +1404,7 @@ internal fun Scene.companion(song: SongLook) {
             // Touched: a somersault.
             val flip = bounce(poked(did), 800)
             val foot = nearY(x) - (flip?.get(0) ?: 0f) * s * 0.9f
-            if (flip != null) out.turn(flip[1], x, foot - s * 0.2f)
+            if (flip != null) out.turn(flip[1], x, foot - s * 0.2f) else groundLean(x, foot, s * 0.35f * 0.6f)
             genericDog(x, foot, s * 0.35f, 1f, if (playing) sin(beat * 4 * PI).toFloat() else 0.2f * sin(now / 600.0).toFloat(), seed + round)
             out.straight()
         }

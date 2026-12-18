@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Attacca (pe telefon) și Attacca Desktop măsoară muzica la fel, deci o colecție trebuie măsurată o singură dată: exportă biblioteca acolo unde a fost măsurată și import-o în cealaltă parte (Attacca: Setări → Backup). Piesele se potrivesc după calea din dosarul de muzică și mărime; restul îl măsoară următoarea scanare.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Attacca Desktop o păstrează deja. Salvată ca cover.jpg în dosarul albumului (ia locul imaginii de acolo), o văd și telefonul și alte playere.",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Attacca Desktop o păstrează deja. Salvată ca cover.jpg în dosarul albumului, o văd și telefonul și alte playere.",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Attacca TV rulează pe Wii din Homebrew Channel, în aceeași rețea de acasă; își arată adresa pe ecran. Nimic nu iese din rețeaua ta.",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "Attacca o aranjează singură: coperta și lista la stânga, restul la dreapta.",
 "Attack": "Atac",
 "Automatic": "Automate",
@@ -644,6 +645,7 @@
 "Show O'rama here": "Arată aici O'rama",
 "Show the waveform here": "Arată aici forma de undă",
 "Show the window": "Arată fereastra",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "Arată la televizor ce se aude cu un Wii (Attacca TV), cu telecomanda lui controlând playerul",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "Apar în dreapta și se păstrează în Liste păstrate; Salvează le scrie și în dosarul de mai sus, pentru alte playere.",
 "Shuffle": "Amestecare",
 "Side by side": "Una lângă alta",
@@ -705,6 +707,7 @@
 "The Great Wall": "Marele Zid",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "Pluginul Rockbox și generatorul web fac singure liste înlănțuite din acest fișier (attaccaplg.bpcr2), cu aceleași reguli. Copiază-l în rădăcina playerului sau deschide-l în generatorul web. Lista de includere intră în el așa cum e acum.",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "Pluginul Rockbox și generatorul web fac singure liste înlănțuite din acest fișier (attaccaplg.bpcr2, sau orice nume care se termină în .bpcr2: pluginul te lasă să alegi dintre ele), cu aceleași reguli. Copiază-l în rădăcina playerului sau deschide-l în generatorul web. Toate listele de includere intră în el, ca să alegi de acolo.",
+"The Wii's address (only if it is not found by itself)": "Adresa Wii-ului (doar dacă nu e găsit singur)",
 "The accent colour from the playing track's cover": "Culoarea de accent din coperta piesei redate",
 "The accent from the playing track's cover": "Accentul din coperta piesei redate",
 "The background colour": "Culoarea de fundal",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "Piese: {0}; cu trăsături ale sunetului: {1}, cu ambele margini: {2}.",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "Fără liniștea măsurată: {0} (aduse de pe telefon): listele lor nu sar peste liniștea de la capete. „Măsoară-le” caută doar aceste piese și păstrează restul.",
 "{0}, part {1} of {2}": "{0}, partea {1} din {2}",
-"… and {0} more": "… și încă {0}"
+"… and {0} more": "… și încă {0}",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "Joacă Attacca'em'up pe Wii: fiecare melodie un nivel, monștrii după muzică",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "Doi jucători, câte o telecomandă Wii fiecare (într-un pistol, dacă ai). Nu există pauză: jocul merge odată cu melodia. Când cad amândoi, melodia începe din nou."
 }

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">关卡完成：%1$s</string>
+    <string name="level_figures">怪物：%1$d   命中率：%2$d%%</string>
+    <string name="level_score">得分：%1$d</string>
+    <string name="place_crypt">地下墓穴</string>
+    <string name="place_street">夜晚的街道</string>
+    <string name="new_year">新年快乐！</string>
+    <string name="boss">首领！</string>
+    <string name="boss_down">首领被击倒！</string>
+    <string name="lives_plus">+2 条命</string>
+    <string name="reload">装弹！</string>
+    <string name="fell">你倒下了！</string>
+    <string name="again_soon">歌曲重新开始…</string>
+    <string name="paused">在 Attacca 中暂停</string>
+    <string name="again">再来！</string>
+    <string name="wait_attacca">正在这部手机上寻找 Attacca…</string>
+    <string name="wait_attacca_more">需要安装最新版的 Attacca。</string>
+    <string name="wait_play">在 Attacca 中选择一个列表并播放：</string>
+    <string name="wait_play_more">每首歌是一个关卡，怪物来自音乐。</string>
+    <string name="plays">Attacca 正在播放：</string>
+    <string name="level_waits">关卡马上就到…</string>
+    <string name="how_to">点按射击。弹匣空时点按，或用两根手指点按，即可装弹。</string>
+    <string name="mode_song">玩法：按歌曲</string>
+    <string name="mode_bases">玩法：按据点</string>
+    <string name="base_cleared">据点已肃清！</string>
+    <string name="pick_way">射击一个箭头：每条路播放另一首歌</string>
+    <string name="base_line">据点 %1$d · 还剩 %2$d</string>
+    <string name="way_calmer">更舒缓</string>
+    <string name="way_onward">向前</string>
+    <string name="way_fiercer">更热烈</string>
+    <string name="bases_how">按据点：肃清每个据点，再射击一个箭头；每条路播放列表中的另一首歌。</string>
+    <string name="life_plus">+1 条命</string>
+    <string name="play_on">轻触继续</string>
+    <string name="how_more">摇动手机也能装弹。射击木箱、油桶、窗户和路灯：有些藏着惊喜。</string>
+    <string name="to_world">World</string>
+    <string name="to_street">街道</string>
+    <string name="world_how">点击冲你而来的东西射击。双指或摇一摇：装弹。</string>
+    <string name="world_coming">Attacca World 即将到来…</string>
+    <string name="way_on">去另一首歌</string>
+    <string name="hold_on">坚持住！</string>
+    <string name="hold_back">据点坚守：歌曲回退</string>
+</resources>

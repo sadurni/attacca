@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+	<name>Attacca TV</name>
+	<coder>Attacca</coder>
+	<version>0.2</version>
+	<release_date>20261201000000</release_date>
+	<short_description>What Attacca plays, on the TV</short_description>
+	<long_description>Shows what Attacca Desktop is playing, in a scene that follows the song's mood, energy and beat, or as Attacca O'rama, the song's moving landscape, or as Attacca World in 3D (worked out by Attacca on the computer or the phone). The Wii Remote controls the player: A play / pause, Left / Right previous / next, + / - volume, B favourite, 1 the scene, O'rama or World, 2 the screen's shape (4:3 to 16:9, until the sun is round), HOME back to the Homebrew Channel.
+
+Turn on "Show what plays on the TV with a Wii" in Attacca Desktop (Settings, Playback), on the same home network. Nothing leaves your network.</long_description>
+</app>

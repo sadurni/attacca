@@ -3,6 +3,217 @@
 What changed in each version, for every part. The app shows its own part in About → What's new;
 the [releases](https://github.com/sadurni/attacca/releases) have the files.
 
+## 1.11.0
+
+### Attacca (Android)
+
+- **The views use less battery again**, looking just the same: O'rama leaves out what is clear or
+  off the screen (often a third of its shapes), and Attacca World draws the land nearest first (what
+  it hides is not drawn), leaves out the figures out of sight and no longer looks up the same
+  things every frame (about 40% less of the processor's work a frame).
+- **Now playing's strip melts its parts together** (O'rama, World and Art-tacca side by side), as
+  the whole screen does, instead of a hard edge between them.
+- **The song's title over the whole screen** stands out on any land: a deeper shadow round its
+  letters (nothing drawn behind them).
+- **Repaired tracks stay marked** (✚): they play without noise but may jump where damaged sound was
+  left out. Settings → Library lists them with how much was left out, and a new switch leaves them
+  out of the lists Attacca makes too. Tracks repaired before are found by the copy of the original
+  kept beside them (`.bk`).
+- **O'rama**: dogs lean with the slopes they walk on, as the traveller does; cows have horns; the
+  pyramid at the song's peak has a twinkling shine on its tip; a station's train and tracks pass
+  behind a tunnel, never through it.
+- **Attacca World**: animals walking in herds move along as their legs step (some walked on the
+  spot) and face where they go; the camera rises over the land ahead of it in sharp turns, without a
+  jump; where a song starts early (skipped, or blended in) the way goes on from the last one's and
+  moves over slowly, instead of a sharp jog sideways where the figures and the train jumped across;
+  turns inside a song are gentler; the way no longer jogs sideways now and then along a song (its
+  slow sway went on in steps, and the figures and the train jumped across with it); the beats send
+  ripples over the water, like a stone thrown in; the land follows the song in time when it came in
+  part way through (as a blend can take it), where its slopes came late against the music; the
+  pyramid at the song's peak shines on its tip.
+- **Choosing the festive theme in the gallery** on its days keeps the festive look on, with its
+  touches in the views (it turned it off, as choosing any other theme does).
+- **The sign with the next song stands on what fits the place** (O'rama and Attacca World): on the
+  water it floats, on a buoy at sea (under the sea, held over the floor by its chain) and on a small
+  raft of logs on a river (of black stone on the lava), instead of standing sunk in it; in space it
+  is a glowing panel floating over the ground, and in the cities a street sign on two posts with a
+  lamp over it. Its face matches: blue in the city, white with a red edge on the buoy, dark with a
+  glowing edge in space.
+- **Music to include: only the main mood** (Other lists, when moods are chosen): a song comes in
+  only when its main mood is one of them (it came in too when that was its second mood, so a
+  cheerful song with drive played in an Energetic list). On the road, when that leaves nothing, a
+  second mood counts again before any mood does.
+- **A road list's choices on the way**: the weather's menu in the list box also changes the music to
+  include (moods, families, only the main mood) and whether Art-tacca draws the route; the list
+  keeps them for the next times.
+- "Not played in the last … days" (Settings → Chaining) now holds for every song On the road
+  chooses as it goes and for what a list going on by itself adds (they only left out what was
+  heard that day, so a new road list could bring back the songs of the days before); the songs
+  heard come back only when nothing else is left. The setting says which lists it covers.
+
+### Attacca Desktop
+
+- **O'rama draws less**, looking the same: what is clear or off the screen is left out.
+- **The sign with the next song stands on what fits the place** (O'rama and Attacca World), as
+  on the phone: a buoy or a raft on the water, a glowing panel in space, a street sign in the cities.
+- **Attacca World and O'rama**, as on the phone: herds that walk along, the camera smooth in sharp
+  turns, the land in time with a song that came in part way through, dogs leaning with the slopes,
+  horned cows, the peak's pyramid shining on its tip, a station's train behind a tunnel; the way
+  going on smoothly where a song starts early, no sideways jogs along a song, gentler turns, and
+  ripples over the water on the beats.
+
+### Attacca for Rockbox
+
+- The plugin carries version 1.11.0 (nothing else changed).
+
+### Experimental: Attacca TV and Attacca'em'up
+
+New in this version and still prototypes (tried in Dolphin, on one Wii and one Raspberry Pi):
+what Attacca plays shown on the TV by a Wii (`wii/`) or by Kodi (`kodi/`), with O'rama, Attacca
+World and Art-tacca, and Attacca'em'up, a shooting game of the songs, on the Wii and on the phone
+(`android/emup`). On the phone they go through the small Attacca TV app (`android/tv`), the only
+part with network access: Attacca itself still has none. Nothing of it runs unless it is turned
+on.
+
+#### With the phone
+
+- **Attacca TV for the phone** (prototype, a separate small app, `android/tv`): shows what Attacca
+  plays on the TV through Attacca TV for the Wii, the Wii Remote controlling the music. Attacca keeps
+  no network access: the small app reads what plays from Attacca's media session on the phone and is
+  the only part with network access, sending only to home network (private) addresses.
+- **Attacca O'rama on the TV** through Attacca TV (button 1 on the Wii Remote): Attacca draws a
+  landscape of its own for the TV, with the sound it plays, whatever the phone shows meanwhile, and
+  hands it to the Attacca TV app on the phone, which passes it on to the Wii (Attacca still has no
+  network access).
+- **Attacca World on the TV** in 3D, the same way (button 1 again): Attacca works the world out and
+  the Wii draws it with its own graphics, smoothly (packed, a little at a time, between frames).
+- **Art-tacca on the TV**, and the views side by side (a menu on button 1): Attacca paints an
+  Art-tacca of its own for the TV, off screen, in the style chosen, and hands the squares that
+  changed to the Attacca TV app, ten times a second, so that it moves smoothly.
+- **Attacca'em'up** (new, for the Wii, `wii/emup`): a shooting game for one or two players in which
+  each song of the list is a level, its monsters coming with the music (more and fiercer where it is
+  loud, the boss at its loudest), in a street or a crypt of the song's colours. Attacca works each
+  level out and the Attacca TV app passes it on; when both players fall, the song starts again. On
+  in the Attacca TV app ("Play Attacca'em'up on the Wii"). Textured and lit by its lamps and
+  torches, its monsters jointed and each its own, no two stretches of street or crypt alike.
+- **Attacca'em'up on the phone** (new small app, `android/emup`): the same game on the phone's own
+  screen, for one player, while Attacca plays: a tap shoots where it falls; a tap with the gun empty,
+  or a tap with two fingers, reloads. The levels come from Attacca on the phone itself (through its
+  media session, as the Attacca TV app gets them); the game has no network access at all. When the
+  five lives are gone, the song starts again. Its own sounds play over the music without pausing it.
+- **Attacca'em'up by bases** (the button at the top right on the phone, − on the Wii): another way
+  to play, at the players' pace. They stay at a base until its monsters are down, however long it
+  takes; the monsters come on the beat, sooner and more at once where the song is loud. If the song
+  nears its end first, Attacca goes back to a like moment of it, on the beat, behind a short dip.
+  Once the base is cleared, arrows show the ways on, each a song coming in the list: the next one,
+  a calmer one and a livelier one when there are such. The one shot plays next, blending in (the
+  songs it passes stay after it in the list), and the players walk on to its base. Falling at a
+  base starts it again, the music going on. A first-aid kit half way through each base after the
+  first, the boss at every third.
+- **Attacca'em'up: more to shoot, a way that turns** (on the Wii and the phone): crates and barrels
+  along the way break when shot, some with a life or points inside, and a red barrel goes up, taking
+  the monsters near it; lit windows and street lamps or torches break too. The way now turns corners
+  and passes crossings, its side streets lined with houses. Lamps cast cones of light with dust in
+  them, and the wet road gives them back; neon signs buzz over doors; steam rises from manholes. The
+  monsters' groans are new, more of a voice. Reloading also by shaking the Wii Remote, the gun or the
+  phone. Pausing from the game: + on the Wii Remote, or the button at the top right on the phone,
+  pauses Attacca's music and the game with it (a tap or + again plays on). Skipping a stretch of the
+  song no longer clears the monsters, and none of a song's monsters come once Attacca is already on
+  the next. The view no longer stretches toward the player over time on the Wii (and, should what it
+  draws from ever change, it is made again).
+- **Attacca'em'up in Attacca World** (now the first way to play, on the Wii and the phone; the
+  street and the crypt stay, button 2 on the Wii, "Street" on the phone): the players ride through
+  the song's own World, seen through the traveller's eyes, and creatures in World's rounded style
+  come with the music, out from behind trees and houses, up from the water, down from the sky, over
+  bridges and out of tunnels; the boss a little before the song's loudest moment. Each traveller has
+  its weapon, held at the bottom of the picture: a laser on the ship, torpedoes on the submarine, a
+  revolver on a horse or a bicycle, a rifle on a camel or an elephant, a harpoon in the canoe, a
+  pistol in the car, a crossbow on foot, snowballs on the iceberg. Crates, first-aid kits and red
+  barrels along the way; by bases too, the signs on at the end pointing to the songs coming.
+  Attacca works the game out and tells the Wii and the phone app what happens; a shot counts for what
+  was on the screen when it was fired.
+- O'rama and Attacca World on the TV no longer stutter with songs not yet analysed: their look is
+  worked out once a song (and again only now and then until it is analysed), and World's loudest
+  moment once a song, instead of with every picture.
+- **Attacca World on the Wii feels the strong beats** (in Attacca TV and in Attacca'em'up): each sends
+  a ring running out over the land, lifting it and catching the sun as it passes, as on the screen.
+- Attacca'em'up on the Wii moves on smoothly: in the street its pace follows the song's loudness
+  without steps, and in World the picture keeps an even pace when it cannot draw every one.
+- Attacca'em'up on the Wii no longer goes wrong after a while: the scenery stretched into spikes,
+  the background was lost or the view ended up inside a monster, and Attacca World after it too.
+  The matrices that place everything now and then came out wrong while the network or the SD card
+  was busy; they are worked out another way now, in Attacca TV as well.
+- O'rama on the Wii has soft edges: its shapes no longer look stepped at the Wii's resolution.
+- Art-tacca on the Wii moves smoothly and no longer slows the views beside it: the squares that
+  changed come ten times a second, a few at a time, and go into the picture without the Wii
+  waiting for its graphics.
+
+#### With Attacca Desktop
+
+- **Attacca TV** (prototype, new `wii/`): a Wii with the Homebrew Channel shows what Attacca Desktop
+  plays on the TV, in a scene that follows the song (the sky's colour from its mood, hills moving
+  with its energy, a sun beating with its tempo), with the title, the time line and the place in the
+  list; the Wii Remote plays / pauses, skips, changes the volume and marks favourites. Settings →
+  Playback → Show what plays on the TV with a Wii; everything stays on the home network.
+  - **Attacca O'rama on the TV**: button 1 switches the Wii to O'rama, the song's moving landscape,
+    which Attacca Desktop draws at the TV's size and sends, the Wii only painting it.
+  - **Attacca World on the TV**, in 3D: Attacca Desktop works the world out and sends the Wii the land
+    and figures once, then where the camera and figures are; the Wii draws it (button 1 again).
+  - **Attacca TV for Kodi** (prototype, new `kodi/`): a screensaver for Kodi on LibreELEC (Raspberry
+    Pi 1, Kodi 18) that shows O'rama from Attacca Desktop or the phone, as the Wii does. A small
+    add-on beside it, Attacca TV remote, takes the TV's remote and controls the player as the Wii
+    Remote does.
+    Whatever goes wrong in the screensaver is written to Kodi's log and never takes Kodi down (it
+    closed Kodi on a Raspberry Pi as it started). The screensaver's settings choose what shows, as
+    on the Wii: O'rama, **Attacca World** in 3D, **Art-tacca**'s painting, two of them side by side
+    or all three.
+  - Button 2 goes through the screen's shapes (4:3, 3:2, 14:9, 5:3, 16:9) until round things are round.
+  - **Attacca World on the Wii, smoother**: the land and figures go packed (about a third of what
+    went) and a little with each frame, never holding the frames up; frames are smaller and fewer,
+    the Wii moving between them a moment behind, drawing from lists made once, every other picture
+    when it cannot keep up with all; the far land is coarser (in the haze). Down on the Wii Remote
+    shows how fast it draws and what comes.
+  - **Art-tacca on the TV, and the views side by side**: button 1 opens a menu (each line with a small
+    picture of how the screen is shared) to show the scene, O'rama, World, Art-tacca, two of them
+    side by side or all three. Attacca Desktop paints an Art-tacca of its own for the TV, in the
+    style chosen, and sends only the squares that changed, ten times a second.
+  - The Wii Remote's buttons reach the player on a real Wii (each sent straight and to the whole
+    home network, done once).
+  - **Attacca'em'up** (new `wii/emup`): a shooting game for the Wii, for one or two players (a Wii
+    Remote each, in a gun if there is one), in which each song Attacca Desktop plays is a level: its
+    monsters come with the music, more and fiercer where it is loud, a breather where it is quiet,
+    the boss a little before its loudest moment, striking on the beat; a street at night or a crypt,
+    in the song's colours. No pause: when both players fall, the song starts again. The same song
+    makes another level in another list. Settings → Playback → Play Attacca'em'up on the Wii.
+    Everything textured (brick, plaster, stone, flags, wood, skin, rags), lit by the nearest street
+    lamps or torches, which flicker, and by each shot; houses each their own height, floors and
+    windows (lit, dark, boarded, shuttered), crypts with niches of skulls, chains, webs, coffins and
+    candles; monsters with knees, elbows, working jaws and glowing eyes, each its own build and
+    colours; bullet holes where shots miss, blood where monsters fall, low fog, dust and papers.
+  - **Attacca'em'up by bases** (− on a Wii Remote): the players stay at a base until its monsters
+    are down, the song held meanwhile (back to a like moment of it, on the beat); then they shoot one
+    of the arrows, each a song coming in the queue (the next, a calmer, a livelier), and that one
+    plays next as they walk on to its base.
+  - **More to shoot in Attacca'em'up, and a way that turns**: crates and barrels (some with a life
+    or points inside; a red one goes up), windows and lamps that break; corners and crossings; light
+    cones, wet reflections, neon, steam; new groans; reloading by shaking the Wii Remote; + pauses
+    the music and the game; skipping in the song no longer clears the monsters.
+  - **Attacca'em'up in Attacca World** (the first way to play now; button 2 for the street): the
+    players ride through the song's World through the traveller's eyes, World's creatures coming
+    with the music from behind trees and houses, out of the water and the sky, over bridges; each
+    traveller its own weapon (laser on the ship, torpedoes on the submarine, revolver on a horse…),
+    held at the bottom of the picture. Attacca Desktop plays the game and the Wii shows it and aims.
+  - **Rain and snow in Attacca World on the Wii**, as the song's weather says.
+  - **Attacca World on the Wii feels the strong beats**: rings run out over the land on each, lifting
+    it and catching the sun, also in Attacca'em'up; and Attacca'em'up moves on smoothly.
+  - Attacca'em'up on the Wii no longer goes wrong after a while (the scenery in spikes, the
+    background lost, the view inside a monster): the matrices that place everything are worked out
+    another way, in Attacca TV as well.
+  - O'rama on the Wii has soft edges (no longer stepped at its resolution), and Art-tacca on the Wii
+    moves smoothly without slowing the views beside it (its squares ten times a second).
+- O'rama and Attacca World on the TV no longer stutter with songs not yet analysed (their look
+  worked out once, not with every picture).
+
 ## 1.10.1
 
 ### Attacca (Android)

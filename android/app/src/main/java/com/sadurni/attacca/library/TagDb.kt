@@ -48,6 +48,8 @@ class TagDb(context: Context) : SQLiteOpenHelper(context, "tags.db", null, VERSI
             // The files already checked for damage, with their size and date then (fine or not).
             db.execSQL("CREATE TABLE IF NOT EXISTS damage_checked (path TEXT PRIMARY KEY, size INTEGER NOT NULL, mtime INTEGER NOT NULL)")
             db.execSQL("CREATE TABLE IF NOT EXISTS damaged (path TEXT PRIMARY KEY, size INTEGER NOT NULL, mtime INTEGER NOT NULL, kind INTEGER NOT NULL, amount INTEGER NOT NULL, at INTEGER NOT NULL)")
+            // The tracks repaired: how much damaged sound was left out (-1: not known) and when.
+            db.execSQL("CREATE TABLE IF NOT EXISTS repaired (path TEXT PRIMARY KEY, cut_ms INTEGER NOT NULL, at INTEGER NOT NULL)")
             // Whether each file carries ReplayGain tags (1) or not (0), as read at its size and date.
             db.execSQL("CREATE TABLE IF NOT EXISTS replaygain (path TEXT PRIMARY KEY, size INTEGER NOT NULL, mtime INTEGER NOT NULL, has INTEGER NOT NULL)")
             repairTextOnce(db)
@@ -206,6 +208,33 @@ class TagDb(context: Context) : SQLiteOpenHelper(context, "tags.db", null, VERSI
 
     fun forgetDamaged(path: String) {
         writableDatabase.delete("damaged", "path = ?", arrayOf(path))
+    }
+
+    /** The tracks repaired so far: path → (damaged sound left out in ms or -1, when). */
+    fun repaired(): Map<String, LongArray> {
+        val result = HashMap<String, LongArray>()
+        readableDatabase.rawQuery("SELECT path, cut_ms, at FROM repaired", null).use { c ->
+            while (c.moveToNext()) result[c.getString(0)] = longArrayOf(c.getLong(1), c.getLong(2))
+        }
+        return result
+    }
+
+    fun putRepaired(path: String, cutMs: Long, at: Long) {
+        writableDatabase.insertWithOnConflict("repaired", null, ContentValues().apply {
+            put("path", path); put("cut_ms", cutMs); put("at", at)
+        }, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun forgetRepaired(path: String) {
+        writableDatabase.delete("repaired", "path = ?", arrayOf(path))
+    }
+
+    /** Whether the one-time [name] fix was done; marks it done. */
+    fun fixOnce(name: String): Boolean {
+        val db = writableDatabase
+        val done = db.rawQuery("SELECT 1 FROM fixes WHERE name = ?", arrayOf(name)).use { it.moveToFirst() }
+        if (!done) db.execSQL("INSERT OR REPLACE INTO fixes (name) VALUES (?)", arrayOf(name))
+        return !done
     }
 
     /** How many tracks the scans know under [folder] (with its subfolders). */

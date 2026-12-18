@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Ìpele parí: %1$s</string>
+    <string name="level_figures">Àwọn ẹ̀mí èṣù: %1$d   Ìfojúsùn: %2$d%%</string>
+    <string name="level_score">Àmì: %1$d</string>
+    <string name="place_crypt">Ìsàlẹ̀ ibojì</string>
+    <string name="place_street">Òpópónà ní alẹ́</string>
+    <string name="new_year">Ẹ kú ọdún tuntun!</string>
+    <string name="boss">ỌGÁ!</string>
+    <string name="boss_down">ỌGÁ TI ṢUBÚ!</string>
+    <string name="lives_plus">+2 ẹ̀mí</string>
+    <string name="reload">TÚN KÚN!</string>
+    <string name="fell">O ti ṣubú!</string>
+    <string name="again_soon">Orin náà tún bẹ̀rẹ̀…</string>
+    <string name="paused">Ó dúró nínú Attacca</string>
+    <string name="again">Lẹ́ẹ̀kan sí i!</string>
+    <string name="wait_attacca">Ń wá Attacca lórí fóònù yìí…</string>
+    <string name="wait_attacca_more">Attacca gbọ́dọ̀ wà lórí ẹ̀rọ, kí ó sì jẹ́ tuntun.</string>
+    <string name="wait_play">Yan àkójọ kan nínú Attacca kí o sì tẹ̀ ẹ́:</string>
+    <string name="wait_play_more">orin kọ̀ọ̀kan jẹ́ ìpele kan, àwọn ẹ̀mí èṣù rẹ̀ wá láti inú orin.</string>
+    <string name="plays">Attacca ń kọ:</string>
+    <string name="level_waits">Ìpele rẹ̀ ń bọ̀…</string>
+    <string name="how_to">Fọwọ́ kàn láti yìnbọn. Fọwọ́ kàn nígbà tí ìbọn bá ṣófo, tàbí pẹ̀lú ìka méjì, láti tún kún.</string>
+    <string name="mode_song">Eré: ní orin-orin</string>
+    <string name="mode_bases">Eré: ní ibùdó-ibùdó</string>
+    <string name="base_cleared">Ibùdó ti mọ́!</string>
+    <string name="pick_way">Yìnbọn sí ọfà kan: ọ̀nà kọ̀ọ̀kan ń kọ orin mìíràn</string>
+    <string name="base_line">Ibùdó %1$d · ó ku %2$d</string>
+    <string name="way_calmer">Tó rọra</string>
+    <string name="way_onward">Síwájú</string>
+    <string name="way_fiercer">Tó yára</string>
+    <string name="bases_how">Ní ibùdó-ibùdó: mọ́ ibùdó kọ̀ọ̀kan, lẹ́yìn náà yìnbọn sí ọfà kan; ọ̀nà kọ̀ọ̀kan ń kọ orin mìíràn nínú àkójọ.</string>
+    <string name="life_plus">+1 ẹ̀mí</string>
+    <string name="play_on">Tẹ̀ láti máa bá a lọ</string>
+    <string name="how_more">Mì fóònù láti tún ìbọn kún pẹ̀lú. Yìn àpótí, àgbá, fèrèsé àti fìtílà: àwọn kan ní ìyàlẹ́nu.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Òpópónà</string>
+    <string name="world_how">Fọwọ́ kan ohun tó ń bọ̀ wá bá ọ láti yìn ín. Ìka méjì tàbí mímì: tún kún.</string>
+    <string name="world_coming">Attacca World ń bọ̀…</string>
+    <string name="way_on">Sí orin mìíràn</string>
+    <string name="hold_on">Fara dà á!</string>
+    <string name="hold_back">Ibùdó dúró: orin náà padà sẹ́yìn</string>
+</resources>

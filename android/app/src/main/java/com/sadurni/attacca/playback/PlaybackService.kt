@@ -483,6 +483,11 @@ class PlaybackService : MediaLibraryService() {
         if (::focusKeeper.isInitialized) focusKeeper.stop()
         if (::shake.isInitialized) shake.stop()
         handler.removeCallbacks(periodicSave)
+        handler.removeCallbacks(tvOramaTick)
+        handler.removeCallbacks(tvWorldTick)
+        tvDrawer?.shutdownNow()
+        tvArt?.close()
+        tvArt = null
         handler.removeCallbacks(stopAwaitingItems)
         // When closing, all this already happened before the player was released.
         if (!closing) {
@@ -765,6 +770,284 @@ class PlaybackService : MediaLibraryService() {
             }
             // The widget's heart too.
             if (mediaId == player.currentMediaItem?.mediaId) NowPlayingWidget.setFavorite(this@PlaybackService, isFavorite)
+            refreshTvExtras()
+        }
+    }
+
+    /** Controllers of Attacca TV (the companion app that shows what plays on a TV) connected now. */
+    @Volatile private var tvControllers = 0
+
+    /**
+     * For Attacca TV, while it is connected: the playing track's tone (energy, positivity, tempo),
+     * mood and favourite go in the session's extras ([TV_ENERGY] …), which it reads. Nothing is
+     * worked out when it is not there.
+     */
+    private fun refreshTvExtras() {
+        if (tvControllers <= 0) return
+        val mediaId = player.currentMediaItem?.mediaId ?: return
+        val isFavorite = favorite
+        scope.launch {
+            val tone = kotlinx.coroutines.withContext(com.sadurni.attacca.Background.dispatcher) {
+                runCatching {
+                    val known = app.chainLists.libraryId(mediaId)
+                    val g = app.chainLists.collection()?.generator ?: return@runCatching null
+                    val i = g.indexOf(known).takeIf { it >= 0 } ?: return@runCatching null
+                    val mood = getString(com.sadurni.attacca.ui.chain.moodRes(g.moodOf(i)))
+                    floatArrayOf(g.classification.energy[i], g.classification.positivity[i], g.candidates[i].features.tempoBpm) to mood
+                }.getOrNull()
+            }
+            if (player.currentMediaItem?.mediaId != mediaId) return@launch
+            session?.setSessionExtras(
+                Bundle().apply {
+                    putString(TV_ID, mediaId)
+                    putFloat(TV_ENERGY, tone?.first?.get(0) ?: -1f)
+                    putFloat(TV_POSITIVITY, tone?.first?.get(1) ?: -1f)
+                    putFloat(TV_BPM, tone?.first?.get(2) ?: 0f)
+                    putString(TV_MOOD, tone?.second.orEmpty())
+                    putBoolean(TV_FAVORITE, isFavorite)
+                },
+            )
+        }
+    }
+
+    // ---------- Attacca O'rama for the TV (see TvOrama) ----------
+
+    private val tvOrama by lazy { TvOrama(this) }
+    private var tvDrawer: java.util.concurrent.ExecutorService? = null
+    private var tvOramaFor: MediaSession.ControllerInfo? = null
+    private var tvOramaUntil = 0L
+    private var tvOramaWidth = 640f
+    private var tvOramaHeight = 480f
+    private var tvOramaTicking = false
+    private var tvDrawing = false
+
+    /**
+     * Attacca TV asks for O'rama for its TV, [args] its size; it asks again while the TV shows it, and
+     * the frames stop a moment after it stops asking.
+     */
+    private fun tvOramaWanted(controller: MediaSession.ControllerInfo, args: Bundle) {
+        tvOramaFor = controller
+        tvOramaWidth = args.getInt(TV_WIDTH, 640).coerceIn(160, 1920).toFloat()
+        tvOramaHeight = args.getInt(TV_HEIGHT, 480).coerceIn(120, 1080).toFloat()
+        tvOramaUntil = android.os.SystemClock.uptimeMillis() + TV_WANT_MS
+        if (!tvOramaTicking) {
+            tvOramaTicking = true
+            handler.post(tvOramaTick)
+        }
+    }
+
+    /** About 25 times a second while asked: what plays read here, the frame drawn on its own thread, handed to Attacca TV. */
+    private val tvOramaTick = object : Runnable {
+        override fun run() {
+            val to = tvOramaFor
+            if (to == null || android.os.SystemClock.uptimeMillis() > tvOramaUntil || tvControllers <= 0) {
+                tvOramaTicking = false
+                tvOramaFor = null
+                return
+            }
+            handler.postDelayed(this, TV_FRAME_MS)
+            if (tvDrawing) return
+            val moment = tvMoment() ?: return
+            val w = tvOramaWidth
+            val h = tvOramaHeight
+            val drawer = tvDrawer()
+            tvDrawing = true
+            drawer.execute {
+                val packets = runCatching { tvOrama.frame(moment, w, h) }.getOrNull()
+                handler.post {
+                    tvDrawing = false
+                    if (packets == null || tvOramaFor !== to) return@post
+                    val frame = Bundle().apply {
+                        putInt(TV_PARTS, packets.size)
+                        packets.forEachIndexed { i, p -> putByteArray("$TV_PART$i", p) }
+                    }
+                    session?.sendCustomCommand(to, TV_FRAME_COMMAND, frame)
+                }
+            }
+        }
+    }
+
+    /** The songs coming in the list (id, title), for Attacca'em'up's ways on (on the player's thread). */
+    private fun tvUpcoming(): List<Pair<String, String>> {
+        val at = player.currentMediaItemIndex
+        return (1..com.sadurni.attacca.tv.TvGame.AHEAD).mapNotNull { k ->
+            (at + k).takeIf { it < player.mediaItemCount }?.let { player.getMediaItemAt(it) }
+        }.map { it.mediaId to MediaItems.displayTitle(it).toString() }
+    }
+
+    /**
+     * Attacca'em'up by bases ([ACTION_TV_GAME]): "go" the song [TV_GAME_NUMBER] ahead next and on
+     * to it now, blending (a way on chosen; the songs it passes stay after it); "hold" back to that
+     * moment of the song (ms from its start) behind a short dip (its base not cleared yet).
+     */
+    private fun tvGameCommand(args: Bundle) {
+        val n = args.getLong(TV_GAME_NUMBER, -1L)
+        if (n < 0) return
+        when (args.getString(TV_GAME_DO)) {
+            "go" -> {
+                val at = player.currentMediaItemIndex
+                val from = at + n.toInt()
+                if (n < 1 || from >= player.mediaItemCount) return
+                if (n > 1) player.moveMediaItem(from, at + 1)
+                fading.seekToNextMediaItem()
+            }
+            // (The game counts from the song's start as played, as the player's position does.)
+            "hold" -> fading.fadedSeek(n)
+        }
+    }
+
+    /** What plays now, for the TV (read on the player's thread). */
+    private fun tvMoment(): TvOrama.Moment? {
+        val item = player.currentMediaItem ?: return null
+        val m = item.mediaMetadata
+        val nextIndex = player.nextMediaItemIndex
+        val next = if (nextIndex != androidx.media3.common.C.INDEX_UNSET && nextIndex < player.mediaItemCount) player.getMediaItemAt(nextIndex) else null
+        val clipStart = MediaItems.clipStartMs(item) ?: 0L
+        return TvOrama.Moment(
+            id = item.mediaId,
+            // (A track opened from a file has its tags in the player's metadata, read after it starts.)
+            title = (m.title ?: m.displayTitle ?: player.mediaMetadata.title ?: MediaItems.displayTitle(item)).toString(),
+            artist = (m.artist ?: player.mediaMetadata.artist)?.toString(),
+            album = m.albumTitle?.toString(),
+            positionMs = clipStart + player.currentPosition,
+            playing = player.isPlaying,
+            clipStartMs = clipStart,
+            clipEndMs = MediaItems.clipEndMs(item),
+            nextId = next?.mediaId,
+            nextTitle = next?.let { MediaItems.displayTitle(it) },
+            nextPlace = next?.let { "${nextIndex + 1}/${player.mediaItemCount}" },
+            durationMs = player.duration.takeIf { it != androidx.media3.common.C.TIME_UNSET && it > 0 } ?: 0L,
+            list = tvListNumber(),
+        )
+    }
+
+    private var tvListFor: Any? = null
+    private var tvList = 0L
+
+    /** A number of the list playing: its size and some of its songs (worked out again only when the list changes). */
+    private fun tvListNumber(): Long {
+        val timeline = player.currentTimeline
+        if (timeline !== tvListFor) {
+            tvListFor = timeline
+            val n = player.mediaItemCount
+            val k = minOf(n, 64)
+            tvList = n * 31L + (0 until k).sumOf { (player.getMediaItemAt(it * n / k).mediaId.hashCode().toLong() and 0xFFFFFFFFL) * (it + 1) }
+        }
+        return tvList
+    }
+
+    /** The thread the TV's pictures are worked out on (O'rama's and the World's). */
+    private fun tvDrawer(): java.util.concurrent.ExecutorService =
+        tvDrawer ?: java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "Attacca TV").apply { isDaemon = true } }.also { tvDrawer = it }
+
+    // ---------- Attacca World for the TV (see TvWorldSource) ----------
+
+    private val tvWorld by lazy { TvWorldSource(this) }
+    private var tvWorldFor: MediaSession.ControllerInfo? = null
+    private var tvWorldUntil = 0L
+    private var tvWorldWidth = 640
+    private var tvWorldHeight = 480
+    private var tvWorldConnection = -1
+    private var tvWorldVersion = 1
+    private var tvWorldFresh = false
+    private var tvWorldTicking = false
+    private var tvWorldDrawing = false
+    /** What the TV shows over the connection: the World, Art-tacca's picture (at what size). */
+    private var tvShowsWorld = true
+    private var tvShowsGame = false
+    private var tvArtWidth = 0
+    private var tvArtHeight = 0
+    private var tvArt: com.sadurni.attacca.ui.art.TvArtPainter? = null
+
+    /**
+     * Attacca TV has a TV showing the World connected ([args]: its size, the connection's number, new
+     * when the TV starts afresh, and what it reads); it says so again every second while it is.
+     */
+    private fun tvWorldWanted(controller: MediaSession.ControllerInfo, args: Bundle) {
+        tvWorldFor = controller
+        tvWorldWidth = args.getInt(TV_WIDTH, 640).coerceIn(160, 1920)
+        tvWorldHeight = args.getInt(TV_HEIGHT, 480).coerceIn(120, 1080)
+        val connection = args.getInt(TV_CONNECTION, 0)
+        if (connection != tvWorldConnection) {
+            tvWorldConnection = connection
+            tvWorldVersion = args.getInt(TV_VERSION, 1)
+            tvWorldFresh = true
+            tvArt?.reset()
+        }
+        val what = args.getString(TV_WHAT) ?: "W"
+        tvShowsWorld = 'W' in what
+        tvShowsGame = 'G' in what
+        tvWorld.hunting = 'H' in what && 'W' in what
+        tvWorld.swelling = 'S' in what
+        tvArtWidth = if ('A' in what) args.getInt(TV_ART_WIDTH, 0) else 0
+        tvArtHeight = if ('A' in what) args.getInt(TV_ART_HEIGHT, 0) else 0
+        if (tvArtWidth > 0 && tvArtHeight > 0 && tvWorldVersion >= 2) {
+            (tvArt ?: com.sadurni.attacca.ui.art.TvArtPainter(this).also { tvArt = it }).want(tvArtWidth, tvArtHeight)
+        } else {
+            tvArt?.pause()
+        }
+        tvWorldUntil = android.os.SystemClock.uptimeMillis() + TV_WORLD_KEEP_MS
+        if (!tvWorldTicking) {
+            tvWorldTicking = true
+            handler.post(tvWorldTick)
+        }
+    }
+
+    private val tvWorldTick = object : Runnable {
+        override fun run() {
+            val to = tvWorldFor
+            if (to == null || android.os.SystemClock.uptimeMillis() > tvWorldUntil || tvControllers <= 0) {
+                tvWorldTicking = false
+                tvWorldFor = null
+                tvArt?.pause()
+                return
+            }
+            handler.postDelayed(this, tvWorld.frameMs)
+            if (tvWorldDrawing) return
+            val moment = tvMoment() ?: return
+            val w = tvWorldWidth
+            val h = tvWorldHeight
+            val fresh = tvWorldFresh
+            val version = tvWorldVersion
+            val showWorld = tvShowsWorld
+            val showGame = tvShowsGame
+            val upcoming = if (showGame || tvWorld.hunting) tvUpcoming() else emptyList()
+            val art = tvArt
+            tvWorldFresh = false
+            tvWorldDrawing = true
+            tvDrawer().execute {
+                val messages = runCatching {
+                    if (fresh) tvWorld.restart(version)
+                    // Art-tacca's squares painted meanwhile go with what waits.
+                    if (art != null) {
+                        while (true) tvWorld.enqueue(art.out.poll() ?: break)
+                        art.backlog = tvWorld.waiting
+                    }
+                    // Attacca'em'up: the plan of what plays, once a song.
+                    if (showGame && version >= 2) tvWorld.game(moment, upcoming)
+                    if (showWorld) tvWorld.frame(moment, w, h, upcoming) else tvWorld.pump()
+                }.getOrNull()
+                handler.post {
+                    tvWorldDrawing = false
+                    if (messages == null || tvWorldFor !== to) return@post
+                    // In bundles of a few hundred KB at most (each crosses to the other app at once).
+                    var i = 0
+                    while (i < messages.size) {
+                        var size = 0
+                        val parts = ArrayList<ByteArray>()
+                        while (i < messages.size && (parts.isEmpty() || size + messages[i].size < TV_BUNDLE_BYTES)) {
+                            parts += messages[i]
+                            size += messages[i].size
+                            i++
+                        }
+                        val bundle = Bundle().apply {
+                            putInt(TV_PARTS, parts.size)
+                            parts.forEachIndexed { k, p -> putByteArray("$TV_PART$k", p) }
+                        }
+                        session?.sendCustomCommand(to, TV_WORLD_DATA_COMMAND, bundle)
+                    }
+                }
+            }
         }
     }
 
@@ -945,18 +1228,31 @@ class PlaybackService : MediaLibraryService() {
         override fun onConnect(
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
-        ): MediaSession.ConnectionResult =
-            MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+        ): MediaSession.ConnectionResult {
+            // Attacca TV: what it shows needs the tone of each track (see refreshTvExtras); Attacca'em'up
+            // on the phone asks for the levels as Attacca TV does.
+            val tv = controller.packageName == TV_PACKAGE || controller.packageName == EMUP_PACKAGE
+            if (tv) {
+                tvControllers++
+                handler.post { refreshFavorite() }
+            }
+            return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(
                     MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
                         .add(CLOSE_COMMAND)
                         .add(PREVIOUS_GROUP_COMMAND)
                         .add(NEXT_GROUP_COMMAND)
                         .add(FAVORITE_COMMAND)
+                        .apply { if (tv) { add(TV_ORAMA_COMMAND); add(TV_WORLD_COMMAND); add(TV_GAME_COMMAND); add(TV_HUNT_COMMAND) } }
                         .build(),
                 )
                 .apply { if (session.isMediaNotificationController(controller)) setMediaButtonPreferences(phoneButtons()) }
                 .build()
+        }
+
+        override fun onDisconnected(session: MediaSession, controller: MediaSession.ControllerInfo) {
+            if (controller.packageName == TV_PACKAGE || controller.packageName == EMUP_PACKAGE) tvControllers = (tvControllers - 1).coerceAtLeast(0)
+        }
 
         override fun onCustomCommand(
             session: MediaSession,
@@ -969,6 +1265,11 @@ class PlaybackService : MediaLibraryService() {
                 ACTION_PREVIOUS_GROUP -> skipGroup(forward = false)
                 ACTION_NEXT_GROUP -> skipGroup(forward = true)
                 ACTION_FAVORITE -> toggleFavorite()
+                ACTION_TV_ORAMA -> if (controller.packageName == TV_PACKAGE) tvOramaWanted(controller, args)
+                ACTION_TV_WORLD -> if (controller.packageName == TV_PACKAGE || controller.packageName == EMUP_PACKAGE) tvWorldWanted(controller, args)
+                ACTION_TV_GAME -> if (controller.packageName == TV_PACKAGE || controller.packageName == EMUP_PACKAGE) tvGameCommand(args)
+                // Attacca'em'up in the World: a shot, a reload… (see TvHunt).
+                ACTION_TV_HUNT -> if (controller.packageName == TV_PACKAGE || controller.packageName == EMUP_PACKAGE) args.getString(TV_HUNT_LINE)?.let { tvWorld.command(it.take(80)) }
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         }
@@ -1054,7 +1355,60 @@ class PlaybackService : MediaLibraryService() {
         const val ACTION_NEXT_GROUP = "com.sadurni.attacca.NEXT_GROUP"
         val NEXT_GROUP_COMMAND = SessionCommand(ACTION_NEXT_GROUP, Bundle.EMPTY)
         const val ACTION_FAVORITE = "com.sadurni.attacca.FAVORITE"
+
+        /** Attacca TV, the companion app, and the session extras it reads (see refreshTvExtras). */
+        const val TV_PACKAGE = "com.sadurni.attacca.tv"
+        /** Attacca'em'up for the phone, which asks for each song's level as Attacca TV does (TV_WHAT "G"). */
+        const val EMUP_PACKAGE = "com.sadurni.attacca.emup"
+        const val TV_ID = "attacca.tv.id"
+        const val TV_ENERGY = "attacca.tv.energy"
+        const val TV_POSITIVITY = "attacca.tv.positivity"
+        const val TV_BPM = "attacca.tv.bpm"
+        const val TV_MOOD = "attacca.tv.mood"
+        const val TV_FAVORITE = "attacca.tv.favorite"
         val FAVORITE_COMMAND = SessionCommand(ACTION_FAVORITE, Bundle.EMPTY)
+
+        /**
+         * Attacca TV asks for O'rama ([TV_WIDTH] × [TV_HEIGHT]); each frame goes back to it as
+         * [ACTION_TV_FRAME] with [TV_PARTS] byte arrays [TV_PART]0… (TvDraw's datagrams).
+         */
+        const val ACTION_TV_ORAMA = "com.sadurni.attacca.TV_ORAMA"
+        val TV_ORAMA_COMMAND = SessionCommand(ACTION_TV_ORAMA, Bundle.EMPTY)
+        const val ACTION_TV_FRAME = "com.sadurni.attacca.TV_FRAME"
+        val TV_FRAME_COMMAND = SessionCommand(ACTION_TV_FRAME, Bundle.EMPTY)
+        const val TV_WIDTH = "width"
+        const val TV_HEIGHT = "height"
+        const val TV_PARTS = "parts"
+        const val TV_PART = "part"
+        private const val TV_WANT_MS = 2_000L
+
+        /**
+         * Attacca TV has a TV showing the World ([TV_WIDTH] × [TV_HEIGHT], [TV_CONNECTION]); what it
+         * needs goes back as [ACTION_TV_WORLD_DATA] with [TV_PARTS] messages [TV_PART]0… (TvWorld's).
+         */
+        const val ACTION_TV_WORLD = "com.sadurni.attacca.TV_WORLD"
+        val TV_WORLD_COMMAND = SessionCommand(ACTION_TV_WORLD, Bundle.EMPTY)
+        const val ACTION_TV_WORLD_DATA = "com.sadurni.attacca.TV_WORLD_DATA"
+        val TV_WORLD_DATA_COMMAND = SessionCommand(ACTION_TV_WORLD_DATA, Bundle.EMPTY)
+        const val TV_CONNECTION = "connection"
+
+        /** Attacca'em'up by bases: [TV_GAME_DO] "go" or "hold", with [TV_GAME_NUMBER] (see tvGameCommand). */
+        const val ACTION_TV_GAME = "com.sadurni.attacca.TV_GAME"
+        val TV_GAME_COMMAND = SessionCommand(ACTION_TV_GAME, Bundle.EMPTY)
+        /** Attacca'em'up in the World: a line of the game from the TV ([TV_HUNT_LINE], "shot 0 0.5 0.5 1234"…, see TvHunt). */
+        const val ACTION_TV_HUNT = "com.sadurni.attacca.TV_HUNT"
+        val TV_HUNT_COMMAND = SessionCommand(ACTION_TV_HUNT, Bundle.EMPTY)
+        const val TV_HUNT_LINE = "line"
+        const val TV_GAME_DO = "do"
+        const val TV_GAME_NUMBER = "number"
+        const val TV_VERSION = "version"
+        /** What the TV shows over the World's connection ("W", "A", "WA") and Art-tacca's picture size. */
+        const val TV_WHAT = "what"
+        const val TV_ART_WIDTH = "art_width"
+        const val TV_ART_HEIGHT = "art_height"
+        private const val TV_WORLD_KEEP_MS = 3_000L
+        private const val TV_BUNDLE_BYTES = 400 * 1024
+        private const val TV_FRAME_MS = 40L
 
         /** As the app's button: within this of a group's start, "previous" goes to the group before. */
         const val GROUP_RESTART_MS = 3_000L

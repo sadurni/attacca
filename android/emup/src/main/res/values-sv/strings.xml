@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">Nivån klar: %1$s</string>
+    <string name="level_figures">Monster: %1$d   Träff: %2$d %%</string>
+    <string name="level_score">Poäng: %1$d</string>
+    <string name="place_crypt">Kryptan</string>
+    <string name="place_street">Gatan om natten</string>
+    <string name="new_year">Gott nytt år!</string>
+    <string name="boss">BOSS!</string>
+    <string name="boss_down">BOSSEN FÄLLD!</string>
+    <string name="lives_plus">+2 liv</string>
+    <string name="reload">LADDA OM!</string>
+    <string name="fell">Du föll!</string>
+    <string name="again_soon">Låten börjar om…</string>
+    <string name="paused">Pausad i Attacca</string>
+    <string name="again">Igen!</string>
+    <string name="wait_attacca">Letar efter Attacca på den här telefonen…</string>
+    <string name="wait_attacca_more">Attacca måste vara installerad och uppdaterad.</string>
+    <string name="wait_play">Välj en lista i Attacca och spela den:</string>
+    <string name="wait_play_more">varje låt är en nivå, dess monster kommer ur musiken.</string>
+    <string name="plays">Attacca spelar:</string>
+    <string name="level_waits">Nivån är på väg…</string>
+    <string name="how_to">Tryck för att skjuta. Tryck med tomt vapen, eller med två fingrar, för att ladda om.</string>
+    <string name="mode_song">Spel: per låt</string>
+    <string name="mode_bases">Spel: bas för bas</string>
+    <string name="base_cleared">Basen rensad!</string>
+    <string name="pick_way">Skjut på en pil: varje väg spelar en annan låt</string>
+    <string name="base_line">Bas %1$d · %2$d kvar</string>
+    <string name="way_calmer">Lugnare</string>
+    <string name="way_onward">Framåt</string>
+    <string name="way_fiercer">Livligare</string>
+    <string name="bases_how">Bas för bas: rensa varje bas och skjut sedan på en pil; varje väg spelar en annan låt i listan.</string>
+    <string name="life_plus">+1 liv</string>
+    <string name="play_on">Tryck för att fortsätta</string>
+    <string name="how_more">Skaka telefonen för att också ladda om. Skjut på lådor, tunnor, fönster och lyktor: några döljer en överraskning.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Gatan</string>
+    <string name="world_how">Tryck på det som kommer mot dig för att skjuta. Två fingrar eller skaka: ladda om.</string>
+    <string name="world_coming">Attacca World är på väg…</string>
+    <string name="way_on">Till en annan låt</string>
+    <string name="hold_on">Håll ut!</string>
+    <string name="hold_back">Basen håller: låten går tillbaka</string>
+</resources>

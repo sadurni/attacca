@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">An gama mataki: %1$s</string>
+    <string name="level_figures">Dodanni: %1$d   Daidaito: %2$d%%</string>
+    <string name="level_score">Maki: %1$d</string>
+    <string name="place_crypt">Kogon kabari</string>
+    <string name="place_street">Titi da dare</string>
+    <string name="new_year">Barka da sabuwar shekara!</string>
+    <string name="boss">SHUGABA!</string>
+    <string name="boss_down">SHUGABA YA FADI!</string>
+    <string name="lives_plus">+2 rayuka</string>
+    <string name="reload">SAKE LODA!</string>
+    <string name="fell">Ka fadi!</string>
+    <string name="again_soon">Wakar ta sake farawa…</string>
+    <string name="paused">An dakatar a Attacca</string>
+    <string name="again">Kuma!</string>
+    <string name="wait_attacca">Ana neman Attacca a wannan wayar…</string>
+    <string name="wait_attacca_more">Dole a sanya Attacca kuma a sabunta ta.</string>
+    <string name="wait_play">Zabi jeri a Attacca ka kunna shi:</string>
+    <string name="wait_play_more">kowace waka mataki ce, dodanninta daga kida suke.</string>
+    <string name="plays">Attacca na kunnawa:</string>
+    <string name="level_waits">Matakinta na zuwa…</string>
+    <string name="how_to">Taba don harbi. Taba da bindiga babu harsashi, ko da yatsu biyu, don sake loda.</string>
+    <string name="mode_song">Wasa: da waƙa</string>
+    <string name="mode_bases">Wasa: da sansani</string>
+    <string name="base_cleared">An share sansani!</string>
+    <string name="pick_way">Harbi kibiya: kowace hanya tana kunna wata waƙa</string>
+    <string name="base_line">Sansani %1$d · saura %2$d</string>
+    <string name="way_calmer">Mai sanyi</string>
+    <string name="way_onward">Gaba</string>
+    <string name="way_fiercer">Mai kuzari</string>
+    <string name="bases_how">Da sansani: share kowane sansani, sannan ka harbi kibiya; kowace hanya tana kunna wata waƙar jerin.</string>
+    <string name="life_plus">+1 rai</string>
+    <string name="play_on">Taɓa don ci gaba</string>
+    <string name="how_more">Girgiza wayar don sake cika harsashi ma. Harbi akwatuna, ganguna, tagogi da fitilu: wasu suna da abin mamaki.</string>
+    <string name="to_world">World</string>
+    <string name="to_street">Titi</string>
+    <string name="world_how">Taɓa abin da ke zuwa gare ka don harbinsa. Yatsu biyu ko girgiza: sake ɗorawa.</string>
+    <string name="world_coming">Attacca World na zuwa…</string>
+    <string name="way_on">Zuwa wata waƙa</string>
+    <string name="hold_on">Jure!</string>
+    <string name="hold_back">Sansanin ya jure: waƙar ta koma baya</string>
+</resources>

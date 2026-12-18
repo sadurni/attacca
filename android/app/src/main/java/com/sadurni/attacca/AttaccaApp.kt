@@ -122,6 +122,7 @@ class AttaccaApp : Application() {
         com.sadurni.attacca.library.LiveTracks.store = java.io.File(filesDir, "release-types.tsv")
         appScope.launch(Background.dispatcher) {
             runCatching { com.sadurni.attacca.library.DamagedTracks.load() }
+            runCatching { com.sadurni.attacca.library.RepairedTracks.load(settings.musicFolder) }
             // Marks left by stricter rules are checked again.
             runCatching { com.sadurni.attacca.library.DamageCheck.recheckMarked() }
         }

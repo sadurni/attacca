@@ -419,17 +419,18 @@ internal fun rememberArtFeed(viewModel: PlayerViewModel, pictures: Boolean = fal
  * filling the strip; a tap opens the whole Art-tacca. It rests while the whole one is open.
  */
 @Composable
-internal fun ArtStrip(viewModel: PlayerViewModel, modifier: Modifier, onOpen: () -> Unit) {
+internal fun ArtStrip(viewModel: PlayerViewModel, modifier: Modifier, fade: Fade = Fade(), onOpen: () -> Unit) {
     val open by ArtShared.open
     val metrics = LocalContext.current.resources.displayMetrics
-    Box(modifier.background(Color(0xFF1C1B19))) {
+    // (Melting into a view beside it, no ground of its own: what is under its fading edge shows.)
+    Box(if (fade.isNone) modifier.background(Color(0xFF1C1B19)) else modifier) {
         if (!open) {
             val feed = rememberArtFeed(viewModel)
             androidx.compose.runtime.SideEffect {
                 feed.canvasHintW = metrics.widthPixels
                 feed.canvasHintH = metrics.heightPixels
             }
-            ArtCanvas(feed, fps60 = false, full = false, onFull = {}, onTap = onOpen)
+            ArtCanvas(feed, fps60 = false, full = false, onFull = {}, onTap = onOpen, fade = fade, strip = true)
         }
     }
 }
@@ -512,12 +513,14 @@ private suspend fun coverColoursOf(id: String): IntArray? = runCatching {
 
 /** The canvas (GL) and its taps: the whole screen, the title, the rest back. */
 @Composable
-private fun ArtCanvas(feed: ArtFeed, fps60: Boolean, full: Boolean, onFull: (Boolean) -> Unit, onTap: (() -> Unit)? = null, fade: Fade = Fade()) {
+private fun ArtCanvas(feed: ArtFeed, fps60: Boolean, full: Boolean, onFull: (Boolean) -> Unit, onTap: (() -> Unit)? = null, fade: Fade = Fade(), strip: Boolean = false) {
     var surface by remember { mutableStateOf<GLSurfaceView?>(null) }
     var texture by remember { mutableStateOf<GLTextureView?>(null) }
     // The whole Art-tacca: drawn as part of the window (not a surface of its own), so it shows with
     // World or O'rama beside it as any view does; its edges fade out in its own drawing (no layer of
-    // the window's to make each frame for it). The strip keeps a surface of its own.
+    // the window's to make each frame for it). The strip keeps a surface of its own, unless it melts
+    // into World or O'rama beside it: then it is part of the window too.
+    val ownSurface = onTap != null && fade.isNone
     val density = androidx.compose.ui.platform.LocalDensity.current
     androidx.compose.runtime.SideEffect {
         with(density) {
@@ -528,12 +531,12 @@ private fun ArtCanvas(feed: ArtFeed, fps60: Boolean, full: Boolean, onFull: (Boo
         }
         feed.fadeRightUntil = fade.rightUntil
     }
-    Box(Modifier.fillMaxSize().let { if (onTap == null) it.clipToBounds() else it.fadeEdges(fade) }) {
-        if (onTap == null) {
+    Box(Modifier.fillMaxSize().clipToBounds()) {
+        if (!ownSurface) {
             AndroidView(
                 factory = { c ->
                     GLTextureView(c).apply {
-                        setRenderer(ArtRenderer(feed, translucent = true))
+                        setRenderer(ArtRenderer(feed, strip = strip, translucent = true))
                         // (The rest of the window follows its frames.)
                         onFrame = com.sadurni.attacca.ui.common.FramePace::artFrame
                         texture = this
@@ -580,14 +583,16 @@ private fun ArtCanvas(feed: ArtFeed, fps60: Boolean, full: Boolean, onFull: (Boo
 }
 
 /** How far each edge of the painting fades out into the view beside it. */
-private data class Fade(
+internal data class Fade(
     val left: androidx.compose.ui.unit.Dp = 0.dp,
     val top: androidx.compose.ui.unit.Dp = 0.dp,
     val right: androidx.compose.ui.unit.Dp = 0.dp,
     val bottom: androidx.compose.ui.unit.Dp = 0.dp,
     /** How far down (a share of the height) the right edge fades: where something else is under it. */
     val rightUntil: Float = 1f,
-)
+) {
+    val isNone get() = left <= 0.dp && top <= 0.dp && right <= 0.dp && bottom <= 0.dp
+}
 
 /** How far the parts of a split screen reach into each other, fading. */
 private val MELT = 56.dp
@@ -596,7 +601,7 @@ private val MELT = 56.dp
 private val TRIPLE_MELT = 20.dp
 
 /** O'rama fading out at its [left] and [top] edges into what is under it (the painting, World). */
-private fun Modifier.meltEdges(left: androidx.compose.ui.unit.Dp, top: androidx.compose.ui.unit.Dp): Modifier = fadeEdges(Fade(left = left, top = top))
+internal fun Modifier.meltEdges(left: androidx.compose.ui.unit.Dp, top: androidx.compose.ui.unit.Dp): Modifier = fadeEdges(Fade(left = left, top = top))
 
 /** A part fading out at the edges [fade] asks for, into what is under it. */
 private fun Modifier.fadeEdges(fade: Fade): Modifier =

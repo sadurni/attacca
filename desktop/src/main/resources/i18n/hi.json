@@ -77,6 +77,7 @@
 "Attacca (on the phone) and Attacca Desktop measure the music the same way, so a collection needs measuring only once: export the library where it was measured and import it on the other side (Attacca: Settings → Backup). Tracks are matched by their path within the music folder and their size; the rest is measured by the next scan.": "Attacca (फ़ोन पर) और Attacca Desktop संगीत को एक ही तरह मापते हैं, इसलिए किसी संग्रह को सिर्फ़ एक बार मापना होता है: जहाँ मापा गया वहाँ लाइब्रेरी एक्सपोर्ट करें और दूसरी तरफ़ इम्पोर्ट करें (Attacca: सेटिंग्स → बैकअप)। ट्रैक संगीत फ़ोल्डर के अंदर उनके पाथ और आकार से मिलाए जाते हैं; बाकी अगले स्कैन में मापे जाते हैं।",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder (it takes the place of the picture there), the phone and other players see it too.": "Attacca Desktop इसे पहले से रखता है। एल्बम के फ़ोल्डर में cover.jpg के रूप में सहेजने पर (यह वहाँ के चित्र की जगह लेता है), फ़ोन और दूसरे प्लेयर भी इसे देखते हैं।",
 "Attacca Desktop keeps it already. Saved as cover.jpg in the album's folder, the phone and other players see it too.": "Attacca Desktop इसे पहले से रखता है। एल्बम के फ़ोल्डर में cover.jpg के रूप में सहेजने पर, फ़ोन और दूसरे प्लेयर भी इसे देखते हैं।",
+"Attacca TV runs on the Wii from the Homebrew Channel, on the same home network; it shows its address on the screen. Nothing leaves your network.": "Attacca TV, Homebrew Channel से Wii पर चलता है, उसी घरेलू नेटवर्क पर; यह स्क्रीन पर अपना पता दिखाता है। कुछ भी आपके नेटवर्क से बाहर नहीं जाता।",
 "Attacca lays it out by itself: the cover and the list at the left, the rest at the right.": "Attacca इसे ख़ुद सजाता है: कवर और सूची बाईं ओर, बाकी दाईं ओर।",
 "Attack": "अटैक",
 "Automatic": "स्वचालित",
@@ -644,6 +645,7 @@
 "Show O'rama here": "O'rama यहाँ दिखाएँ",
 "Show the waveform here": "वेवफ़ॉर्म यहाँ दिखाएँ",
 "Show the window": "विंडो दिखाएँ",
+"Show what plays on the TV with a Wii (Attacca TV), its remote controlling the player": "Wii (Attacca TV) से टीवी पर दिखाएँ कि क्या चल रहा है, उसका रिमोट प्लेयर को नियंत्रित करे",
 "Shown on the right and kept in Kept lists; Save also writes them in the folder above, for other players.": "दाईं ओर दिखाई जाती हैं और रखी गई सूचियों में रखी जाती हैं; सहेजें उन्हें दूसरे प्लेयरों के लिए ऊपर के फ़ोल्डर में भी लिखता है।",
 "Shuffle": "शफ़ल",
 "Side by side": "अगल-बगल",
@@ -705,6 +707,7 @@
 "The Great Wall": "चीन की महान दीवार",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2), with the same rules. Copy it to the root of the player, or open it in the web generator. The inclusion list goes in it as it is now.": "Rockbox प्लगइन और वेब जनरेटर इस फ़ाइल (attaccaplg.bpcr2) से उन्हीं नियमों के साथ ख़ुद जुड़ी सूचियाँ बनाते हैं। इसे प्लेयर के रूट में कॉपी करें, या वेब जनरेटर में खोलें। शामिल-सूची इसमें वैसी ही जाती है जैसी अभी है।",
 "The Rockbox plugin and the web generator make chained lists on their own from this file (attaccaplg.bpcr2, or any name ending in .bpcr2: the plugin lets you choose among them), with the same rules. Copy it to the root of the player, or open it in the web generator. Every inclusion list goes in it, to choose from there.": "Rockbox प्लगइन और वेब जनरेटर इस फ़ाइल (attaccaplg.bpcr2, या .bpcr2 पर ख़त्म होने वाला कोई भी नाम: प्लगइन उनमें से चुनने देता है) से उन्हीं नियमों के साथ ख़ुद जुड़ी सूचियाँ बनाते हैं। इसे प्लेयर के रूट में कॉपी करें, या वेब जनरेटर में खोलें। हर शामिल-सूची इसमें जाती है, वहाँ से चुनने के लिए।",
+"The Wii's address (only if it is not found by itself)": "Wii का पता (केवल तब जब वह अपने आप न मिले)",
 "The accent colour from the playing track's cover": "चल रहे ट्रैक के कवर से एक्सेंट रंग",
 "The accent from the playing track's cover": "चल रहे ट्रैक के कवर से एक्सेंट",
 "The background colour": "पृष्ठभूमि रंग",
@@ -907,5 +910,7 @@
 "{0} tracks: {1} with sound features, {2} with both edges.": "{0} ट्रैक: {1} ध्वनि की विशेषताओं के साथ, {2} दोनों किनारों के साथ।",
 "{0} without their silences (brought from the phone): their lists do not skip the silence at the edges. “Measure them” finds only those, keeping the rest.": "{0} उनकी ख़ामोशियों के बिना (फ़ोन से लाए गए): उनकी सूचियाँ छोरों पर ख़ामोशी नहीं छोड़तीं। “इन्हें मापें” सिर्फ़ वही ढूँढता है, बाकी रखते हुए।",
 "{0}, part {1} of {2}": "{0}, हिस्सा {1} / {2}",
-"… and {0} more": "… और {0}"
+"… and {0} more": "… और {0}",
+"Play Attacca'em'up on the Wii: each song a level, its monsters from the music": "Wii पर Attacca'em'up खेलें: हर गाना एक लेवल, उसके राक्षस संगीत के अनुसार",
+"Two players, a Wii Remote (in a gun, if you have one) each. There is no pause: the game goes with the song. When both players fall, the song starts again.": "दो खिलाड़ी, हर एक के पास एक Wii रिमोट (अगर हो तो किसी बंदूक में)। कोई विराम नहीं: खेल गाने के साथ चलता है। जब दोनों गिर जाते हैं, गाना फिर से शुरू होता है।"
 }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">ⵉⵙⵎⴰⵍ ⵎⴰⵢⴷ ⵉⵖⵔⴰ Attacca ⴳ ⵜⵉⵍⵉⴼⵉⵣⵢⵓⵏ, ⵙ Wii ⴳ ⵉⵜⵜⵎⵓⵙⵙⵓ Attacca TV, ⴳ ⵢⴰⵏ ⵓⵙⴰⵢⵙ ⵉⴹⴼⵕⵏ ⵉⵣⵍⵉ; ⵜⴰⵏⴱⴹⴰⵢⵜ ⵏ Wii ⴰⴷ ⵜⵏⴱⴹ ⵜⴰⵎⵓⵣⵉⴽⵜ.</string>
+    <string name="show_on_tv">ⵙⵎⵍ ⴳ ⵜⵉⵍⵉⴼⵉⵣⵢⵓⵏ</string>
+    <string name="attacca_connected">Attacca: ⵉⵇⵇⵏ</string>
+    <string name="attacca_missing">Attacca: ⵓⵔ ⵉⵜⵜⵓⴼⴰ (ⵉⵇⵇⴰⵏ ⴰⴷ ⵉⵜⵜⵓⵙⵔⵙ; ⵖⵔ ⴽⵔⴰ ⴳⵉⵙ)</string>
+    <string name="tv_found">ⵜⵉⵍⵉⴼⵉⵣⵢⵓⵏ: ⵜⵜⵓⴼⴰ ⴳ %1$s</string>
+    <string name="tv_looking">ⵜⵉⵍⵉⴼⵉⵣⵢⵓⵏ: ⴰⵔ ⵜⵜ ⵏⵙⵉⴳⴳⵉⵍ ⴳ ⵓⵥⵟⵟⴰ ⵏ ⵜⴷⴷⴰⵔⵜ ⵏⵏⴽ…</string>
+    <string name="now_playing">ⵉⵜⵜⵓⵖⵔⴰ: %1$s</string>
+    <string name="address">ⴰⵏⵙⴰ ⵏ Wii (ⵖⴰⵙ ⵎⴰ ⵓⵔ ⵉⵜⵜⵓⴼⴰ ⵙ ⵉⵅⴼ ⵏⵏⵙ)</string>
+    <string name="on_the_wii">ⴳ Wii: ⵕⵥⵎ Attacca TV ⵙⴳ Homebrew Channel, ⴳ ⵢⴰⵏ ⵓⵥⵟⵟⴰ ⵏ ⵜⴷⴷⴰⵔⵜ. ⵉⵙⵎⴰⵍ ⴰⵏⵙⴰ ⵏⵏⵙ ⵎⴰⵏⵉⵎ ⵉⵜⵜⵔⴰⵊⵓ.</string>
+    <string name="privacy">Attacca ⵙ ⵉⵅⴼ ⵏⵏⵙ ⵓⵔ ⵖⵓⵔⵙ ⴰⴽⵛⵛⵓⵎ ⵖⵔ ⵓⵏⵜⵔⵏⵉⵜ. ⴰⵙⵏⵙ ⴰⴷ ⴰⵎⵥⵥⵢⴰⵏ ⴷ ⵢⴰⵏ ⵓⵃⵔⵉⵛ ⴽⴰ ⵖⵓⵔ ⵉⵍⵍⴰ ⵓⴽⵛⵛⵓⵎ ⵖⵔ ⵓⵥⵟⵟⴰ, ⴷ ⵉⵙⴰⵡⴰⵍ ⵖⴰⵙ ⴷ ⵓⵥⵟⵟⴰ ⵏ ⵜⴷⴷⴰⵔⵜ ⵏⵏⴽ: ⵉⵜⵜⴰⵣⵏ ⵖⴰⵙ ⵖⵔ ⵜⵏⵙⵉⵡⵉⵏ ⵜⵉⵏⵥⵎⴰⵏⵉⵏ (192.168…, 10…, 172.16–31…) ⴷ ⵉⵙⴼⵍⴷ ⵖⴰⵙ ⵉ ⵏⵜⵜⵏⵜⵉ.</string>
+    <string name="channel_name">ⴰⵣⴷⴰⵢ ⴷ ⵜⵉⵍⵉⴼⵉⵣⵢⵓⵏ</string>
+    <string name="notification_text">ⴰⵙⵎⴰⵍ ⵏ ⵎⴰⵢⴷ ⵉⵖⵔⴰ Attacca ⴳ ⵜⵉⵍⵉⴼⵉⵣⵢⵓⵏ</string>
+    <string name="stop">ⵙⴱⴷⴷ</string>
+    <string name="game">ⵓⵔⴰⵔ ⵏ Attacca\'em\'up ⵖⴼ Wii</string>
+    <string name="game_hint">ⵓⵔⴰⵔ ⵏ ⵓⵙⵓⴼⵖ ⵉ ⵙⵉⵏ: ⴽⵓ ⵜⴰⵖⵓⵏⵜ ⴷ ⴰⵙⵡⵉⵔ, ⴳ Attacca World ⵏⵏⵙ ⵏⵖ ⴳ ⵢⴰⵏ ⵓⴱⵔⵉⴷ, ⵉⵎⵓⵏⵙⵜⵔⵏ ⵏⵏⵙ ⵙⴳ ⵓⵥⴰⵡⴰⵏ. + ⴳ Wii Remote ⵉⵙⴱⴻⴷⴷ ⵜ ⴷ ⵓⵥⴰⵡⴰⵏ; ⵎⵍ ⴷⵔⵏ ⵙⵉⵏ ⵉⵎⵓⵔⴰⵔⵏ, ⵜⴰⵖⵓⵏⵜ ⴰⴷ ⵜⴰⵍⵙ ⵙⴳ ⵜⵉⵣⵡⴰⵔ.</string>
+</resources>

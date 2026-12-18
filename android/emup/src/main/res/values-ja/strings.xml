@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="level_done">レベルクリア：%1$s</string>
+    <string name="level_figures">モンスター：%1$d   命中率：%2$d%%</string>
+    <string name="level_score">スコア：%1$d</string>
+    <string name="place_crypt">地下墓地</string>
+    <string name="place_street">夜の通り</string>
+    <string name="new_year">あけましておめでとう！</string>
+    <string name="boss">ボス！</string>
+    <string name="boss_down">ボス撃破！</string>
+    <string name="lives_plus">ライフ+2</string>
+    <string name="reload">リロード！</string>
+    <string name="fell">倒れた！</string>
+    <string name="again_soon">曲が最初から始まります…</string>
+    <string name="paused">Attaccaで一時停止中</string>
+    <string name="again">もう一度！</string>
+    <string name="wait_attacca">このスマホでAttaccaを探しています…</string>
+    <string name="wait_attacca_more">Attaccaをインストールし、最新にしてください。</string>
+    <string name="wait_play">Attaccaでリストを選んで再生：</string>
+    <string name="wait_play_more">曲ごとにひとつのレベル、モンスターは音楽から生まれます。</string>
+    <string name="plays">Attaccaで再生中：</string>
+    <string name="level_waits">レベルを準備中…</string>
+    <string name="how_to">タップで撃つ。弾切れでタップ、または2本指でリロード。</string>
+    <string name="mode_song">プレイ：曲ごと</string>
+    <string name="mode_bases">プレイ：拠点ごと</string>
+    <string name="base_cleared">拠点クリア！</string>
+    <string name="pick_way">矢印を撃とう：道ごとに別の曲が流れる</string>
+    <string name="base_line">拠点 %1$d · 残り %2$d</string>
+    <string name="way_calmer">穏やか</string>
+    <string name="way_onward">前へ</string>
+    <string name="way_fiercer">にぎやか</string>
+    <string name="bases_how">拠点ごと：拠点を制圧して矢印を撃とう。道ごとにリストの別の曲が流れる。</string>
+    <string name="life_plus">ライフ+1</string>
+    <string name="play_on">タップで再開</string>
+    <string name="how_more">スマホを振ってもリロードできます。木箱・樽・窓・街灯を撃とう：中にはお宝入りも。</string>
+    <string name="to_world">World</string>
+    <string name="to_street">ストリート</string>
+    <string name="world_how">向かってくるものをタップして撃つ。2本指か振ってリロード。</string>
+    <string name="world_coming">Attacca World がやって来ます…</string>
+    <string name="way_on">別の曲へ</string>
+    <string name="hold_on">耐えろ！</string>
+    <string name="hold_back">拠点は持ちこたえる：曲が少し戻ります</string>
+</resources>
