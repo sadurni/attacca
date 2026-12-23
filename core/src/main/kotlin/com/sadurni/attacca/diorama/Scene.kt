@@ -629,7 +629,7 @@ internal class Scene(
             if (!dense(i, 81, 0.3f + look.energy * 0.25f, cx, ZOOM_MID)) {
                 // Where there is no tree, now and then a cow or a sheep grazing, or a house.
                 val roll = hash(i, 85)
-                if (roll < 0.12f) grazer(cx, footMid(cx, h * 0.022f), h * 0.028f, hash(i, 86) < 0.5f, i)
+                if (roll < 0.12f) grazer(cx, midY(cx), h * 0.028f, hash(i, 86) < 0.5f, i)
                 else if (roll < 0.16f) house(cx, footMid(cx, h * 0.025f) + h * 0.004f, h * 0.045f, hash(i, 87) < 0.4f, id(HOUSE, i))
                 return@slots
             }
@@ -653,6 +653,8 @@ internal class Scene(
         // Touched: a jump for joy (a cow too).
         val jump = bounce(poked(gid), 800)
         val ground = groundAt - (jump?.get(0) ?: 0f) * s * 1.6f
+        // Standing as the hill is, its legs all on it.
+        leanOn(cx, ground, s * 0.6f) { midY(it) }
         val body = if (cow) 0xFFF2EFE8.toInt() else 0xFFF6F4EE.toInt()
         val dark = 0xFF2A2522.toInt()
         val legs = s * 0.5f
@@ -683,6 +685,7 @@ internal class Scene(
                 out.line(tip, s * 0.05f, mx, my, mx + s * 0.02f, my - s * 0.12f * k)
             }
         }
+        out.straight()
     }
 
     fun house(cx: Float, ground: Float, s: Float, windmill: Boolean, hid: Int = 0) {

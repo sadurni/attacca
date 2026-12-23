@@ -472,6 +472,8 @@ class ListGenerator(
      * as much as [fidelity] leaves, leading well from [lastId] (null: the first); not one of
      * [filters]' excluded, no artist of the last [recent] tracks within [artistSpacing]; about
      * [wantMs] long when given (the last song of a route, to end with it). Null when nothing is left.
+     * With a [seed] (the track a drive started from): only among the tracks like it (see [likeSeed]),
+     * the tone moving around the seed's own (see [com.sadurni.attacca.road.RoadMood.around]).
      */
     fun nextTone(
         lastId: String?,
@@ -482,15 +484,76 @@ class ListGenerator(
         filters: ChainFilters,
         artistSpacing: Int,
         wantMs: Long = 0L,
+        seed: Int? = null,
     ): String? {
-        val members = candidates.indices.filter { passes(it, filters) }
-        if (members.isEmpty()) return null
         val last = lastId?.let(::indexOf)?.takeIf { it >= 0 }
         val recentArtists = recent.takeLast(artistSpacing.coerceAtLeast(0)).mapNotNull { indexOf(it).takeIf { i -> i >= 0 } }.mapTo(HashSet()) { artistKeyOf(it) }
         val used = recent.mapNotNull { indexOf(it).takeIf { i -> i >= 0 } }.toHashSet()
+        val members = if (seed == null) candidates.indices.filter { passes(it, filters) }
+        else likeSeed(seed, filters) { it !in used && it != last && artistKeyOf(it).let { a -> a.isEmpty() || a !in recentArtists } }
+        if (members.isEmpty()) return null
+        val tone = com.sadurni.attacca.road.Tone(energy, positivity).let { t ->
+            if (seed == null) t else com.sadurni.attacca.road.RoadMood.around(com.sadurni.attacca.road.Tone(classification.energy[seed], classification.positivity[seed]), t)
+        }
         val rnd = kotlin.random.Random(System.nanoTime())
         val typical = typicalDistance(members, rnd)
-        return pickTone(members, used, recentArtists, last, energy, positivity, fidelity, typical, rnd, wantMs)?.let { candidates[it].id }
+        return pickTone(members, used, recentArtists, last, tone.energy, tone.positivity, fidelity, typical, rnd, wantMs)?.let { candidates[it].id }
+    }
+
+    /**
+     * The tracks like [seed] that pass [base], as close to it as they can be while leaving enough to
+     * choose from ([free]: those that could come next): its mood and sound family, its voice, and
+     * years and tempo around its own, wider step by step; then its second mood, the moods beside its
+     * own, other families, and any at last. Once out of its mood and family, only those that sound
+     * nearest to it. The moods and families [base] asks for are kept instead of the seed's.
+     */
+    fun likeSeed(seed: Int, base: ChainFilters, free: (Int) -> Boolean = { true }): List<Int> {
+        val k = classification
+        val c = candidates[seed]
+        val need = (candidates.size / 20).coerceIn(LIKE_SEED_MIN, LIKE_SEED_ENOUGH)
+        // (All below are among these.)
+        val all = candidates.indices.filter { it != seed && passes(it, base) }
+        fun ofMood(i: Int) = base.moods != null || k.moods[i] == k.moods[seed]
+        fun ofFamily(i: Int) = base.families != null || k.families[i] == k.families[seed]
+        fun enough(of: List<Int>) = of.count(free) >= need
+
+        val close = all.filter { ofMood(it) && ofFamily(it) }
+        val voiced = k.voice[seed] >= VOICE_PERCENTILE
+        val tempo = c.features.tempoBpm
+        fun near(step: Float, voice: Boolean, years: Boolean) = close.filter { i ->
+            (!voice || (k.voice[i] >= VOICE_PERCENTILE) == voiced) &&
+                (tempo <= 0f || abs(candidates[i].features.tempoBpm - tempo) <= tempo * BPM_MARGIN * step) &&
+                (!years || (candidates[i].year > 0 && abs(candidates[i].year - c.year) <= YEAR_MARGIN * step))
+        }
+        // (Years only when the seed has one, and the tracks near it mostly do.)
+        val fitYears = c.year > 0 && close.count { candidates[it].year > 0 } * 2 >= close.size
+        if (enough(close)) {
+            for (step in FIT_STEPS) near(step, voice = true, years = fitYears).let { if (enough(it)) return it }
+            for (step in FIT_STEPS) near(step, voice = true, years = false).let { if (enough(it)) return it }
+            return close
+        }
+        val seedMoods = setOfNotNull(k.moods[seed], k.secondMoods[seed])
+        val beside = seedMoods + seedMoods.flatMap(::moodsBeside)
+        val wider = listOf<(Int) -> Boolean>(
+            { ofFamily(it) && (base.moods != null || k.hasMood(it, seedMoods)) },
+            { ofFamily(it) && (base.moods != null || k.moods[it] in beside) },
+            { base.moods != null || k.moods[it] in beside },
+            { true },
+        )
+        for (allowed in wider) {
+            val found = all.filter(allowed)
+            if (enough(found)) return found.filter(free).sortedBy { k.distance(seed, it) }.take(need * LIKE_SEED_NEAREST)
+        }
+        return all
+    }
+
+    /** The moods next to [mood] by energy and positivity. */
+    private fun moodsBeside(mood: Mood): List<Mood> = when (mood) {
+        Mood.ENERGETIC -> listOf(Mood.CHEERFUL, Mood.TENSE)
+        Mood.CHEERFUL -> listOf(Mood.ENERGETIC, Mood.CALM)
+        Mood.CALM -> listOf(Mood.CHEERFUL, Mood.MELANCHOLIC)
+        Mood.MELANCHOLIC -> listOf(Mood.CALM, Mood.TENSE)
+        Mood.TENSE -> listOf(Mood.MELANCHOLIC, Mood.ENERGETIC)
     }
 
     /**
@@ -1108,6 +1171,12 @@ class ListGenerator(
         const val MIN_FACTOR = 2
 
         /** The windows around the seed at step 1 (years each way, BPM fraction, energy/positivity). */
+        /** Tracks like a seed to choose the next one from: enough with this many (fewer in a small collection). */
+        private const val LIKE_SEED_ENOUGH = 25
+        private const val LIKE_SEED_MIN = 5
+        /** Past the seed's mood and family: this many times those, the nearest to it. */
+        private const val LIKE_SEED_NEAREST = 3
+
         private const val YEAR_MARGIN = 2f
         private const val BPM_MARGIN = 0.04f
         private const val PERCENT_MARGIN = 0.05f

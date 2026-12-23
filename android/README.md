@@ -415,7 +415,12 @@ plays them so one song flows into the next.
   pedalling, cycling, fast; uphill, downhill). The list is one of your lists from the start, kept with its choices and growing as it
   goes: rename it (one for walking, another for the car…) and play it again, from Lists, the recent
   lists or a device, and the drive goes on adding to it. On the way the weather's menu also changes
-  the music to include and whether the route is drawn, kept with the list. **For a route (GPX)** makes the whole list before setting off, from a route
+  the music to include and whether the route is drawn, kept with the list.
+  It can **start from a track** (Create list from this track, or the switch when it starts, for the
+  playing one): every song is like it, in mood, sound family, years, tempo and voice, always
+  measured against it, and the road moves the music around its energy and positivity; only when few
+  such songs are left does the choice open up, little by little. The weather's menu sets or removes
+  it on the way. **For a route (GPX)** makes the whole list before setting off, from a route
   planned in any route planner or a trip recorded, on foot, by bike or by car (a recorded trip
   shows which by its speed; a planned one is timed for it), the list filling the route's time.
 - **A route followed live**: For a route (GPX) → Follow it live with the GPS makes the list as you

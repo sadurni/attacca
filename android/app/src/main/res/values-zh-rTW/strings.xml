@@ -2156,4 +2156,11 @@
     <string name="repaired_cut">去掉了 %1$s 秒受損聲音</string>
     <string name="repaired_by_copy">透過其 .bk 副本找到</string>
     <string name="repaired_forget">取消標記</string>
+    <string name="road_seed_button">從這首曲目上路…</string>
+    <string name="road_seed_from">從「%1$s」開始</string>
+    <string name="road_seed_hint">每首歌都與它相似（情緒、聲音家族、年代、速度、人聲），路況讓音樂在它周圍變化。只有這樣的歌所剩不多時，才會一點點放寬。</string>
+    <string name="road_seed_set">保持與這首相似的音樂</string>
+    <string name="road_seed_remove">不再以「%1$s」為準</string>
+    <string name="help_road_seed">• 「在路上」可以從一首曲目開始：在曲目選單中建立清單，或在出發時開啟開關。歌曲都與它相似，路況讓音樂在它周圍變化；清單框中的天氣選單可在途中變更或移除它。</string>
+    <string name="tip_road_seed">「在路上」可以從一首曲目開始：在曲目選單中建立清單，或在出發時開啟開關。歌曲都與它相似，路況讓音樂在它周圍變化；清單框中的天氣選單可在途中變更或移除它。</string>
 </resources>

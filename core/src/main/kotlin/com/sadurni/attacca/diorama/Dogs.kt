@@ -441,7 +441,12 @@ private fun Scene.drawDog(k: Int, dog: Dog, x: Float, state: Int, s: Float, run:
  * [foot] (a dog going up or down a hill), until [DrawList.straight].
  */
 internal fun Scene.groundLean(x: Float, foot: Float, half: Float) {
-    val tilt = kotlin.math.atan2(nearY(x + half) - nearY(x - half), 2f * half).coerceIn(-0.45f, 0.45f)
+    leanOn(x, foot, half) { nearY(it) }
+}
+
+/** As [groundLean], on any land: [ground] gives its height at an x. */
+internal inline fun Scene.leanOn(x: Float, foot: Float, half: Float, ground: (Float) -> Float) {
+    val tilt = kotlin.math.atan2(ground(x + half) - ground(x - half), 2f * half).coerceIn(-0.45f, 0.45f)
     if (abs(tilt) > 0.01f) out.turn(tilt, x, foot)
 }
 
@@ -554,13 +559,16 @@ internal fun Scene.dogsWatching() {
         }
         for ((k, dog) in order.withIndex()) {
             val dx = cx - span / 2f + k * gap
-            val ground = if (floe) seaLevel - s * 0.12f + rock else footNear(dx, s * 0.15f)
+            val ground = if (floe) seaLevel - s * 0.12f + rock else nearY(dx)
             val did = Scene.id(Scene.MATE, 950 + i * 4 + k)
             touchable(did, dx, ground - s * 0.35f, s * 0.4f)
             val jump = bounce(poked(did), 700)
             // Looking at the traveller: towards it, then after it once it has gone by.
             val dir = if (dx > travellerX) -1f else 1f
-            sittingDog(dog, dx, ground - (jump?.get(0) ?: 0f) * s * 0.6f, s, dir, helmet = world == World.SPACE || world == World.REEF)
+            val foot = ground - (jump?.get(0) ?: 0f) * s * 0.6f
+            if (!floe) groundLean(dx, foot, s * 0.25f)
+            sittingDog(dog, dx, foot, s, dir, helmet = world == World.SPACE || world == World.REEF)
+            out.straight()
         }
         if (floe) out.rect(Colors.alpha(p.near, 0.85f), cx - span / 2f - s * 0.8f, seaLevel + s * 0.03f + rock, cx + span / 2f + s * 0.85f, seaLevel + s * 0.14f + rock)
     }

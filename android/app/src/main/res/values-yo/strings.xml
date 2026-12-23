@@ -2164,4 +2164,11 @@
     <string name="repaired_cut">A yọ ìṣẹ́jú-àáyá %1$s ti ohùn tó bàjẹ́ kúrò</string>
     <string name="repaired_by_copy">A rí i nípasẹ̀ ẹ̀dà .bk rẹ̀</string>
     <string name="repaired_forget">Yọ àmì kúrò</string>
+    <string name="road_seed_button">Lójú ọ̀nà láti orin yìí…</string>
+    <string name="road_seed_from">Bẹ̀rẹ̀ láti “%1$s”</string>
+    <string name="road_seed_hint">Gbogbo orin ló jọ ọ́ (ìmọ̀lára, ẹbí ohùn, ọdún, ìyára, ohùn) ọ̀nà sì ń yí orin padà yí i ká. Ìgbà tí irú orin bẹ́ẹ̀ bá ku díẹ̀ nìkan ni yíyàn máa ń gbòòrò díẹ̀díẹ̀.</string>
+    <string name="road_seed_set">Dúró pẹ̀lú orin bí èyí</string>
+    <string name="road_seed_remove">Má tẹ̀lé “%1$s” mọ́</string>
+    <string name="help_road_seed">• Lójú ọ̀nà lè bẹ̀rẹ̀ láti orin kan: ṣẹ̀dá àkójọ láti àkójọ-àṣàyàn orin kan, tàbí lo bọ́tìnì nígbà ìbẹ̀rẹ̀. Àwọn orin jọ ọ́, ọ̀nà sì ń yí orin padà yí i ká; àkójọ-àṣàyàn ojú ọjọ́ nínú àpótí àkójọ máa ń yí i padà tàbí yọ ọ́ lójú ọ̀nà.</string>
+    <string name="tip_road_seed">Lójú ọ̀nà lè bẹ̀rẹ̀ láti orin kan: ṣẹ̀dá àkójọ láti àkójọ-àṣàyàn orin kan, tàbí lo bọ́tìnì nígbà ìbẹ̀rẹ̀. Àwọn orin jọ ọ́, ọ̀nà sì ń yí orin padà yí i ká; àkójọ-àṣàyàn ojú ọjọ́ nínú àpótí àkójọ máa ń yí i padà tàbí yọ ọ́ lójú ọ̀nà.</string>
 </resources>

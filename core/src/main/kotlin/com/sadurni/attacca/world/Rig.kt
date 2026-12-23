@@ -13,6 +13,20 @@ class Bone(val mesh: Mesh, val parent: Int, val px: Float, val py: Float, val pz
 class Rig(val bones: List<Bone>) {
     fun pose() = Pose(bones.size)
 
+    /** How far out the figure reaches about its foot, at scale 1 (worked out once; see [Mesh.reach]). */
+    val reach: Float by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        var r = 0f
+        for (b in bones) {
+            val d = b.mesh.data
+            var i = 0
+            while (i < d.size) {
+                r = maxOf(r, kotlin.math.hypot(d[i], d[i + 2]))
+                i += Mesh.STRIDE
+            }
+        }
+        r
+    }
+
     /** Each bone's matrix for [pose] under [base] (the figure's place in the world), into [out]. */
     fun matrices(base: FloatArray, pose: Pose, out: Array<FloatArray>) {
         for ((i, b) in bones.withIndex()) {

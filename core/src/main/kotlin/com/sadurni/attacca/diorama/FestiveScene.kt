@@ -156,6 +156,7 @@ private fun Scene.kingsOnCamels() {
         val ground = nearY(x)
         val step = sin(now / 300.0 + k).toFloat()
         val camel = 0xFFC8A36A.toInt()
+        groundLean(x, ground, s * 0.6f)
         out.circle(camel, x, ground - s * 1.25f, s * 0.75f)
         out.circle(camel, x - s * 0.2f, ground - s * 1.8f, s * 0.35f)
         out.line(camel, s * 0.3f, x + s * 0.6f, ground - s * 1.25f, x + s * 1.1f, ground - s * 2.05f)
@@ -168,6 +169,7 @@ private fun Scene.kingsOnCamels() {
         out.circle(0xFFFFE0C0.toInt(), x - s * 0.1f, ground - s * 2.9f, s * 0.2f)
         out.polygon(0xFFFFD54F.toInt())
         out.point(x - s * 0.3f, ground - s * 3.05f); out.point(x + s * 0.1f, ground - s * 3.05f); out.point(x - s * 0.1f, ground - s * 3.4f)
+        out.straight()
     }
 }
 

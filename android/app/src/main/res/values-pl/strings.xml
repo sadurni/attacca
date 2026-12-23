@@ -2177,4 +2177,11 @@
     <string name="repaired_cut">Usunięto %1$s s uszkodzonego dźwięku</string>
     <string name="repaired_by_copy">Rozpoznany po kopii .bk</string>
     <string name="repaired_forget">Usuń znak</string>
+    <string name="road_seed_button">W trasie od tego utworu…</string>
+    <string name="road_seed_from">Zacznij od „%1$s”</string>
+    <string name="road_seed_hint">Wszystkie utwory są do niego podobne (nastrój, rodzina brzmień, lata, tempo, głos), a droga porusza muzyką wokół niego. Dopiero gdy zostaje mało takich utworów, wybór stopniowo się poszerza.</string>
+    <string name="road_seed_set">Trzymaj się muzyki jak ten utwór</string>
+    <string name="road_seed_remove">Nie trzymaj się już „%1$s”</string>
+    <string name="help_road_seed">• W trasie może zacząć się od utworu: utwórz listę z menu utworu albo użyj przełącznika na starcie. Utwory są do niego podobne, a droga porusza muzyką wokół niego; menu pogody w polu listy zmienia go lub usuwa w drodze.</string>
+    <string name="tip_road_seed">W trasie może zacząć się od utworu: utwórz listę z menu utworu albo użyj przełącznika na starcie. Utwory są do niego podobne, a droga porusza muzyką wokół niego; menu pogody w polu listy zmienia go lub usuwa w drodze.</string>
 </resources>

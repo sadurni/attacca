@@ -2156,4 +2156,11 @@
     <string name="repaired_cut">傷んだ音を %1$s 秒取り除きました</string>
     <string name="repaired_by_copy">.bk のコピーで見つかりました</string>
     <string name="repaired_forget">印を外す</string>
+    <string name="road_seed_button">この曲からドライブ…</string>
+    <string name="road_seed_from">「%1$s」から始める</string>
+    <string name="road_seed_hint">どの曲もこの曲に似たもの（ムード、音の系統、年代、テンポ、声）になり、道のようすがその周りで音楽を動かします。似た曲が少なくなったときだけ、少しずつ範囲を広げます。</string>
+    <string name="road_seed_set">この曲のような音楽を続ける</string>
+    <string name="road_seed_remove">「%1$s」に合わせるのをやめる</string>
+    <string name="help_road_seed">• 「ドライブ中」は1曲から始められます。曲のメニューからリストを作るか、出発時のスイッチを使ってください。似た曲が続き、道のようすがその周りで音楽を動かします。リスト欄の天気メニューで、途中で変えたり外したりできます。</string>
+    <string name="tip_road_seed">「ドライブ中」は1曲から始められます。曲のメニューからリストを作るか、出発時のスイッチを使ってください。似た曲が続き、道のようすがその周りで音楽を動かします。リスト欄の天気メニューで、途中で変えたり外したりできます。</string>
 </resources>

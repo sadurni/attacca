@@ -2163,4 +2163,11 @@
     <string name="repaired_cut">%1$s sn bozuk ses çıkarıldı</string>
     <string name="repaired_by_copy">Kendi .bk kopyasından bulundu</string>
     <string name="repaired_forget">İşareti kaldır</string>
+    <string name="road_seed_button">Bu parçadan yola çık…</string>
+    <string name="road_seed_from">“%1$s” ile başla</string>
+    <string name="road_seed_hint">Bütün parçalar ona benzer (ruh hali, ses ailesi, yıllar, tempo, ses) ve yol müziği onun çevresinde değiştirir. Ancak böyle az parça kaldığında seçim yavaş yavaş genişler.</string>
+    <string name="road_seed_set">Bu parça gibi müzikte kal</string>
+    <string name="road_seed_remove">Artık “%1$s” parçasına bağlı kalma</string>
+    <string name="help_road_seed">• Yolda bir parçadan başlayabilir: bir parçanın menüsünden liste oluşturun ya da başlarken anahtarı kullanın. Parçalar ona benzer ve yol müziği onun çevresinde değiştirir; liste kutusundaki hava durumu menüsü onu yolda değiştirir veya kaldırır.</string>
+    <string name="tip_road_seed">Yolda bir parçadan başlayabilir: bir parçanın menüsünden liste oluşturun ya da başlarken anahtarı kullanın. Parçalar ona benzer ve yol müziği onun çevresinde değiştirir; liste kutusundaki hava durumu menüsü onu yolda değiştirir veya kaldırır.</string>
 </resources>

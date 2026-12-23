@@ -213,6 +213,19 @@ object RoadMood {
         return Tone(go(from.energy, to.energy), go(from.positivity, to.positivity))
     }
 
+    /**
+     * The [road]'s tone around a [seed]'s (the track a drive started from): the seed is the middle and
+     * the road moves it half as much as it would from its usual tone.
+     */
+    fun around(seed: Tone, road: Tone): Tone = Tone(
+        (seed.energy + (road.energy - USUAL.energy) * AROUND).coerceIn(0.02f, 0.98f),
+        (seed.positivity + (road.positivity - USUAL.positivity) * AROUND).coerceIn(0.02f, 0.98f),
+    )
+
+    /** An ordinary way by day, the middle of the tones above. */
+    private val USUAL = Tone(0.53f, 0.61f)
+    private const val AROUND = 0.5f
+
     /** (A tone's distance, for tests and the display.) */
     fun distance(a: Tone, b: Tone): Float = max(abs(a.energy - b.energy), abs(a.positivity - b.positivity))
 }

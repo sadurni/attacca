@@ -2163,4 +2163,11 @@
     <string name="repaired_cut">%1$s s de sonido dañado quitados</string>
     <string name="repaired_by_copy">Reconocido por su copia .bk</string>
     <string name="repaired_forget">Quitar marca</string>
+    <string name="road_seed_button">En ruta desde esta canción…</string>
+    <string name="road_seed_from">Empezar por “%1$s”</string>
+    <string name="road_seed_hint">Todas las canciones se le parecen (ánimo, familia de sonido, años, tempo, voz) y la ruta mueve la música a su alrededor. Solo cuando quedan pocas canciones así se va abriendo, poco a poco.</string>
+    <string name="road_seed_set">Seguir con música como esta canción</string>
+    <string name="road_seed_remove">Dejar de seguir a “%1$s”</string>
+    <string name="help_road_seed">• En ruta puede empezar por una canción: “Crear lista desde esta canción”, en el menú de una canción, o el interruptor al empezar la ruta. Las canciones se le parecen y la ruta mueve la música a su alrededor; el menú del clima, en el cuadro de lista, la cambia o la quita en el camino.</string>
+    <string name="tip_road_seed">En ruta puede empezar por una canción: “Crear lista desde esta canción”, en el menú de una canción, o el interruptor al empezar la ruta. Las canciones se le parecen y la ruta mueve la música a su alrededor; el menú del clima, en el cuadro de lista, la cambia o la quita en el camino.</string>
 </resources>

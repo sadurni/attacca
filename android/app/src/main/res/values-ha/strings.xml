@@ -2164,4 +2164,11 @@
     <string name="repaired_cut">An cire daƙiƙa %1$s na sautin da ya lalace</string>
     <string name="repaired_by_copy">An gano ta kwafinta na .bk</string>
     <string name="repaired_forget">Cire alama</string>
+    <string name="road_seed_button">A hanya daga wannan waƙa…</string>
+    <string name="road_seed_from">Fara da “%1$s”</string>
+    <string name="road_seed_hint">Duk waƙoƙin suna kama da ita (yanayi, dangin sauti, shekaru, sauri, murya) kuma hanya tana motsa kiɗan kewaye da ita. Sai lokacin da kaɗan suka rage zaɓin yake buɗewa a hankali.</string>
+    <string name="road_seed_set">Ci gaba da kiɗa irin wannan waƙa</string>
+    <string name="road_seed_remove">Daina bin “%1$s”</string>
+    <string name="help_road_seed">• A hanya na iya farawa daga waƙa: ƙirƙiri jeri daga menu na waƙa, ko yi amfani da maɓallin lokacin farawa. Waƙoƙin suna kama da ita kuma hanya tana motsa kiɗan kewaye da ita; menu na yanayin sama a akwatin jeri yana canza ta ko cire ta a hanya.</string>
+    <string name="tip_road_seed">A hanya na iya farawa daga waƙa: ƙirƙiri jeri daga menu na waƙa, ko yi amfani da maɓallin lokacin farawa. Waƙoƙin suna kama da ita kuma hanya tana motsa kiɗan kewaye da ita; menu na yanayin sama a akwatin jeri yana canza ta ko cire ta a hanya.</string>
 </resources>

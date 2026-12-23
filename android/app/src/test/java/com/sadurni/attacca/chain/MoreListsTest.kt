@@ -171,6 +171,32 @@ class MoreListsTest {
     }
 
     @Test
+    fun roadFromATrackKeepsToItsLike() {
+        val k = g.classification
+        val seed = 40
+        fun drive(energy: Float, positivity: Float, songs: Int): List<Int> {
+            val list = arrayListOf("t$seed")
+            repeat(songs) {
+                val next = g.nextTone(list.last(), list, energy, positivity, 0.7f, ChainFilters(excluded = list.toSet()), 2, seed = seed)!!
+                list.add(next)
+            }
+            assertEquals(list.size, list.toSet().size)
+            return list.drop(1).map(g::indexOf)
+        }
+        // A motorway asks for lively music: the drive stays by its calm track, a little livelier.
+        val lively = drive(0.9f, 0.9f, 6)
+        val calm = drive(0.1f, 0.1f, 6)
+        val e = { l: List<Int> -> l.map { k.energy[it] }.average() }
+        assertTrue("${e(lively)} ${e(calm)}", e(lively) < 0.5 && e(calm) < e(lively))
+        for (i in lively + calm) assertEquals(k.moods[seed], k.moods[i])
+        // It never runs dry while songs are left: it opens up as those like it are used.
+        val long = drive(0.5f, 0.5f, 199)
+        assertEquals(199, long.size)
+        fun away(l: List<Int>) = l.map { kotlin.math.abs(it - seed) }.average()
+        assertTrue(away(long.take(20)) < away(long.takeLast(20)))
+    }
+
+    @Test
     fun routeFillsItsTimeFollowingTheTones() {
         // An hour: calm for the first half, lively for the second.
         val list = g.followTimeline({ ms -> (if (ms < 1_800_000L) g.classification.energy[20] to g.classification.positivity[20] else g.classification.energy[180] to g.classification.positivity[180]) }, 3_600_000L, 0.7f, ChainFilters(), 2)!!

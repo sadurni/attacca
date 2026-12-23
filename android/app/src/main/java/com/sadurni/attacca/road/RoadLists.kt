@@ -21,6 +21,8 @@ object RoadLists {
         val strictMoods: Boolean = false,
         val families: Set<Int>? = null,
         val albumsFrom: String? = null,
+        /** The track the drive started from, whose like it keeps to; null: any music. */
+        val seed: String? = null,
     )
 
     fun fileOf(list: File): File = File(list.parentFile, list.name + ".road")
@@ -38,6 +40,7 @@ object RoadLists {
             strictMoods = o.optBoolean("strictMoods", false),
             families = o.optJSONArray("families")?.let { a -> (0 until a.length()).map { a.getInt(it) }.toHashSet() }?.ifEmpty { null },
             albumsFrom = o.optString("albumsFrom").ifBlank { null },
+            seed = o.optString("seed").ifBlank { null },
         )
     }.getOrNull()
 
@@ -52,6 +55,7 @@ object RoadLists {
             if (choices.strictMoods) o.put("strictMoods", true)
             choices.families?.let { o.put("families", JSONArray(it.toList())) }
             choices.albumsFrom?.let { o.put("albumsFrom", it) }
+            choices.seed?.let { o.put("seed", it) }
             fileOf(list).writeText(o.toString())
         }
     }

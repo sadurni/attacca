@@ -2164,4 +2164,11 @@
     <string name="repaired_cut">%1$s ሰ. የተበላሸ ድምፅ ተወግዷል</string>
     <string name="repaired_by_copy">በ.bk ቅጂው ተገኝቷል</string>
     <string name="repaired_forget">ምልክቱን አንሳ</string>
+    <string name="road_seed_button">ከዚህ ዘፈን በጉዞ ላይ…</string>
+    <string name="road_seed_from">ከ“%1$s” ጀምር</string>
+    <string name="road_seed_hint">ሁሉም ዘፈኖች እሱን ይመስላሉ (ስሜት፣ የድምፅ ቤተሰብ፣ ዓመታት፣ ፍጥነት፣ ድምፅ) መንገዱም ሙዚቃውን በዙሪያው ያንቀሳቅሳል። እንዲህ ያሉ ጥቂት ሲቀሩ ብቻ ምርጫው ቀስ በቀስ ይሰፋል።</string>
+    <string name="road_seed_set">እንደዚህ ዘፈን ባለ ሙዚቃ ቀጥል</string>
+    <string name="road_seed_remove">“%1$s”ን መከተል አቁም</string>
+    <string name="help_road_seed">• በጉዞ ላይ ከአንድ ዘፈን ሊጀምር ይችላል፦ ከዘፈን ምናሌ ዝርዝር ፍጠር ወይም ሲጀመር ማብሪያውን ተጠቀም። ዘፈኖቹ እሱን ይመስላሉ መንገዱም ሙዚቃውን በዙሪያው ያንቀሳቅሳል፤ በዝርዝር ሳጥኑ ያለው የአየር ሁኔታ ምናሌ በመንገድ ላይ ይቀይረዋል ወይም ያስወግደዋል።</string>
+    <string name="tip_road_seed">በጉዞ ላይ ከአንድ ዘፈን ሊጀምር ይችላል፦ ከዘፈን ምናሌ ዝርዝር ፍጠር ወይም ሲጀመር ማብሪያውን ተጠቀም። ዘፈኖቹ እሱን ይመስላሉ መንገዱም ሙዚቃውን በዙሪያው ያንቀሳቅሳል፤ በዝርዝር ሳጥኑ ያለው የአየር ሁኔታ ምናሌ በመንገድ ላይ ይቀይረዋል ወይም ያስወግደዋል።</string>
 </resources>

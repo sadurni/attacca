@@ -2170,4 +2170,11 @@
     <string name="repaired_cut">%1$s s de sunet deteriorat scoase</string>
     <string name="repaired_by_copy">Găsită după copia ei .bk</string>
     <string name="repaired_forget">Scoate semnul</string>
+    <string name="road_seed_button">La drum de la această piesă…</string>
+    <string name="road_seed_from">Pornește de la „%1$s”</string>
+    <string name="road_seed_hint">Toate piesele îi seamănă (stare, familie de sunet, ani, tempo, voce), iar drumul mișcă muzica în jurul ei. Doar când rămân puține astfel de piese alegerea se lărgește, puțin câte puțin.</string>
+    <string name="road_seed_set">Rămâi la muzică precum această piesă</string>
+    <string name="road_seed_remove">Nu mai urma „%1$s”</string>
+    <string name="help_road_seed">• La drum poate porni de la o piesă: creează o listă din meniul unei piese sau folosește comutatorul la plecare. Piesele îi seamănă, iar drumul mișcă muzica în jurul ei; meniul vremii, din caseta listei, o schimbă sau o scoate pe drum.</string>
+    <string name="tip_road_seed">La drum poate porni de la o piesă: creează o listă din meniul unei piese sau folosește comutatorul la plecare. Piesele îi seamănă, iar drumul mișcă muzica în jurul ei; meniul vremii, din caseta listei, o schimbă sau o scoate pe drum.</string>
 </resources>

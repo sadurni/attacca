@@ -302,9 +302,10 @@ internal fun Scene.groundVisitor(world: World) {
     touchable(vid, x, footNear(x, s * 0.5f) - s * 0.6f, s * 1.2f)
     // Touched: a high jump with a somersault (a seal dives and pops up again).
     val jump = bounce(poked(vid), 900)
-    val foot = footNear(x, s * 0.5f) - (jump?.get(0) ?: 0f) * s * 2.2f
+    val foot = nearY(x) - (jump?.get(0) ?: 0f) * s * 2.2f
     if (jump != null && kind != Runner.SEAL) out.turn(dir * jump[1], x, foot - s * 0.5f)
-    else if (jump == null && (kind == Runner.DOG || kind == Runner.WOLF)) groundLean(x, foot, s * 0.6f)
+    // On a hill they all lean with the ground (the seal is in the water).
+    else if (jump == null && kind != Runner.SEAL) groundLean(x, foot, s * (if (kind == Runner.CRAB || kind == Runner.RABBIT) 0.4f else 0.6f))
     val c = Colors.darker(Colors.mix(p.near, p.mid, 0.3f), 0.55f)
     val stride = sin(now / 70.0).toFloat()
     when (kind) {
@@ -503,7 +504,11 @@ internal fun Scene.spaceThings() {
         if (!dense(i, 271, 0.28f, cx, 1f)) return@slots
         val y = nearY(cx)
         when ((hash(i, 272) * 3).toInt()) {
-            0 -> martian(cx, y, h * 0.045f, i)
+            0 -> {
+                groundLean(cx, y, h * 0.045f * 0.2f)
+                martian(cx, y, h * 0.045f, i)
+                out.straight()
+            }
             1 -> { // crystals glowing with the sound
                 val c = Colors.mix(0xFF8AF0FF.toInt(), p.accent, 0.4f)
                 for (k in -1..1) {

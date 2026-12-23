@@ -645,12 +645,14 @@ object Props {
         b.bone(-1, 0f, 0f, 0f) {
             val c = 0xFFE8C27E.toInt()
             val d = 0xFFC79B58.toInt()
-            val s = 6f
+            // (Its sides go on down under the ground: however the land falls away, no gap shows under it.)
+            val s = 12f
+            val f = -7f
             val t = 7f
-            tri(-s, 0f, s, s, 0f, s, 0f, t, 0f, c)
-            tri(s, 0f, s, s, 0f, -s, 0f, t, 0f, d)
-            tri(s, 0f, -s, -s, 0f, -s, 0f, t, 0f, c)
-            tri(-s, 0f, -s, -s, 0f, s, 0f, t, 0f, d)
+            tri(-s, f, s, s, f, s, 0f, t, 0f, c)
+            tri(s, f, s, s, f, -s, 0f, t, 0f, d)
+            tri(s, f, -s, -s, f, -s, 0f, t, 0f, c)
+            tri(-s, f, -s, -s, f, s, 0f, t, 0f, d)
             // A golden capstone that glows.
             tri(-0.9f, t - 1f, 0.9f, 0.9f, t - 1f, 0.9f, 0f, t + 0.1f, 0f, glow(0xFFFFE08A.toInt()))
             tri(0.9f, t - 1f, 0.9f, 0.9f, t - 1f, -0.9f, 0f, t + 0.1f, 0f, glow(0xFFFFD060.toInt()))

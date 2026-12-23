@@ -2163,4 +2163,11 @@
     <string name="repaired_cut">Sekunde %1$s za sauti iliyoharibika zimeondolewa</string>
     <string name="repaired_by_copy">Imepatikana kwa nakala yake ya .bk</string>
     <string name="repaired_forget">Ondoa alama</string>
+    <string name="road_seed_button">Safarini kuanzia wimbo huu…</string>
+    <string name="road_seed_from">Anza na “%1$s”</string>
+    <string name="road_seed_hint">Nyimbo zote zinafanana nao (hisia, familia ya sauti, miaka, kasi, sauti ya mwimbaji) na barabara huusogeza muziki kuuzunguka. Uchaguzi hupanuka kidogo kidogo pale tu zinapobaki chache.</string>
+    <string name="road_seed_set">Baki na muziki kama wimbo huu</string>
+    <string name="road_seed_remove">Usifuate tena “%1$s”</string>
+    <string name="help_road_seed">• Safarini inaweza kuanza na wimbo: tengeneza orodha kutoka menyu ya wimbo, au tumia swichi unapoanza. Nyimbo zinafanana nao na barabara huusogeza muziki kuuzunguka; menyu ya hali ya hewa kwenye kisanduku cha orodha huubadilisha au kuuondoa njiani.</string>
+    <string name="tip_road_seed">Safarini inaweza kuanza na wimbo: tengeneza orodha kutoka menyu ya wimbo, au tumia swichi unapoanza. Nyimbo zinafanana nao na barabara huusogeza muziki kuuzunguka; menyu ya hali ya hewa kwenye kisanduku cha orodha huubadilisha au kuuondoa njiani.</string>
 </resources>

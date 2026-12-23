@@ -2163,4 +2163,11 @@
     <string name="repaired_cut">%1$s ⵜⵙⵉⵏ ⵏ ⵓⵎⵙⵍⵉ ⵉⵅⵙⵔⵏ ⵉⵜⵜⵓⴽⴽⵙⵏ</string>
     <string name="repaired_by_copy">ⵉⵜⵜⵓⴰⴼ ⵙ ⵓⵏⵖⵍ ⵏⵏⵙ .bk</string>
     <string name="repaired_forget">ⴽⴽⵙ ⵜⴰⵎⴰⵜⴰⵔⵜ</string>
+    <string name="road_seed_button">ⴳ ⵓⴱⵔⵉⴷ ⵙⴳ ⵓⵣⵍⴰⵏ ⴰⴷ…</string>
+    <string name="road_seed_from">ⴱⴷⵓ ⵙ “%1$s”</string>
+    <string name="road_seed_hint">ⴰⴽⴽ ⵓⵣⵍⴰⵏⵏ ⵔⵡⴰⵙⵏ ⵜ (ⵓⵏⴼⴰⵙ, ⵜⴰⵡⵊⴰ ⵏ ⵉⵎⵙⵍⵉ, ⵉⵙⴳⴳⵯⴰⵙⵏ, ⴰⵣⵣⵍⴰ, ⴰⵡⴰⵍ) ⴷ ⵓⴱⵔⵉⴷ ⴰⵔ ⵉⵙⵎⵓⵜⵜⵓⵢ ⴰⵥⴰⵡⴰⵏ ⵖⴼ ⵜⵎⴰ ⵏⵏⵙ. ⵖⴰⵙ ⵎⴽ ⴷ ⵇⵇⵉⵎⵏ ⴷⵔⵓⵙ ⴰⴷ ⵜⴰⵙⵙⵓⵎ ⵜⵙⵜⵉ, ⵉⵎⵉⴽ ⵙ ⵉⵎⵉⴽ.</string>
+    <string name="road_seed_set">ⵇⵇⵉⵎ ⴷ ⵓⵥⴰⵡⴰⵏ ⴰⵎ ⵓⵣⵍⴰⵏ ⴰⴷ</string>
+    <string name="road_seed_remove">ⴰⴷ ⵓⵔ ⵜⴹⴼⵓⵔⴷ “%1$s”</string>
+    <string name="help_road_seed">• ⴳ ⵓⴱⵔⵉⴷ ⵉⵖⵉⵢ ⴰⴷ ⵉⴱⴷⵓ ⵙⴳ ⵓⵣⵍⴰⵏ: ⵙⴽⵔ ⵜⴰⵍⴳⴰⵎⵜ ⵙⴳ ⵓⵎⵓⵖ ⵏ ⵓⵣⵍⴰⵏ, ⵏⵖ ⵙⵎⵔⵙ ⴰⵙⵏⴼⵍ ⴳ ⵜⵉⵣⵡⵓⵔⵉ. ⵓⵣⵍⴰⵏⵏ ⵔⵡⴰⵙⵏ ⵜ ⴷ ⵓⴱⵔⵉⴷ ⴰⵔ ⵉⵙⵎⵓⵜⵜⵓⵢ ⴰⵥⴰⵡⴰⵏ ⵖⴼ ⵜⵎⴰ ⵏⵏⵙ; ⵓⵎⵓⵖ ⵏ ⵓⵏⵣⵡⵉ ⴰⵔ ⵜ ⵉⵙⵏⴼⴰⵍ ⵏⵖ ⴰⵔ ⵜ ⵉⵜⵜⴽⴽⵙ ⴳ ⵓⴱⵔⵉⴷ.</string>
+    <string name="tip_road_seed">ⴳ ⵓⴱⵔⵉⴷ ⵉⵖⵉⵢ ⴰⴷ ⵉⴱⴷⵓ ⵙⴳ ⵓⵣⵍⴰⵏ: ⵙⴽⵔ ⵜⴰⵍⴳⴰⵎⵜ ⵙⴳ ⵓⵎⵓⵖ ⵏ ⵓⵣⵍⴰⵏ, ⵏⵖ ⵙⵎⵔⵙ ⴰⵙⵏⴼⵍ ⴳ ⵜⵉⵣⵡⵓⵔⵉ. ⵓⵣⵍⴰⵏⵏ ⵔⵡⴰⵙⵏ ⵜ ⴷ ⵓⴱⵔⵉⴷ ⴰⵔ ⵉⵙⵎⵓⵜⵜⵓⵢ ⴰⵥⴰⵡⴰⵏ ⵖⴼ ⵜⵎⴰ ⵏⵏⵙ; ⵓⵎⵓⵖ ⵏ ⵓⵏⵣⵡⵉ ⴰⵔ ⵜ ⵉⵙⵏⴼⴰⵍ ⵏⵖ ⴰⵔ ⵜ ⵉⵜⵜⴽⴽⵙ ⴳ ⵓⴱⵔⵉⴷ.</string>
 </resources>

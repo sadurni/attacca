@@ -542,7 +542,6 @@ class WorldRenderer(
         post.surfaceLost()
         mirrorFbo = 0; mirrorTex = 0; mirrorDepth = 0; mirrorW = 0; mirrorH = 0
         shadeGpu = null
-        rigReach.clear()
     }
 
     override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) {
@@ -586,21 +585,8 @@ class WorldRenderer(
     /** A disc of shade on the ground (unit radius, black), laid under the figures in high quality. */
     private var shadeGpu: Gpu? = null
 
-    /** How far out each figure reaches about its foot, at scale 1. */
-    private val rigReach = HashMap<com.sadurni.attacca.world.Rig, Float>()
-
-    private fun reachOf(rig: com.sadurni.attacca.world.Rig): Float = rigReach.getOrPut(rig) {
-        var r = 0f
-        for (bone in rig.bones) {
-            val d = bone.mesh.data
-            var i = 0
-            while (i < d.size) {
-                r = max(r, kotlin.math.hypot(d[i], d[i + 2]))
-                i += Mesh.STRIDE
-            }
-        }
-        r.coerceIn(0.25f, 2.6f)
-    }
+    /** How far out a figure reaches about its foot, at scale 1 (kept by the figure, see Rig.reach). */
+    private fun reachOf(rig: com.sadurni.attacca.world.Rig): Float = rig.reach.coerceIn(0.25f, 2.6f)
 
     /** The soft shade under the figures standing on [land] (several discs, darker towards the middle). */
     private fun drawShades(land: WorldLand, modelLoc: Int, alphaLoc: Int) {
@@ -1386,20 +1372,6 @@ class WorldRenderer(
     private fun uniform(program: Int, name: String): Int =
         uniforms.getOrPut(program) { HashMap() }.getOrPut(name) { GLES30.glGetUniformLocation(program, name) }
 
-    /** The radius about its own origin of each bone's mesh, for leaving out the bones out of sight. */
-    private val meshReach = java.util.IdentityHashMap<Mesh, Float>()
-
-    private fun meshReachOf(mesh: Mesh): Float = meshReach.getOrPut(mesh) {
-        val d = mesh.data
-        var r = 0f
-        var i = 0
-        while (i < d.size) {
-            r = max(r, d[i] * d[i] + d[i + 1] * d[i + 1] + d[i + 2] * d[i + 2])
-            i += Mesh.STRIDE
-        }
-        kotlin.math.sqrt(r)
-    }
-
     private val boneBox = FloatArray(6)
 
     /** Whether [mesh] drawn with the model matrix [m] may be in sight (a box about all it reaches). */
@@ -1407,7 +1379,7 @@ class WorldRenderer(
         val sx = m[0] * m[0] + m[1] * m[1] + m[2] * m[2]
         val sy = m[4] * m[4] + m[5] * m[5] + m[6] * m[6]
         val sz = m[8] * m[8] + m[9] * m[9] + m[10] * m[10]
-        val r = meshReachOf(mesh) * kotlin.math.sqrt(max(sx, max(sy, sz))) + 0.5f
+        val r = mesh.reach * kotlin.math.sqrt(max(sx, max(sy, sz))) + 0.5f
         boneBox[0] = m[12] - r; boneBox[1] = m[13] - r; boneBox[2] = m[14] - r
         boneBox[3] = m[12] + r; boneBox[4] = m[13] + r; boneBox[5] = m[14] + r
         return inSight(boneBox, 0f)

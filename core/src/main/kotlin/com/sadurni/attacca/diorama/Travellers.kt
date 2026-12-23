@@ -798,8 +798,14 @@ internal fun Scene.crowd(song: SongLook) {
                 turned(slope(x - s * 0.32f, x + s * 0.32f), x, ground) { car(x, ground, s, color, if (look.night > 0.3f) 1 else 0, false) }
             }
             Traveller.SHIP -> ship(x, s * 0.8f, dy = (if (k % 2 == 0) -1f else 1f) * s * (0.9f + 0.4f * k), tricks = false)
-            Traveller.CAMEL -> camelShape(x, (nearY(x - s * 0.4f) + nearY(x + s * 0.4f)) / 2f, s, if (playing) phase / 2f else 0f, color)
-            Traveller.ELEPHANT -> elephantShape(x, (nearY(x - s * 0.45f) + nearY(x + s * 0.45f)) / 2f, s * 0.9f, if (playing) phase / 2f else 0f, color, null)
+            Traveller.CAMEL -> {
+                val ground = (nearY(x - s * 0.4f) + nearY(x + s * 0.4f)) / 2f
+                turned(slope(x - s * 0.4f, x + s * 0.4f), x, ground) { camelShape(x, ground, s, if (playing) phase / 2f else 0f, color) }
+            }
+            Traveller.ELEPHANT -> {
+                val ground = (nearY(x - s * 0.45f) + nearY(x + s * 0.45f)) / 2f
+                turned(slope(x - s * 0.45f, x + s * 0.45f), x, ground) { elephantShape(x, ground, s * 0.9f, if (playing) phase / 2f else 0f, color, null) }
+            }
             Traveller.ICEBERG, Traveller.CANOE, Traveller.SUBMARINE -> {}
         }
     }

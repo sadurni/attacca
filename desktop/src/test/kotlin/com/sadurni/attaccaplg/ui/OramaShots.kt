@@ -77,6 +77,22 @@ fun main(args: Array<String>) {
         d.show(Diorama.Song("sign-$world", look, SongWave(wave, 240_000, 2_000, 236_000)), SongWave(nextWave, 200_000, 1_000, 199_000), 0, "Next Song Title", "7/23")
         shot(File(out, "sign-${world.lowercase()}-${at / 1000}.png"), 1280, 640, d, at, startMs = 30_000L)
     }
+    // Steep ground: everyone standing or running on it leans with the hill.
+    val steep = FloatArray(512) { i -> 0.55f + 0.42f * sin(i * 0.75).toFloat() }
+    for (name in listOf("meadow", "city", "castle", "coast", "neon", "space", "w-desert", "w-jungle", "w-canyon", "w-reef")) for (k in 0 until 6) {
+        val d = Diorama()
+        if (name == "meadow") d.festive(com.sadurni.attacca.festive.Festivity.CHRISTMAS, true)
+        val look = Looks.of(looks.getValue(name)).let { if (name == "meadow") Looks.inWorld(it, com.sadurni.attacca.diorama.World.MEADOW) else it }
+        d.show(Diorama.Song("lean-$name", look, SongWave(steep, 240_000, 0, 240_000)), null, 0)
+        shot(File(out, "lean-$name-$k.png"), 1280, 640, d, 20_000L + k * 31_000L, startMs = 14_000L * (k + 1) + 5_000L + k * 700L)
+    }
+    // Loud all along: others of the traveller's kind come along with it, on hills too.
+    val loudHills = FloatArray(512) { i -> 0.8f + 0.2f * sin(i * 0.75).toFloat() }
+    for (name in listOf("w-desert", "w-jungle", "meadow")) for (k in 0 until 16) {
+        val d = Diorama()
+        d.show(Diorama.Song("crowd-$name", Looks.of(looks.getValue(name)), SongWave(loudHills, 240_000, 0, 240_000)), null, 0)
+        shot(File(out, "crowd-$name-$k.png"), 1280, 640, d, 12_000L * (k + 2) + 3_500L, startMs = 14_000L * (k + 1))
+    }
     // Halfway through the change from the city to the ice.
     val d = Diorama()
     d.show(Diorama.Song("a", Looks.of(looks.getValue("city")), SongWave(wave, 240_000, 2_000, 236_000)), SongWave(nextWave, 200_000, 1_000, 199_000), 0)

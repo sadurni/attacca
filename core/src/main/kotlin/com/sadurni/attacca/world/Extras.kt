@@ -271,10 +271,9 @@ class Extras(private val land: WorldLand, seed: Int) {
         if (land.look.world == World.DESERT && peakZ != null) {
             pyramidRise = maxOf(pyramidRise, peak)
             if (pyramidRise > 0.01f) {
-                val (px, pz) = pyramidSpot(peakZ)
-                val ground = minOf(land.heightAt(px - 18f, pz), land.heightAt(px + 18f, pz), land.heightAt(px, pz - 18f), land.heightAt(px, pz + 18f))
+                val (px, pz, top) = pyramidSpot(peakZ)
                 val rise = pyramidRise * pyramidRise * (3 - 2 * pyramidRise)
-                val base = ground - 0.5f - (1 - rise) * 48f
+                val base = top - 7.1f * 5f - (1 - rise) * 48f
                 out += Draw(Props.peakPyramid, Mat4.model(px, base, pz, 0.6f, s = 5f), pyramidPose)
                 // A glint on its tip, turned to the camera, twinkling and swelling with the peak.
                 if (rise > 0.6f) {
@@ -305,22 +304,23 @@ class Extras(private val land: WorldLand, seed: Int) {
         return best
     }
 
-    /** What the song's peak shows on the land (the desert's pyramid, halfway up its height), or null: the sky's show. */
+    /** What the song's peak shows on the land (the desert's pyramid, a little under its tip), or null: the sky's show. */
     fun peakSight(): FloatArray? {
         val at = pyramidAt?.second ?: return null
         if (pyramidRise < 0.01f) return null
-        return floatArrayOf(at[0], land.heightAt(at[0], at[1]) + 30f * pyramidRise, at[1])
+        return floatArrayOf(at[0], at[2] - 8f - 22f * (1 - pyramidRise), at[1])
     }
 
     /**
      * Where the desert's peak pyramid stands for a peak at row [peakZ]: well back from the way, in
      * the background, with nothing of its base on the way however it winds; found once and kept,
-     * so it stays where it is.
+     * so it stays where it is. The land is not drawn that far out, so its height is taken from what
+     * is seen from the way: its tip a little over the hills before it, never so high that it leaves
+     * the picture. Gives its x, z and the height of its tip.
      */
     private fun pyramidSpot(peakZ: Float): FloatArray {
         pyramidAt?.let { if (it.first == peakZ) return it.second }
-        val pz = peakZ + 40f
-        val turn = if ((land.centerAt(pz) - land.centerAt(pz - 20f)) > 0) -1f else 1f
+        val turn = if ((land.centerAt(peakZ + 40f) - land.centerAt(peakZ + 20f)) > 0) -1f else 1f
         // The base is 60 wide (turned): clear of the way within its whole round, with room to spare.
         val reach = 44f
         fun clear(x: Float, z: Float): Boolean {
@@ -332,16 +332,38 @@ class Extras(private val land: WorldLand, seed: Int) {
             }
             return true
         }
-        var spot: FloatArray? = null
-        var d = 100f
-        while (spot == null && d <= 175f) {
-            for (side in floatArrayOf(turn, -turn)) {
-                val x = land.centerAt(pz) + side * d
-                if (clear(x, pz)) { spot = floatArrayOf(x, pz); break }
+        // How steeply the hills rise before (x, z), seen from the way about the peak.
+        fun hills(x: Float, z: Float): Float {
+            var most = 0f
+            for (from in floatArrayOf(peakZ - 10f, peakZ, peakZ + 12f)) {
+                val eyeX = land.centerAt(from)
+                val eyeY = land.pathAt(from) + 3f
+                val far = kotlin.math.hypot(x - eyeX, z - from)
+                var s = 10f
+                while (s < far) {
+                    val qx = eyeX + (x - eyeX) * s / far
+                    if (abs(qx) > WorldLand.HALF_WIDTH) break
+                    most = maxOf(most, (land.heightAt(qx, from + (z - from) * s / far) - eyeY) / s)
+                    s += 3f
+                }
             }
-            d += 10f
+            return most
         }
-        val at = spot ?: floatArrayOf(land.centerAt(pz) + turn * 185f, pz)
+        // Where the hills before it are lowest, about there: nearest and on the bend's outside if all are alike.
+        var x = 0f
+        var pz = peakZ + 40f
+        var before = Float.MAX_VALUE
+        var least = Float.MAX_VALUE
+        for (ahead in floatArrayOf(40f, 58f, 24f, 74f)) for (side in floatArrayOf(turn, -turn)) {
+            var d = 100f
+            while (d <= 175f && !clear(land.centerAt(peakZ + ahead) + side * d, peakZ + ahead)) d += 10f
+            val cx = land.centerAt(peakZ + ahead) + side * d
+            val h = hills(cx, peakZ + ahead)
+            val cost = maxOf(h, 0.16f) + (if (side == turn) 0f else 0.03f) + abs(ahead - 40f) * 0.001f + (d - 100f) * 0.001f
+            if (cost < least) { least = cost; before = h; x = cx; pz = peakZ + ahead }
+        }
+        val up = (before + 0.07f).coerceIn(0.26f, 0.44f)
+        val at = floatArrayOf(x, pz, land.pathAt(peakZ) + 3f + up * kotlin.math.hypot(x - land.centerAt(peakZ), pz - peakZ))
         pyramidAt = peakZ to at
         return at
     }

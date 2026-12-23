@@ -2163,4 +2163,11 @@
     <string name="repaired_cut">%1$s s de so danyat trets</string>
     <string name="repaired_by_copy">Reconegut per la seva còpia .bk</string>
     <string name="repaired_forget">Treu la marca</string>
+    <string name="road_seed_button">En ruta des d\'aquest tema…</string>
+    <string name="road_seed_from">Comença per «%1$s»</string>
+    <string name="road_seed_hint">Tots els temes s\'hi assemblen (estat d\'ànim, família de so, anys, tempo, veu) i la ruta mou la música al seu voltant. Només quan en queden pocs s\'obre, a poc a poc.</string>
+    <string name="road_seed_set">Segueix amb música com aquest tema</string>
+    <string name="road_seed_remove">Deixa de seguir «%1$s»</string>
+    <string name="help_road_seed">• En ruta pot començar per un tema: crea una llista des del menú d\'un tema, o fes servir l\'interruptor en començar la ruta. Els temes s\'hi assemblen i la ruta mou la música al seu voltant; el menú del temps, al quadre de llista, el canvia o el treu pel camí.</string>
+    <string name="tip_road_seed">En ruta pot començar per un tema: crea una llista des del menú d\'un tema, o fes servir l\'interruptor en començar la ruta. Els temes s\'hi assemblen i la ruta mou la música al seu voltant; el menú del temps, al quadre de llista, el canvia o el treu pel camí.</string>
 </resources>

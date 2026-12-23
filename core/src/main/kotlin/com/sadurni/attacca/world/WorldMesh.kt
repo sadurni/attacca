@@ -6,6 +6,20 @@ import kotlin.math.sqrt
 
 /** Triangles ready for the screen: x, y, z, r, g, b, nx, ny, nz for each corner ([STRIDE] floats). */
 class Mesh(val data: FloatArray, val vertices: Int) {
+    /**
+     * The radius about its own origin of all it reaches, worked out once. (Kept here, never in a
+     * table by mesh: such a table holds every song's figures for as long as the screen is open.)
+     */
+    val reach: Float by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        var r = 0f
+        var i = 0
+        while (i < data.size) {
+            r = maxOf(r, data[i] * data[i] + data[i + 1] * data[i + 1] + data[i + 2] * data[i + 2])
+            i += STRIDE
+        }
+        sqrt(r)
+    }
+
     companion object {
         const val STRIDE = 9
     }

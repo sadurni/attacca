@@ -2174,4 +2174,11 @@
     <string name="repaired_cut">%1$s s of damaged sound left out</string>
     <string name="repaired_by_copy">Found by its .bk copy</string>
     <string name="repaired_forget">Unmark</string>
+    <string name="road_seed_button">On the road from this track…</string>
+    <string name="road_seed_from">Start from “%1$s”</string>
+    <string name="road_seed_hint">Every song is like it (mood, sound family, years, tempo, voice) and the road moves the music around it. Only when few such songs are left does it open up, little by little.</string>
+    <string name="road_seed_set">Keep to music like this track</string>
+    <string name="road_seed_remove">No longer keep to “%1$s”</string>
+    <string name="help_road_seed">• On the road can start from a track: “Create list from this track”, in a track’s menu, or the switch when the drive starts. The songs are like it and the road moves the music around it; the weather’s menu in the list box changes or removes it on the way.</string>
+    <string name="tip_road_seed">On the road can start from a track: “Create list from this track”, in a track’s menu, or the switch when the drive starts. The songs are like it and the road moves the music around it; the weather’s menu in the list box changes or removes it on the way.</string>
 </resources>

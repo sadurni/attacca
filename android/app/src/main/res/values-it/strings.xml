@@ -2163,4 +2163,11 @@
     <string name="repaired_cut">%1$s s di suono danneggiato tolti</string>
     <string name="repaired_by_copy">Trovato dalla sua copia .bk</string>
     <string name="repaired_forget">Togli il segno</string>
+    <string name="road_seed_button">In viaggio da questo brano…</string>
+    <string name="road_seed_from">Parti da “%1$s”</string>
+    <string name="road_seed_hint">Tutti i brani gli somigliano (atmosfera, famiglia sonora, anni, tempo, voce) e la strada muove la musica intorno a esso. Solo quando ne restano pochi la scelta si allarga, a poco a poco.</string>
+    <string name="road_seed_set">Resta su musica come questo brano</string>
+    <string name="road_seed_remove">Non seguire più “%1$s”</string>
+    <string name="help_road_seed">• In viaggio può partire da un brano: crea una lista dal menu di un brano, oppure usa l\'interruttore alla partenza. I brani gli somigliano e la strada muove la musica intorno a esso; il menu del meteo, nel riquadro della lista, lo cambia o lo toglie per strada.</string>
+    <string name="tip_road_seed">In viaggio può partire da un brano: crea una lista dal menu di un brano, oppure usa l\'interruttore alla partenza. I brani gli somigliano e la strada muove la musica intorno a esso; il menu del meteo, nel riquadro della lista, lo cambia o lo toglie per strada.</string>
 </resources>

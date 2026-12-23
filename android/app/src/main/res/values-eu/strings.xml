@@ -2163,4 +2163,11 @@
     <string name="repaired_cut">Soinu kaltetuaren %1$s s kenduta</string>
     <string name="repaired_by_copy">Bere .bk kopiaren bidez aurkitua</string>
     <string name="repaired_forget">Kendu marka</string>
+    <string name="road_seed_button">Bidean, pista honetatik…</string>
+    <string name="road_seed_from">Hasi “%1$s” pistatik</string>
+    <string name="road_seed_hint">Abesti guztiek haren antza dute (aldartea, soinu-familia, urteak, tempoa, ahotsa) eta bideak haren inguruan mugitzen du musika. Horrelako gutxi geratzen direnean bakarrik zabaltzen da, pixkanaka.</string>
+    <string name="road_seed_set">Jarraitu pista honen antzeko musikarekin</string>
+    <string name="road_seed_remove">Utzi “%1$s” jarraitzeari</string>
+    <string name="help_road_seed">• Bidean pista batetik has daiteke: sortu zerrenda pista baten menutik, edo erabili etengailua bidea hastean. Abestiek haren antza dute eta bideak haren inguruan mugitzen du musika; zerrenda-koadroko eguraldiaren menuak bidean aldatzen edo kentzen du.</string>
+    <string name="tip_road_seed">Bidean pista batetik has daiteke: sortu zerrenda pista baten menutik, edo erabili etengailua bidea hastean. Abestiek haren antza dute eta bideak haren inguruan mugitzen du musika; zerrenda-koadroko eguraldiaren menuak bidean aldatzen edo kentzen du.</string>
 </resources>

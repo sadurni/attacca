@@ -2163,4 +2163,11 @@
     <string name="repaired_cut">%1$s s skadat ljud borttaget</string>
     <string name="repaired_by_copy">Hittat genom sin .bk-kopia</string>
     <string name="repaired_forget">Ta bort tecknet</string>
+    <string name="road_seed_button">På väg från den här låten…</string>
+    <string name="road_seed_from">Börja med ”%1$s”</string>
+    <string name="road_seed_hint">Alla låtar liknar den (stämning, ljudfamilj, år, tempo, röst) och vägen rör musiken runt den. Först när få sådana låtar är kvar vidgas valet, lite i taget.</string>
+    <string name="road_seed_set">Håll dig till musik som den här låten</string>
+    <string name="road_seed_remove">Följ inte längre ”%1$s”</string>
+    <string name="help_road_seed">• På väg kan börja med en låt: skapa en lista från en låts meny, eller använd reglaget vid starten. Låtarna liknar den och vägen rör musiken runt den; vädermenyn i listrutan ändrar eller tar bort den på vägen.</string>
+    <string name="tip_road_seed">På väg kan börja med en låt: skapa en lista från en låts meny, eller använd reglaget vid starten. Låtarna liknar den och vägen rör musiken runt den; vädermenyn i listrutan ändrar eller tar bort den på vägen.</string>
 </resources>

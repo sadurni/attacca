@@ -888,6 +888,8 @@ class ArtPainter {
 
     /** The first layer: pale washes (watercolour, ink), the blocked-in sky and ground (oil), a little colour on the horizon (ballpoint). */
     private fun firstWashes(p: ArtPalette, nowMs: Long, instant: Boolean) {
+        // (A cover has no horizon: the sky and the ground meeting would show as a band across it.)
+        if (guided && style != ArtStyle.OIL) return
         when (style) {
             ArtStyle.OIL -> {
                 val minDim = min(width, height)

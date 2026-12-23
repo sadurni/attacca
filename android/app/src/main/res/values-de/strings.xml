@@ -2163,4 +2163,11 @@
     <string name="repaired_cut">%1$s s beschädigter Klang entfernt</string>
     <string name="repaired_by_copy">An seiner .bk-Kopie erkannt</string>
     <string name="repaired_forget">Zeichen entfernen</string>
+    <string name="road_seed_button">Unterwegs ab diesem Titel…</string>
+    <string name="road_seed_from">Mit „%1$s“ beginnen</string>
+    <string name="road_seed_hint">Alle Titel ähneln ihm (Stimmung, Klangfamilie, Jahre, Tempo, Stimme), und der Weg bewegt die Musik um ihn herum. Erst wenn nur noch wenige solche Titel übrig sind, öffnet sich die Auswahl nach und nach.</string>
+    <string name="road_seed_set">Bei Musik wie diesem Titel bleiben</string>
+    <string name="road_seed_remove">Nicht mehr bei „%1$s“ bleiben</string>
+    <string name="help_road_seed">• Unterwegs kann mit einem Titel beginnen: Erstelle eine Liste aus dem Menü eines Titels oder nutze den Schalter beim Start. Die Titel ähneln ihm, und der Weg bewegt die Musik um ihn herum; das Wettermenü im Listenfeld ändert oder entfernt ihn unterwegs.</string>
+    <string name="tip_road_seed">Unterwegs kann mit einem Titel beginnen: Erstelle eine Liste aus dem Menü eines Titels oder nutze den Schalter beim Start. Die Titel ähneln ihm, und der Weg bewegt die Musik um ihn herum; das Wettermenü im Listenfeld ändert oder entfernt ihn unterwegs.</string>
 </resources>

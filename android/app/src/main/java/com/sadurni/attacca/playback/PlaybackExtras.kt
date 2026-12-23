@@ -876,8 +876,11 @@ class PlaybackExtras(
             val albumsFrom = app.road.albumsFrom
             val next: List<String> = withContext(com.sadurni.attacca.Background.dispatcher + taste) {
                 val known = seed?.let { app.chainLists.libraryId(it) }
-                val collection = runCatching { app.chainLists.collection(extra = known) }.getOrNull() ?: return@withContext null
+                // The track the drive started from (one no longer there: any music).
+                val start = app.road.seed?.takeIf { java.io.File(it).isFile }?.let { app.chainLists.libraryId(it) }
+                val collection = runCatching { app.chainLists.collection(extras = listOfNotNull(known, start).distinct()) }.getOrNull() ?: return@withContext null
                 val g = collection.generator
+                val like = start?.let(g::indexOf)?.takeIf { it >= 0 }
                 val ids = inList.map { app.chainLists.libraryId(it) }
                 val inclusion = app.chainLists.inclusionFor(made)
                 val held = ids.toHashSet() + inList + inList.flatMap(com.sadurni.attacca.library.Inclusion::aliases)
@@ -900,10 +903,10 @@ class PlaybackExtras(
                 // Not what was heard lately (see freshMs); when that leaves nothing, only not what this drive has
                 // (and, the moods or families asked for leaving nothing, any; kept to their main mood
                 // when so chosen, then to a second mood of theirs too, before any).
-                (g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut + fresh, inclusion = inclusion, moods = moods, strictMoods = strict, families = families), spacing, want)
-                    ?: g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut, inclusion = inclusion, moods = moods, strictMoods = strict, families = families), spacing, want)
-                    ?: (if (strict) g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut, inclusion = inclusion, moods = moods, families = families), spacing, want) else null)
-                    ?: g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut, inclusion = inclusion), spacing, want)
+                (g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut + fresh, inclusion = inclusion, moods = moods, strictMoods = strict, families = families), spacing, want, like)
+                    ?: g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut, inclusion = inclusion, moods = moods, strictMoods = strict, families = families), spacing, want, like)
+                    ?: (if (strict) g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut, inclusion = inclusion, moods = moods, families = families), spacing, want, like) else null)
+                    ?: g.nextTone(known, ids, tone.energy, tone.positivity, ROAD_FIDELITY, com.sadurni.attacca.chain.ChainFilters(excluded = held + liveOut, inclusion = inclusion), spacing, want, like)
                     )?.let { listOf(it) }
             } ?: return false
             if (!app.road.active || player.mediaItemCount == 0 || player.getMediaItemAt(player.mediaItemCount - 1).mediaId != last) return false

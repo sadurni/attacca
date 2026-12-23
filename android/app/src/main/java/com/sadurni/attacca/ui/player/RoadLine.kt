@@ -75,6 +75,19 @@ fun RoadLine() {
                     text = { Text(stringResource(R.string.more_lists_narrow) + "…") },
                     onClick = { choosing = false; music = true },
                 )
+                // The track whose like the drive keeps to: the playing one, or none (whole albums have none).
+                if (road.albumsFrom == null) {
+                    val seed = road.seed
+                    val playing = road.playingTrack()
+                    if (playing != null && playing != seed) DropdownMenuItem(
+                        text = { Text(stringResource(R.string.road_seed_set)) },
+                        onClick = { choosing = false; road.seed = playing },
+                    )
+                    if (seed != null) DropdownMenuItem(
+                        text = { Text(stringResource(R.string.road_seed_remove, com.sadurni.attacca.ui.chain.trackTitle(seed))) },
+                        onClick = { choosing = false; road.seed = null },
+                    )
+                }
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.road_keep_route)) },
                     trailingIcon = { androidx.compose.material3.Checkbox(checked = now.keepRoute, onCheckedChange = null) },

@@ -1,0 +1,3 @@
+• En ruta puede empezar por una canción: las demás se le parecen y la ruta mueve la música a su alrededor.
+• Attacca World ya no llena la memoria tras muchas canciones.
+• El tren de World y los animales de O'rama siguen las cuestas; sin franja en las portadas pintadas.

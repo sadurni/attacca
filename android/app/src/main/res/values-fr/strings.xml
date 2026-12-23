@@ -2163,4 +2163,11 @@
     <string name="repaired_cut">%1$s s de son abîmé retirées</string>
     <string name="repaired_by_copy">Retrouvé par sa copie .bk</string>
     <string name="repaired_forget">Retirer la marque</string>
+    <string name="road_seed_button">En route à partir de ce morceau…</string>
+    <string name="road_seed_from">Partir de « %1$s »</string>
+    <string name="road_seed_hint">Tous les morceaux lui ressemblent (ambiance, famille sonore, années, tempo, voix) et la route fait bouger la musique autour de lui. Le choix ne s\'élargit, peu à peu, que lorsqu\'il en reste peu.</string>
+    <string name="road_seed_set">Rester sur de la musique comme ce morceau</string>
+    <string name="road_seed_remove">Ne plus suivre « %1$s »</string>
+    <string name="help_road_seed">• En route peut partir d\'un morceau : créez une liste depuis le menu d\'un morceau, ou utilisez l\'interrupteur au départ. Les morceaux lui ressemblent et la route fait bouger la musique autour de lui ; le menu de la météo, dans le cadre de la liste, le change ou l\'enlève en chemin.</string>
+    <string name="tip_road_seed">En route peut partir d\'un morceau : créez une liste depuis le menu d\'un morceau, ou utilisez l\'interrupteur au départ. Les morceaux lui ressemblent et la route fait bouger la musique autour de lui ; le menu de la météo, dans le cadre de la liste, le change ou l\'enlève en chemin.</string>
 </resources>

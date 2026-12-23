@@ -2163,4 +2163,11 @@
     <string name="repaired_cut">%1$s s beschadigd geluid weggelaten</string>
     <string name="repaired_by_copy">Herkend aan de .bk-kopie</string>
     <string name="repaired_forget">Teken weghalen</string>
+    <string name="road_seed_button">Onderweg vanaf dit nummer…</string>
+    <string name="road_seed_from">Beginnen met “%1$s”</string>
+    <string name="road_seed_hint">Alle nummers lijken erop (stemming, klankfamilie, jaren, tempo, stem) en de weg beweegt de muziek eromheen. Pas als er weinig zulke nummers over zijn, wordt de keuze beetje bij beetje ruimer.</string>
+    <string name="road_seed_set">Bij muziek zoals dit nummer blijven</string>
+    <string name="road_seed_remove">“%1$s” niet meer volgen</string>
+    <string name="help_road_seed">• Onderweg kan met een nummer beginnen: maak een lijst vanuit het menu van een nummer, of gebruik de schakelaar bij vertrek. De nummers lijken erop en de weg beweegt de muziek eromheen; het weermenu in het lijstvak wijzigt of verwijdert het onderweg.</string>
+    <string name="tip_road_seed">Onderweg kan met een nummer beginnen: maak een lijst vanuit het menu van een nummer, of gebruik de schakelaar bij vertrek. De nummers lijken erop en de weg beweegt de muziek eromheen; het weermenu in het lijstvak wijzigt of verwijdert het onderweg.</string>
 </resources>

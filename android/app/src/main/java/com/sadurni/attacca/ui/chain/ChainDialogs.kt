@@ -289,6 +289,11 @@ fun SeedListDialog(viewModel: PlayerViewModel, seeds: List<String>, groupName: S
     val title = groupName ?: remember(seed) { TrackSort.cachedTags(seed)?.title ?: File(seed).nameWithoutExtension }
     val listName = stringResource(R.string.seed_list_name, title)
 
+    var roading by remember { mutableStateOf(false) }
+    if (roading) {
+        RoadDialog(viewModel, form.choices, from = seed, onDismiss = onDismiss)
+        return
+    }
     val ids = result
     if (ids != null) {
         AlertDialog(
@@ -352,6 +357,7 @@ fun SeedListDialog(viewModel: PlayerViewModel, seeds: List<String>, groupName: S
                             color = LocalAttaccaColors.current.textGrayed,
                         )
                         CoverageHint(collection)
+                        TextButton(onClick = { roading = true }) { Text(stringResource(R.string.road_seed_button)) }
                         SwitchRow(stringResource(R.string.seed_same_mood), sameMood, { sameMood = it })
                         SwitchRow(stringResource(R.string.seed_same_family), sameFamily, { sameFamily = it })
                         SmallField(count, { count = it.filter(Char::isDigit); fitted = null }, stringResource(R.string.filter_count), Modifier.fillMaxWidth(), numeric = true)

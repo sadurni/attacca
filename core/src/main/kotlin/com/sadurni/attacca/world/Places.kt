@@ -32,6 +32,9 @@ class Place(val kind: PlaceKind, val z0: Float, val z1: Float, val side: Float, 
 
     @Volatile internal var mesh: Mesh? = null
 
+    /** A station's track, its height row by row (see [Places.trackY]). */
+    @Volatile internal var track: FloatArray? = null
+
     /** Things the camera keeps clear of: x, z, reach, top (world). */
     internal var solids = FloatArray(0)
 }
@@ -148,11 +151,12 @@ object Places {
                     }
                 }
                 PlaceKind.STATION -> {
-                    // Level ground between the way and the track.
+                    // Level ground between the way and the track, under both.
                     val s = across * pl.side
                     if (s > 1.2f) {
+                        val floor = p + (trackY(land, pl, z) - p) * smoothstep(1.2f, 2.2f, s)
                         val k = smoothstep(pl.z0 - RUN - 8f, pl.z0 - RUN, z) * (1f - smoothstep(pl.z1 + RUN, pl.z1 + RUN + 8f, z)) * (1f - smoothstep(11f, 15f, s))
-                        out += (p - out) * k
+                        out += (floor - out) * k
                     }
                 }
                 PlaceKind.VILLAGE -> {
@@ -431,35 +435,119 @@ object Places {
         // The platform.
         var z = p.z0
         while (z < p.z1) {
-            val zc = z + 1f
-            out.at(xAt(land, zc, s * 3.1f), land.pathAt(zc), zc, land.headingAt(zc)) {
-                box(-1.4f, -0.4f, -1.05f, 1.4f, 0.5f, 1.05f, stone)
-                box(-1.45f, 0.5f, -1.05f, 1.45f, 0.56f, 1.05f, 0xFFE8E2D0.toInt())
-            }
-            z += 2f
+            val a = section(land, p, z, 3.1f)
+            val b = section(land, p, min(z + 1f, p.z1), 3.1f)
+            val first = z == p.z0
+            val last = z + 1f >= p.z1
+            out.along(a, b, -1.4f, 1.4f, -0.5f, 0.5f, stone, start = first, end = last)
+            out.along(a, b, -1.45f, 1.45f, 0.5f, 0.56f, 0xFFE8E2D0.toInt(), start = first, end = last)
+            z += 1f
         }
         // The station.
         val hz = p.mid
         val wall = if (p.world == World.CANYON) 0xFFC89A6A.toInt() else 0xFFE8DCC4.toInt()
-        out.at(xAt(land, hz, s * 6.6f), land.pathAt(hz), hz, land.headingAt(hz)) {
-            box(-1.8f, -0.4f, -3.4f, 1.8f, 2.8f, 3.4f, wall)
+        out.at(xAt(land, hz, s * 6.6f), trackY(land, p, hz), hz, land.headingAt(hz)) {
+            box(-1.8f, -2f, -3.4f, 1.8f, 2.8f, 3.4f, wall)
             gable(-2.1f, 2.75f, -3.7f, 2.1f, 4.1f, 3.7f, 0xFF8A4A36.toInt())
             box(-s * 1.86f - 0.05f, 0.5f, -0.5f, -s * 1.86f + 0.05f, 2.0f, 0.5f, 0xFF6B4A2E.toInt())
             for (wz in floatArrayOf(-2.2f, 2.2f)) box(-s * 1.86f - 0.05f, 1.1f, wz - 0.45f, -s * 1.86f + 0.05f, 2.0f, wz + 0.45f, Props.glow(0xFFFFE0A0.toInt()))
             box(-s * 1.9f - 0.05f, 2.2f, -1.4f, -s * 1.9f + 0.05f, 2.7f, 1.4f, 0xFF2E3A5A.toInt())
         }
         solids += listOf(xAt(land, hz, s * 6.6f), hz, 4f, land.pathAt(hz) + 4.5f)
-        // The track: ballast, sleepers and rails, past the platform both ways.
-        z = p.z0 - RUN
-        while (z < p.z1 + RUN) {
-            val zc = z + 0.5f
-            out.at(xAt(land, zc, s * 8.6f), land.pathAt(zc), zc, land.headingAt(zc)) {
-                box(-1.3f, -0.2f, -0.53f, 1.3f, 0.08f, 0.53f, 0xFF8A8478.toInt())
-                box(-1.05f, 0.08f, -0.16f, 1.05f, 0.17f, 0.16f, 0xFF5A4030.toInt())
-                for (rx in floatArrayOf(-0.72f, 0.72f)) box(rx - 0.05f, 0.17f, -0.53f, rx + 0.05f, 0.3f, 0.53f, 0xFF6E6E78.toInt())
-            }
-            z += 1f
+        // The track: ballast, sleepers and rails, past the platform both ways, in one piece up and
+        // down the land and round its bends (each row's end is the next one's start).
+        val from = p.z0 - RUN
+        val rows = (p.z1 + RUN - from).toInt()
+        var a = section(land, p, from, TRACK)
+        for (k in 0 until rows) {
+            val b = section(land, p, from + k + 1, TRACK)
+            val first = k == 0
+            val last = k == rows - 1
+            out.along(a, b, -1.3f, 1.3f, -0.5f, 0.08f, 0xFF8A8478.toInt(), spread = 0.35f, start = first, end = last)
+            for (rx in floatArrayOf(-0.72f, 0.72f)) out.along(a, b, rx - 0.05f, rx + 0.05f, 0.06f, 0.3f, 0xFF6E6E78.toInt(), start = first, end = last)
+            val zc = from + k + 0.5f
+            out.along(section(land, p, zc - 0.16f, TRACK), section(land, p, zc + 0.16f, TRACK), -1.05f, 1.05f, 0.04f, 0.17f, 0xFF5A4030.toInt(), start = true, end = true)
+            a = b
         }
+    }
+
+    /** How far from the way's middle a station's track runs. */
+    private const val TRACK = 8.6f
+
+    /**
+     * The height of [p]'s track (a station) at row [z]: the way's, its steps from row to row
+     * evened out, as a railway climbs. The ground under it is at the same height.
+     */
+    fun trackY(land: WorldLand, p: Place, z: Float): Float {
+        val from = floor(p.z0 - RUN - 10f).toInt()
+        val line = p.track ?: run {
+            val n = (p.z1 - p.z0 + 2 * RUN + 22f).toInt()
+            val reach = 4
+            val way = FloatArray(n + 2 * reach) { land.pathAt((from - reach + it).toFloat()) }
+            FloatArray(n) { i ->
+                var sum = 0f
+                var weights = 0f
+                for (k in -reach..reach) {
+                    val w = (reach + 1 - abs(k)).toFloat()
+                    sum += way[i + reach + k] * w
+                    weights += w
+                }
+                sum / weights
+            }.also { p.track = it }
+        }
+        val at = (z - from).coerceIn(0f, line.size - 1.001f)
+        val i = at.toInt()
+        return line[i] + (line[i + 1] - line[i]) * (at - i)
+    }
+
+    /** A point of the track (or what runs beside it, [across] from the way): x, y, z and the level unit across to its right (x, z). */
+    private fun section(land: WorldLand, p: Place, z: Float, across: Float): FloatArray {
+        val dx = xAt(land, z + 0.5f, p.side * across) - xAt(land, z - 0.5f, p.side * across)
+        val l = sqrt(dx * dx + 1f)
+        return floatArrayOf(xAt(land, z, p.side * across), trackY(land, p, z), z, 1f / l, -dx / l)
+    }
+
+    /**
+     * A bar from section [a] to [b], from [x0] to [x1] across and [y0] to [y1] up (its foot
+     * [spread] wider each side), closed at its [start] and [end] where asked.
+     */
+    private fun FloatList.along(
+        a: FloatArray, b: FloatArray, x0: Float, x1: Float, y0: Float, y1: Float, c: Int,
+        spread: Float = 0f, start: Boolean = false, end: Boolean = false,
+    ) {
+        fun x(s: FloatArray, v: Float) = s[0] + s[3] * v
+        fun z(s: FloatArray, v: Float) = s[2] + s[4] * v
+        val l = x0 - spread
+        val r = x1 + spread
+        val a0 = a[1] + y0; val a1 = a[1] + y1
+        val b0 = b[1] + y0; val b1 = b[1] + y1
+        quad(x(a, x0), a1, z(a, x0), x(b, x0), b1, z(b, x0), x(b, x1), b1, z(b, x1), x(a, x1), a1, z(a, x1), c)
+        quad(x(a, r), a0, z(a, r), x(a, x1), a1, z(a, x1), x(b, x1), b1, z(b, x1), x(b, r), b0, z(b, r), c)
+        quad(x(b, l), b0, z(b, l), x(b, x0), b1, z(b, x0), x(a, x0), a1, z(a, x0), x(a, l), a0, z(a, l), c)
+        if (end) quad(x(b, l), b0, z(b, l), x(b, r), b0, z(b, r), x(b, x1), b1, z(b, x1), x(b, x0), b1, z(b, x0), c)
+        if (start) quad(x(a, r), a0, z(a, r), x(a, l), a0, z(a, l), x(a, x0), a1, z(a, x0), x(a, x1), a1, z(a, x1), c)
+    }
+
+    /** The row [far] along the track (up, down and round) behind row [z]. */
+    private fun backAlong(land: WorldLand, p: Place, z: Float, far: Float): Float {
+        var at = z
+        val n = max(1, (far / 0.8f).toInt())
+        repeat(n) {
+            val dx = xAt(land, at, p.side * TRACK) - xAt(land, at - 1f, p.side * TRACK)
+            val dy = trackY(land, p, at) - trackY(land, p, at - 1f)
+            at -= far / n / sqrt(1f + dx * dx + dy * dy)
+        }
+        return at
+    }
+
+    /** A wagon on the track with its front axle at row [front] and its back one at [back]: over both, tilted and turned as they stand. */
+    private fun onTrack(land: WorldLand, p: Place, front: Float, back: Float): FloatArray {
+        val fx = xAt(land, front, p.side * TRACK)
+        val bx = xAt(land, back, p.side * TRACK)
+        val fy = trackY(land, p, front)
+        val by = trackY(land, p, back)
+        val flat = kotlin.math.hypot(fx - bx, front - back)
+        return Mat4.model((fx + bx) / 2, (fy + by) / 2 + 0.3f, (front + back) / 2, kotlin.math.atan2(fx - bx, front - back), -kotlin.math.atan2(fy - by, flat))
     }
 
     private fun screen(land: WorldLand, p: Place, out: FloatList, solids: MutableList<Float>) {
@@ -651,6 +739,9 @@ object Places {
         }
     }
 
+    /** A wagon's axles, this far before and behind its middle. */
+    private const val AXLE = 1.4f
+
     private val trainRigs = HashMap<Boolean, List<Rig>>()
 
     /** An engine and three cars (a steam engine in the far west). */
@@ -728,11 +819,12 @@ object Places {
                     val end = p.z1 + RUN - 0.5f
                     val steam = p.world == World.CANYON
                     val rigs = train(steam, accent or (0xFF shl 24))
+                    // Each wagon the same way behind the one before along the track, on its own two axles.
+                    var axle = backAlong(land, p, head, 2.2f - AXLE)
                     for ((i, rig) in rigs.withIndex()) {
-                        val cz = head - 2.2f - i * 4.3f
-                        if (cz < start + 2f || cz > end - 2f) continue
-                        val h = land.headingAt(cz)
-                        out += Draw(rig, Mat4.model(xAt(land, cz, p.side * 8.6f), land.pathAt(cz) + 0.3f, cz, h), poseOf("train${p.seed}_$i", rig))
+                        val back = backAlong(land, p, axle, 2 * AXLE)
+                        if (back > start + 0.6f && axle < end - 0.6f) out += Draw(rig, onTrack(land, p, axle, back), poseOf("train${p.seed}_$i", rig))
+                        axle = backAlong(land, p, back, 4.3f - 2 * AXLE)
                     }
                     if (steam && head - 1f > start && head - 1f < end) {
                         // Puffs left behind the chimney as the engine goes.
@@ -740,7 +832,7 @@ object Places {
                             val age = ((t * 1.6 + k / 7.0) % 1.0).toFloat()
                             val pz = head - 0.8f - age * 6f
                             if (pz < start) continue
-                            smoke += xAt(land, pz, p.side * 8.6f); smoke += land.pathAt(pz) + 3.4f + age * 3f; smoke += pz; smoke += age
+                            smoke += xAt(land, pz, p.side * TRACK); smoke += trackY(land, p, pz) + 3.4f + age * 3f; smoke += pz; smoke += age
                         }
                     }
                 }
@@ -799,7 +891,7 @@ object Places {
                 }
                 PlaceKind.STATION -> {
                     val head = trainHead(p, tz)
-                    if (head > tz - 4f && head < tz + 30f) return floatArrayOf(xAt(land, head - 6f, p.side * 8.6f), land.pathAt(head) + 1.5f, head - 6f)
+                    if (head > tz - 4f && head < tz + 30f) return floatArrayOf(xAt(land, head - 6f, p.side * TRACK), trackY(land, p, head - 6f) + 1.5f, head - 6f)
                 }
                 else -> {}
             }

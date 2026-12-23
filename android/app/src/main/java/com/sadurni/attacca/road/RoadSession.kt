@@ -89,6 +89,20 @@ class RoadSession(private val app: AttaccaApp) {
     @Volatile var families: Set<Int>? = null
         private set
 
+    /**
+     * The track the drive started from (its path): the next ones are like it, as close as there are
+     * songs left to choose from, always measured against it. Null: any music. Changed on the way, it
+     * holds from the next song chosen; a road list keeps it.
+     */
+    @Volatile var seed: String? = null
+        set(v) {
+            field = v
+            keepChoices()
+        }
+
+    /** The track playing on the way (its path). */
+    fun playingTrack(): String? = synchronized(lock) { heard.lastOrNull() }
+
     /** Starts a drive (the location service with it); a drive under way goes on with these choices. */
     /** A GPX route followed live (each next song for the stretch ahead), or null: the road as it comes. */
     @Volatile var follow: RouteFollow? = null
@@ -123,6 +137,7 @@ class RoadSession(private val app: AttaccaApp) {
         along: RoutePlan? = null,
         albums: String? = null,
         strictMoods: Boolean = false,
+        seed: String? = null,
     ) {
         lastWeather = weather
         if (_live.value == null) albumsFrom = albums
@@ -130,6 +145,7 @@ class RoadSession(private val app: AttaccaApp) {
         this.moods = moods?.takeIf { it.isNotEmpty() }
         this.strictMoods = strictMoods
         this.families = families?.takeIf { it.isNotEmpty() }
+        this.seed = seed
         if (_live.value != null) {
             setWeather(weather)
             return
@@ -373,6 +389,7 @@ class RoadSession(private val app: AttaccaApp) {
         strictMoods = strictMoods,
         families = families,
         albumsFrom = albumsFrom,
+        seed = seed,
     )
 
     /** The drive's list was made ([file]): kept with its choices (not a followed route's: that one ends). */
@@ -402,7 +419,7 @@ class RoadSession(private val app: AttaccaApp) {
         character = c.character
         keepRoute = c.keepRoute
         chosenTravel = c.travel
-        start(c.weather, c.moods, c.families, albums = c.albumsFrom, strictMoods = c.strictMoods)
+        start(c.weather, c.moods, c.families, albums = c.albumsFrom, strictMoods = c.strictMoods, seed = c.seed)
         listFile = file
         endedFor = null
     }

@@ -3,6 +3,45 @@
 What changed in each version, for every part. The app shows its own part in About → What's new;
 the [releases](https://github.com/sadurni/attacca/releases) have the files.
 
+## 1.11.1
+
+### Attacca (Android)
+
+- **On the road can start from a track**: from a track's menu (Create list from this track) or with
+  a switch for the playing one when the drive starts. Every song is like it (mood, sound family,
+  years, tempo, voice) and the road moves the music around it; the choice opens up little by little
+  only when few such songs are left. The list keeps it, and the weather's menu sets or removes it on
+  the way.
+- **Attacca World no longer fills the memory** when it stays open for many songs: the figures of
+  every song shown were kept, and after some thirty songs in a row Attacca closed by itself.
+- **Art-tacca painting a cover** (watercolour, ink, ballpoint) no longer shows a band across the
+  middle: the first layer drew a horizon the cover does not have.
+- **Attacca World's train follows the land**: the track and the platform run in one piece up and
+  down the slopes and round the bends, and each wagon leans and turns with the track under it
+  (they went in steps).
+- **The desert's peak pyramid stands on the ground** (it could float in the air), where the hills
+  before it are lowest and with its shining tip in sight.
+- **In O'rama everyone follows the slopes**: the animals and machines that cross the way, those
+  that join the traveller, the dogs sitting by it and the herds on the hills behind stand and lean
+  as the ground does.
+
+### Attacca Desktop
+
+- **Art-tacca painting a cover** (watercolour, ink, ballpoint) no longer shows a band across the
+  middle: the first layer drew a horizon the cover does not have.
+- **Attacca World's train follows the land**: the track and the platform run in one piece up and
+  down the slopes and round the bends, and each wagon leans and turns with the track under it
+  (they went in steps).
+- **The desert's peak pyramid stands on the ground** (it could float in the air), where the hills
+  before it are lowest and with its shining tip in sight.
+- **In O'rama everyone follows the slopes**: the animals and machines that cross the way, those
+  that join the traveller, the dogs sitting by it and the herds on the hills behind stand and lean
+  as the ground does.
+
+### Attacca for Rockbox
+
+- The plugin carries version 1.11.1 (nothing else changed).
+
 ## 1.11.0
 
 ### Attacca (Android)
@@ -742,7 +781,7 @@ on.
 
 - The same in Attacca World (but the strip in Now playing), and the band over the whole screen.
 
-### Rockbox plugin
+### Attacca for Rockbox
 
 - Version (formerly Library info): the plugin's version, and the library's (when it was made, with
   which Attacca, and its songs); the libraries made from now on note the Attacca that made them.

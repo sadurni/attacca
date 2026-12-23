@@ -131,8 +131,11 @@ private fun Scene.caravan() {
         val phase = ((now / 900.0) % 1.0).toFloat()
         for (k in 0 until 3) {
             val x = cx + k * s * 2.4f
-            val g = midBase + h * 0.02f - heightAt(x, Scene.ZOOM_MID, 40f) * midAmp * 0.6f + s * 0.1f
+            fun dune(at: Float) = midBase + h * 0.02f - heightAt(at, Scene.ZOOM_MID, 40f) * midAmp * 0.6f
+            val g = dune(x) + s * 0.06f
+            leanOn(x, g, s * 0.4f) { dune(it) }
             camelShape(x, g, s, phase + k * 0.3f, color)
+            out.straight()
         }
     }
 }
@@ -241,7 +244,12 @@ private fun Scene.jungleMid() {
     slotsMs(Scene.ZOOM_MID, 55_000.0) { i, x0, x1 ->
         val cx = x0 + (x1 - x0) * hash(i, 862)
         if (hash(i, 863) < 0.55f) temple(cx, footMid(cx, h * 0.03f) + h * 0.01f, h * 0.13f)
-        else if (hash(i, 864) < 0.5f) elephantShape(cx, footMid(cx, h * 0.02f), h * 0.03f, ((now / 1300.0) % 1.0).toFloat(), Colors.darker(p.mid, 0.5f), null)
+        else if (hash(i, 864) < 0.5f) {
+            val g = midY(cx) + h * 0.002f
+            leanOn(cx, g, h * 0.014f) { midY(it) }
+            elephantShape(cx, g, h * 0.03f, ((now / 1300.0) % 1.0).toFloat(), Colors.darker(p.mid, 0.5f), null)
+            out.straight()
+        }
     }
 }
 

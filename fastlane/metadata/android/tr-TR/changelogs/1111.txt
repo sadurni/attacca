@@ -1,0 +1,3 @@
+• Yolda bir parçadan başlayabilir: diğerleri ona benzer ve yol müziği onun çevresinde değiştirir.
+• Attacca World çok parçadan sonra artık belleği doldurmuyor.
+• World'deki tren ve O'rama'daki hayvanlar yokuşları izler; boyanan kapaklarda şerit yok.

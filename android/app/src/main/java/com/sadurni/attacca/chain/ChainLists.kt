@@ -853,7 +853,18 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
             Kind.PICTURE, Kind.ROAD -> {
                 val e = extra.energies?.takeIf { it.isNotEmpty() } ?: return null
                 val p = extra.positivities?.takeIf { it.size == e.size } ?: return null
-                g.followTones(e, p, extra.fidelity, base, spacing, isCancelled)
+                if (kind == Kind.ROAD && first != null) {
+                    // From a track: it, then those like it the road asks for.
+                    val list = arrayListOf(g.candidates[first].id)
+                    while (list.size < e.size) {
+                        val i = list.size
+                        val next = g.nextTone(list.last(), list, e[i], p[i], extra.fidelity, base, spacing, seed = first)
+                            ?: g.nextTone(list.last(), list, e[i], p[i], extra.fidelity, base.copy(moods = null, families = null, excluded = liveOut.ifEmpty { null }), spacing, seed = first)
+                            ?: break
+                        list.add(next)
+                    }
+                    list
+                } else g.followTones(e, p, extra.fidelity, base, spacing, isCancelled)
             }
             Kind.ROUTE -> {
                 val e = extra.energies?.takeIf { it.isNotEmpty() } ?: return null

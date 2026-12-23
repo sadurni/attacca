@@ -2132,4 +2132,11 @@
     <string name="repaired_cut">%1$s n tsinin n yimesli yexsren ttwakksent</string>
     <string name="repaired_by_copy">Yettwaf s unɣel-is .bk</string>
     <string name="repaired_forget">Kkes tacreḍt</string>
+    <string name="road_seed_button">Deg ubrid seg yizli-a…</string>
+    <string name="road_seed_from">Bdu s “%1$s”</string>
+    <string name="road_seed_hint">Akk izlan cban-t (aḥulfu, tawacult n yimesli, iseggasen, arured, taɣect) yerna abrid yesmuttuy aẓawan i d-yezzin fell-as. Ala mi ara d-qqimen drus n yizlan am wiyi ara tewseɛ tefrant, cwiya cwiya.</string>
+    <string name="road_seed_set">Qqim d uẓawan am yizli-a</string>
+    <string name="road_seed_remove">Ur ṭṭafar ara “%1$s”</string>
+    <string name="help_road_seed">• Deg ubrid yezmer ad yebdu seg yizli: rnu tabdart seg wumuɣ n yizli, neɣ seqdec taqeffalt deg tazwara. Izlan cban-t yerna abrid yesmuttuy aẓawan i d-yezzin fell-as; umuɣ n tegnawt deg tbewwaḍt n tebdart yettbeddil-it neɣ yettekkes-it deg ubrid.</string>
+    <string name="tip_road_seed">Deg ubrid yezmer ad yebdu seg yizli: rnu tabdart seg wumuɣ n yizli, neɣ seqdec taqeffalt deg tazwara. Izlan cban-t yerna abrid yesmuttuy aẓawan i d-yezzin fell-as; umuɣ n tegnawt deg tbewwaḍt n tebdart yettbeddil-it neɣ yettekkes-it deg ubrid.</string>
 </resources>

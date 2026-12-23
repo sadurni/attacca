@@ -2163,4 +2163,11 @@
     <string name="repaired_cut">%1$s s de som danificado retirados</string>
     <string name="repaired_by_copy">Encontrada pela sua cópia .bk</string>
     <string name="repaired_forget">Tirar a marca</string>
+    <string name="road_seed_button">Em viagem a partir desta faixa…</string>
+    <string name="road_seed_from">Começar por “%1$s”</string>
+    <string name="road_seed_hint">Todas as faixas se parecem com ela (estado de espírito, família sonora, anos, tempo, voz) e a estrada move a música à sua volta. Só quando restam poucas assim é que se vai abrindo, pouco a pouco.</string>
+    <string name="road_seed_set">Continuar com música como esta faixa</string>
+    <string name="road_seed_remove">Deixar de seguir “%1$s”</string>
+    <string name="help_road_seed">• Em viagem pode começar por uma faixa: crie uma lista a partir do menu de uma faixa, ou use o interruptor à partida. As faixas parecem-se com ela e a estrada move a música à sua volta; o menu do tempo, na caixa da lista, muda-a ou retira-a pelo caminho.</string>
+    <string name="tip_road_seed">Em viagem pode começar por uma faixa: crie uma lista a partir do menu de uma faixa, ou use o interruptor à partida. As faixas parecem-se com ela e a estrada move a música à sua volta; o menu do tempo, na caixa da lista, muda-a ou retira-a pelo caminho.</string>
 </resources>

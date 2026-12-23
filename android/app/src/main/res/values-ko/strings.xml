@@ -2156,4 +2156,11 @@
     <string name="repaired_cut">손상된 소리 %1$s초를 뺐습니다</string>
     <string name="repaired_by_copy">.bk 사본으로 찾음</string>
     <string name="repaired_forget">표시 지우기</string>
+    <string name="road_seed_button">이 곡에서 드라이브 시작…</string>
+    <string name="road_seed_from">“%1$s”에서 시작</string>
+    <string name="road_seed_hint">모든 곡이 이 곡과 비슷하고(분위기, 소리 계열, 연도, 템포, 목소리) 길이 그 주변에서 음악을 움직입니다. 비슷한 곡이 얼마 남지 않았을 때만 조금씩 범위를 넓힙니다.</string>
+    <string name="road_seed_set">이 곡과 비슷한 음악 유지</string>
+    <string name="road_seed_remove">“%1$s” 기준 해제</string>
+    <string name="help_road_seed">• 드라이브 중은 한 곡에서 시작할 수 있습니다. 곡 메뉴에서 목록을 만들거나 출발할 때 스위치를 사용하세요. 비슷한 곡이 이어지고 길이 그 주변에서 음악을 움직입니다. 목록 상자의 날씨 메뉴에서 도중에 바꾸거나 없앨 수 있습니다.</string>
+    <string name="tip_road_seed">드라이브 중은 한 곡에서 시작할 수 있습니다. 곡 메뉴에서 목록을 만들거나 출발할 때 스위치를 사용하세요. 비슷한 곡이 이어지고 길이 그 주변에서 음악을 움직입니다. 목록 상자의 날씨 메뉴에서 도중에 바꾸거나 없앨 수 있습니다.</string>
 </resources>

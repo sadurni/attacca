@@ -46,8 +46,12 @@ import com.sadurni.attacca.ui.theme.LocalAttaccaColors
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RoadDialog(viewModel: PlayerViewModel, choices: com.sadurni.attacca.settings.ListChoices = com.sadurni.attacca.settings.ListChoices(), onDismiss: () -> Unit) {
+fun RoadDialog(viewModel: PlayerViewModel, choices: com.sadurni.attacca.settings.ListChoices = com.sadurni.attacca.settings.ListChoices(), from: String? = null, onDismiss: () -> Unit) {
     val context = LocalContext.current
+    // The track to start from: the one given, or the playing one if so chosen (whole albums have none).
+    val track by rememberSaveable { mutableStateOf<String?>(from ?: viewModel.nowPlaying.value.mediaId?.takeIf { !it.contains("://") }) }
+    val seed = track?.takeIf { choices.albumsFrom == null }
+    var fromSeed by rememberSaveable { mutableStateOf(from != null) }
     val road = context.app.road
     var weather by rememberSaveable { mutableStateOf(road.lastWeather) }
     var character by rememberSaveable { mutableStateOf(road.character) }
@@ -58,7 +62,7 @@ fun RoadDialog(viewModel: PlayerViewModel, choices: com.sadurni.attacca.settings
         road.keepRoute = keepRoute
         road.chosenTravel = travel
         onDismiss()
-        startRoad(viewModel, weather, choices)
+        startRoad(viewModel, weather, choices, seed = seed.takeIf { fromSeed })
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { go() }
     AlertDialog(
@@ -67,6 +71,10 @@ fun RoadDialog(viewModel: PlayerViewModel, choices: com.sadurni.attacca.settings
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Hint(stringResource(R.string.road_intro))
+                if (seed != null) {
+                    SwitchRow(stringResource(R.string.road_seed_from, trackTitle(seed)), fromSeed, { fromSeed = it })
+                    Hint(stringResource(R.string.road_seed_hint))
+                }
                 Text(stringResource(R.string.road_travel), fontSize = AttaccaType.body, modifier = Modifier.padding(top = 8.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for ((t, label) in listOf(
@@ -105,18 +113,24 @@ fun startRoad(
     weather: Weather,
     choices: com.sadurni.attacca.settings.ListChoices = com.sadurni.attacca.settings.ListChoices(),
     route: com.sadurni.attacca.road.RoutePlan? = null,
+    seed: String? = null,
 ) {
     val road = viewModel.getApplication<android.app.Application>().app.road
     // A new drive: the one under way (another road list) ends first.
     if (road.active) road.stop()
-    road.start(weather, choices.moods, choices.families, along = route, albums = choices.albumsFrom, strictMoods = choices.strictMoods)
+    road.start(weather, choices.moods, choices.families, along = route, albums = choices.albumsFrom, strictMoods = choices.strictMoods, seed = seed)
     val tone = road.nextTone()
     viewModel.makeList(
         ChainLists.Kind.ROAD,
+        seeds = listOfNotNull(seed),
         choices = viewModel.getApplication<android.app.Application>().app.chainLists.choicesByDefault().copy(moods = choices.moods, strictMoods = choices.strictMoods, families = choices.families, albumsFrom = choices.albumsFrom),
         extra = ChainLists.MakeExtra(energies = List(FIRST_TRACKS) { tone.energy }, positivities = List(FIRST_TRACKS) { tone.positivity }, fidelity = 0.7f),
     )
 }
+
+/** A track's title (its file name when it has none). */
+internal fun trackTitle(path: String): String =
+    com.sadurni.attacca.library.TrackSort.cachedTags(path)?.title?.ifBlank { null } ?: java.io.File(path).nameWithoutExtension
 
 /** The weather to choose from, as chips. */
 @OptIn(ExperimentalLayoutApi::class)
