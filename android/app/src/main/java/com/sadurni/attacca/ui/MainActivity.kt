@@ -713,15 +713,15 @@ class MainActivity : AppCompatActivity() {
                         app.chainLists.listCount,
                         onDismiss = { viewModel.openedRoute.value = null },
                         initial = uri,
-                        onFollow = { route, weather ->
+                        onFollow = { routes, weather ->
                             viewModel.openedRoute.value = null
-                            com.sadurni.attacca.ui.chain.startRoad(viewModel, weather, route = route)
+                            com.sadurni.attacca.ui.chain.startRoad(viewModel, weather, routes = routes)
                         },
                     ) { plan ->
                         viewModel.openedRoute.value = null
                         viewModel.makeList(
                             com.sadurni.attacca.chain.ChainLists.Kind.ROUTE,
-                            extra = com.sadurni.attacca.chain.ChainLists.MakeExtra(energies = plan.energies, positivities = plan.positivities, fidelity = 0.7f, name = plan.name),
+                            extra = com.sadurni.attacca.chain.ChainLists.MakeExtra(energies = plan.energies, positivities = plan.positivities, fidelity = 0.7f, name = plan.name, routeFile = plan.routeFile),
                         )
                     }
                 }

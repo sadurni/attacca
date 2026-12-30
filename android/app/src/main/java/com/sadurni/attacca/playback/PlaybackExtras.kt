@@ -916,7 +916,7 @@ class PlaybackExtras(
                     .let { added -> if (app.road.listFile != null) added else added.map(com.sadurni.attacca.library.MediaItems::asExtension) }
             }
             player.addMediaItems(items)
-            android.util.Log.d("Road", "added ${next.size} (${java.io.File(next.first()).name}) for ${app.road.live.value?.state?.kind} e=${tone.energy} p=${tone.positivity} left=${app.road.follow?.leftM?.toInt()} want=$want")
+            android.util.Log.d("Road", "added ${next.size} (${java.io.File(next.first()).name}) for ${app.road.live.value?.state?.kind} e=${tone.energy} p=${tone.positivity} routes=${app.road.follow?.possible?.joinToString { it.plan.name ?: "?" }} want=$want")
             return true
         }
     }

@@ -487,9 +487,10 @@ class LimiterProcessor(private val engine: DspEngine) : FloatAudioProcessor(engi
     override fun process(buffer: FloatArray, frames: Int, channels: Int) {
         val s = engine.settings
         limiter?.process(buffer, frames, s.limiterEnabled, dbToLinear(s.limiterCeilingDb))
+        engine.lateFade?.let { if (it.process(buffer, frames, channels, rate)) engine.lateFade = null }
         // Last stage: what goes out, kept for a skip by hand, and its levels for O'rama.
         val time = engine.presentationUs
-        engine.tap.push(buffer, frames, time)
+        engine.tap.push(buffer, frames, time, engine.streamGeneration)
         engine.meter.push(buffer, frames, channels, rate, if (time == androidx.media3.common.C.TIME_UNSET) com.sadurni.attacca.diorama.LevelMeter.UNKNOWN else time)
         // The notes, only while Art-tacca listens (a quarter-rate copy; worked out when asked).
         if (engine.notesWanted) engine.notes.push(buffer, frames, channels, rate, if (time == androidx.media3.common.C.TIME_UNSET) com.sadurni.attacca.art.NoteMeter.LevelMeterUnknown else time)

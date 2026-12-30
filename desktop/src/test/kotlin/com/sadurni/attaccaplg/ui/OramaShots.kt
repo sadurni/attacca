@@ -237,11 +237,17 @@ fun main(args: Array<String>) {
             d.show(Diorama.Song("way-$name", Looks.of(looks.getValue(name)), SongWave(wave, 240_000, 2_000, 236_000)), null, 0)
             shot(File(out, "way-$place-$name-$k.png"), 960, 480, d, start + into - 2_000, startMs = 50_000)
         }
-        // The train at a station: in from the left, across, out on the right (a frame a second).
-        if (place == "station") for (k in 0 until 8) {
+        // The train at a station: out of a tunnel, across, into the other (a frame each half second).
+        if (place == "station") for (k in 0 until 10) {
             val d = Diorama()
             d.show(Diorama.Song("way-$name", Looks.of(looks.getValue(name)), SongWave(wave, 240_000, 2_000, 236_000)), null, 0)
-            shot(File(out, "train-$k.png"), 960, 480, d, start - 2_000, startMs = 50_000L + k * 1_000L)
+            shot(File(out, "train-$k.png"), 960, 480, d, start - 2_000, startMs = 50_000L + k * 500L)
+        }
+        // Its track coming in on the right and going out on the left, upright too.
+        if (place == "station") for ((k, into) in listOf(-14_000L, -9_000L, -5_000L, 5_000L, 10_000L, 14_000L).withIndex()) {
+            val d = Diorama()
+            d.show(Diorama.Song("way-$name", Looks.of(looks.getValue(name)), SongWave(wave, 240_000, 2_000, 236_000)), null, 0)
+            shot(File(out, "train-pass-$k.png"), if (k % 3 == 1) 480 else 960, if (k % 3 == 1) 800 else 480, d, start + into, startMs = 52_000L)
         }
     }
     for (name in listOf("city", "neon")) {

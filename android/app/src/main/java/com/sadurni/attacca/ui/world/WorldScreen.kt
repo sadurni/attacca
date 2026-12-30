@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Brush
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -222,6 +223,7 @@ private fun WorldContent(viewModel: PlayerViewModel, full: Boolean, onFull: (Boo
         // split, a thin line in the accent colour along the very bottom.
         if (full && !split) com.sadurni.attacca.ui.orama.ProgressBand(songProgress, vertical = false, Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(26.dp))
         if (full && split) com.sadurni.attacca.ui.orama.ProgressLine(songProgress, Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp))
+        com.sadurni.attacca.ui.common.RoadMapView(viewModel)
         // Over the whole screen with nothing else on it: the song's name as it starts, fading in and out (one, in the middle, when split).
         com.sadurni.attacca.ui.orama.SongIntro(id, now.title, now.artist, full, now.album)
         // How World runs here, measured while it shows (not split): a lighter or a richer quality
@@ -390,6 +392,28 @@ internal fun rememberWorldFeed(viewModel: PlayerViewModel): WorldFeed {
             feed.originMs = newOrigin
             feed.nextLook = newNext
             feed.songId = id
+        }
+    }
+    // On the road along a known route: where the traveller is on it, for the way (its button in World).
+    val live by app.road.live.collectAsStateWithLifecycle()
+    val ui by app.settings.ui.collectAsStateWithLifecycle()
+    LaunchedEffect(live != null, ui.worldRoute, if (live == null) queue else null) {
+        // A list made for a route, without the GPS: along it by the time played.
+        val clock = if (live != null || !ui.worldRoute) null else withContext(Dispatchers.IO) {
+            com.sadurni.attacca.road.ListRoutes.of(context, queue.map { it.mediaId })?.let { com.sadurni.attacca.road.RouteClock(it) }
+        }
+        if (clock != null) while (true) {
+            feed.road = clock.ahead(com.sadurni.attacca.ui.common.listElapsedMs(viewModel), System.nanoTime())
+            delay(2000)
+        }
+        if (live == null || !ui.worldRoute) {
+            feed.road = null
+            return@LaunchedEffect
+        }
+        while (true) {
+            // (No position for a while, in a tunnel: it goes on as it was going.)
+            if (app.road.live.value?.located == true) feed.road = app.road.ahead()
+            delay(2000)
         }
     }
     val positionItem by viewModel.positionItem.collectAsStateWithLifecycle()
@@ -652,6 +676,17 @@ private fun WorldOverlay(
                         IconButton(modifier = button, onClick = { used(); eyes = !eyes; camera.firstPerson = eyes }) {
                             Icon(if (eyes) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, stringResource(R.string.world_first_person), tint = Color.White)
                         }
+                        // On the road along a known route: the way as the route's, or World's own.
+                        val app = LocalContext.current.app
+                        val drive by app.road.live.collectAsStateWithLifecycle()
+                        val along = if (drive == null) com.sadurni.attacca.ui.common.alongByTime.value else app.road.follow?.let { it.located && it.onRoute } == true
+                        if (along) {
+                            val ui by app.settings.ui.collectAsStateWithLifecycle()
+                            IconButton(modifier = button, onClick = { used(); app.settings.updateUi { it.copy(worldRoute = !it.worldRoute) } }) {
+                                Icon(Icons.Rounded.Route, stringResource(if (ui.worldRoute) R.string.world_route_off else R.string.world_route_on), tint = if (ui.worldRoute) androidx.compose.material3.MaterialTheme.colorScheme.primary else Color.White)
+                            }
+                        }
+                        com.sadurni.attacca.ui.common.RoadMapButton(button) { used() }
                         if (manual) {
                             IconButton(modifier = button, onClick = { used(); camera.reset() }) { Icon(Icons.Rounded.Videocam, stringResource(R.string.world_camera_auto), tint = Color.White) }
                         }

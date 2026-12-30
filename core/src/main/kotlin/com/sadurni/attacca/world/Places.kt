@@ -49,6 +49,11 @@ object Places {
     /** Rows a train's track runs past its station each way. */
     const val RUN = 46f
 
+    /** Rows of the track's each end that are in a tunnel, and that tunnel's inner radius: the train comes out of one and goes into the other. */
+    private const val BORE = 8f
+    private const val BORE_R = 2.0f
+    private const val BORE_TOP = 3.7f
+
     /** A tunnel's inner radius, and a bridge's river's half width (rows). */
     const val TUNNEL_R = 3.0f
     const val RIVER = 6f
@@ -97,7 +102,7 @@ object Places {
                     else -> 8f
                 }
                 // Not where the land still goes on from the last song, nor near the end (the sign, the next world).
-                val reach = if (kind == PlaceKind.STATION) RUN else 6f
+                val reach = if (kind == PlaceKind.STATION) RUN + 8f else 6f
                 if (z0 - reach > land.contEnd + 6 && z0 + rows + reach < endZ - WorldLand.ARRIVE - 10) {
                     out += Place(kind, z0, z0 + rows, side, world, k)
                 }
@@ -157,6 +162,23 @@ object Places {
                         val floor = p + (trackY(land, pl, z) - p) * smoothstep(1.2f, 2.2f, s)
                         val k = smoothstep(pl.z0 - RUN - 8f, pl.z0 - RUN, z) * (1f - smoothstep(pl.z1 + RUN, pl.z1 + RUN + 8f, z)) * (1f - smoothstep(11f, 15f, s))
                         out += (floor - out) * k
+                        // The hills over the track's tunnels, closed behind; down to the way's side, wider on the other.
+                        val start = pl.z0 - RUN
+                        val end = pl.z1 + RUN
+                        val inside = max(smoothstep(start - 8f, start - 1f, z) * (1f - smoothstep(start + BORE - 0.9f, start + BORE + 0.4f, z)), smoothstep(end - BORE - 0.4f, end - BORE + 0.9f, z) * (1f - smoothstep(end + 1f, end + 8f, z)))
+                        if (inside > 0f) {
+                            val d = abs(s - TRACK)
+                            val wall = BORE_R + 0.9f
+                            val base = trackY(land, pl, z)
+                            val over = BORE_TOP + 0.9f
+                            // (Over the bore itself the shell's rock is the hill, but past its closed end.)
+                            val open = z > start - 0.5f && z < end + 0.5f
+                            if (d >= wall - 0.4f || !open) {
+                                val e = max(0f, d - wall)
+                                val hill = if (s < TRACK) over - e * 1.3f else (over + min(2.5f, e * 0.6f)) * (1f - smoothstep(5f, 12f, e))
+                                if (hill > 0f) out = max(out, base + hill * inside)
+                            }
+                        }
                     }
                 }
                 PlaceKind.VILLAGE -> {
@@ -188,7 +210,7 @@ object Places {
                 PlaceKind.BRIDGE -> if (abs(z - pl.mid) < RIVER + 5f && ax < 9f) return false
                 PlaceKind.OVERPASS -> if (inside && ax < 20f) return false
                 PlaceKind.TUNNEL -> if (z > pl.z0 - 9f && z < pl.z1 + 9f && ax < 16f) return false
-                PlaceKind.STATION -> if (across * pl.side in -3f..14f && z > pl.z0 - RUN - 2f && z < pl.z1 + RUN + 2f) return false
+                PlaceKind.STATION -> if (across * pl.side in -3f..(if (z < pl.z0 - RUN + BORE + 2f || z > pl.z1 + RUN - BORE - 2f) 22f else 14f) && z > pl.z0 - RUN - 4f && z < pl.z1 + RUN + 4f) return false
                 PlaceKind.RUINS, PlaceKind.ARCH -> if (inside && ax < 11f) return false
                 PlaceKind.WHEEL, PlaceKind.BASE, PlaceKind.ROCKET, PlaceKind.SCREEN -> {
                     val (sx, sz) = spot(land, pl)
@@ -468,6 +490,60 @@ object Places {
             val zc = from + k + 0.5f
             out.along(section(land, p, zc - 0.16f, TRACK), section(land, p, zc + 0.16f, TRACK), -1.05f, 1.05f, 0.04f, 0.17f, 0xFF5A4030.toInt(), start = true, end = true)
             a = b
+        }
+        bore(land, p, from, 1f, out)
+        bore(land, p, p.z1 + RUN, -1f, out)
+    }
+
+    /**
+     * The tunnel at an end of [p]'s track: its closed end at row [at], its mouth [BORE] rows
+     * towards the station ([dir]). A little inside its mouth all is dark, whatever is beyond.
+     */
+    private fun bore(land: WorldLand, p: Place, at: Float, dir: Float, out: FloatList) {
+        val rock = Bands.of(p.world).rock
+        val stone = Props.shadeOf(stoneOf(p.world), 1.05f)
+        val inner = 0xFF3A332E.toInt()
+        val steps = 10
+        fun point(z: Float, k: Int, grow: Float): FloatArray {
+            // Straight walls, then round over them.
+            val a = PI.toFloat() * k / steps
+            val s = section(land, p, z, TRACK)
+            val v = cos(a) * (BORE_R + grow)
+            val u = -0.4f + sqrt(sin(a).coerceAtLeast(0f)) * (BORE_TOP + 0.4f + grow)
+            return floatArrayOf(s[0] + s[3] * v, s[1] + u, s[2] + s[4] * v)
+        }
+        fun face(a: FloatArray, b: FloatArray, c: FloatArray, d: FloatArray, color: Int) = out.quad(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2], color)
+        val near = min(at, at + dir * BORE)
+        for (row in 0 until BORE.toInt()) {
+            val z = near + row
+            for (k in 0 until steps) {
+                face(point(z, k, 0f), point(z + 1f, k, 0f), point(z + 1f, k + 1, 0f), point(z, k + 1, 0f), inner)
+                face(point(z, k, 0.5f), point(z, k + 1, 0.5f), point(z + 1f, k + 1, 0.5f), point(z + 1f, k, 0.5f), rock)
+            }
+        }
+        // The mouth: a ring of stone; and the dark behind it, which the train comes through.
+        val mouth = at + dir * BORE
+        for (k in 0 until steps) {
+            val a = point(mouth, k, -0.1f)
+            val b = point(mouth, k + 1, -0.1f)
+            val c = point(mouth, k + 1, 1.0f)
+            val d = point(mouth, k, 1.0f)
+            if (dir < 0) face(a, b, c, d, stone) else face(a, d, c, b, stone)
+        }
+        val dark = at + dir * (BORE - 1.6f)
+        val m = section(land, p, dark, TRACK)
+        for (k in 0 until steps) {
+            val a = point(dark, k, 0f)
+            val b = point(dark, k + 1, 0f)
+            if (dir < 0) out.tri(m[0], m[1] - 0.4f, m[2], a[0], a[1], a[2], b[0], b[1], b[2], 0xFF0C0A0E.toInt())
+            else out.tri(m[0], m[1] - 0.4f, m[2], b[0], b[1], b[2], a[0], a[1], a[2], 0xFF0C0A0E.toInt())
+        }
+        // Rock over the top.
+        var rz = near + 1.2f
+        while (rz < near + BORE - 0.6f) {
+            val s = section(land, p, rz, TRACK)
+            out.blob(s[0] - 1.9f, s[1] + BORE_TOP + 0.3f, rz - 1.3f, s[0] + 1.9f, s[1] + BORE_TOP + 1.1f + 0.5f * land.noise(rz * 0.3f, 5f), rz + 1.3f, rock)
+            rz += 2.1f
         }
     }
 
@@ -826,12 +902,12 @@ object Places {
                         if (back > start + 0.6f && axle < end - 0.6f) out += Draw(rig, onTrack(land, p, axle, back), poseOf("train${p.seed}_$i", rig))
                         axle = backAlong(land, p, back, 4.3f - 2 * AXLE)
                     }
-                    if (steam && head - 1f > start && head - 1f < end) {
+                    if (steam && head - 1f > start + BORE && head - 1f < end - BORE) {
                         // Puffs left behind the chimney as the engine goes.
                         for (k in 0 until 7) {
                             val age = ((t * 1.6 + k / 7.0) % 1.0).toFloat()
                             val pz = head - 0.8f - age * 6f
-                            if (pz < start) continue
+                            if (pz < start + BORE) continue
                             smoke += xAt(land, pz, p.side * TRACK); smoke += trackY(land, p, pz) + 3.4f + age * 3f; smoke += pz; smoke += age
                         }
                     }

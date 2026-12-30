@@ -284,8 +284,9 @@ class PlaybackService : MediaLibraryService() {
 
         analysis = AnalysisManager(
             player, app.analysisDb, extras.effectiveTrim, extras.crossfadeRule, scope, app.analysisResults, engine,
-            blendToNext = { ms -> fading.blendToNext(ms) },
+            blendToNext = { plan -> fading.blendToNext(plan) },
             blendPlanned = { ms -> fading.blendPlanned(ms) },
+            blendEarlyMs = { fading.blendEarlyMs() },
         )
         analysis.start()
         tails = CrossfadeTails(player, app.dspEngine, scope)
@@ -511,8 +512,16 @@ class PlaybackService : MediaLibraryService() {
         if (closing) {
             getSystemService(android.app.NotificationManager::class.java).cancelAll()
             // Give the activity a moment to finish, then end the process.
-            Handler(Looper.getMainLooper()).postDelayed({
-                android.os.Process.killProcess(android.os.Process.myPid())
+            val main = Handler(Looper.getMainLooper())
+            val since = android.os.SystemClock.elapsedRealtime()
+            main.postDelayed(object : Runnable {
+                override fun run() {
+                    val waited = android.os.SystemClock.elapsedRealtime() - since
+                    if (waited > CLOSE_DELAY_MS * 2 && app.extras.value != null) return // Opened again meanwhile.
+                    // A drive just ended is still being kept: a little longer.
+                    if (app.road.finishing && waited < CLOSE_WAIT_MS) main.postDelayed(this, CLOSE_DELAY_MS)
+                    else android.os.Process.killProcess(android.os.Process.myPid())
+                }
             }, CLOSE_DELAY_MS)
         }
     }
@@ -1343,6 +1352,7 @@ class PlaybackService : MediaLibraryService() {
         val SKIPPABLE_ERRORS = 2000..4999
         const val TAG = "Playback"
         const val CLOSE_DELAY_MS = 400L
+        const val CLOSE_WAIT_MS = 30_000L
 
         /** Longer than routing takes to settle after a device connects. */
         const val DEVICE_SETTLE_MS = 5_000L

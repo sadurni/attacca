@@ -20,8 +20,8 @@ object TailTrack {
     private const val TAG = "Crossfade"
     private val handler = Handler(Looper.getMainLooper())
 
-    /** A piece of interleaved float audio for [playAligned]. */
-    class Audio(val samples: FloatArray, val frames: Int)
+    /** A piece of interleaved float audio for [playAligned]; [ready] is asked for the frames up to one before they are read. */
+    class Audio(val samples: FloatArray, val frames: Int, val ready: (upTo: Int) -> Unit = {})
 
     /**
      * Plays a piece of audio that must line up with what is being heard, on a track of its own.
@@ -31,7 +31,8 @@ object TailTrack {
      * written now will be heard (over Bluetooth that changes from one start to the next by tens of
      * milliseconds, too much to guess), the audio is written from that very instant on, [frames]
      * of it with [gainAt] (frame, frames played, frames wanted). [onSounds] then gets,
-     * on the main thread, that instant, how long after the call it is (µs) and the output it went
+     * on the main thread, that instant, how long after the call it is (µs), how long the output
+     * takes from mixing a sound to its being heard (µs; long over Bluetooth) and the output it went
      * to; or null when the track could not start, could not tell, or [make] gave nothing (nothing
      * plays then), with why. False when no track could be made.
      */
@@ -41,7 +42,7 @@ object TailTrack {
         frames: Int,
         gainAt: (f: Int, total: Int, wanted: Int) -> Float,
         make: (fromNanos: Long) -> Audio?,
-        onSounds: (atNanos: Long?, afterUs: Long, output: String?, why: String?) -> Unit,
+        onSounds: (atNanos: Long?, afterUs: Long, behindUs: Long, output: String?, why: String?) -> Unit,
     ): Boolean {
         val mask = when (channels) {
             1 -> AudioFormat.CHANNEL_OUT_MONO
@@ -75,10 +76,10 @@ object TailTrack {
             var told = false
             var why = "it could not play"
             val ok = try {
-                feed(track, channels, sampleRate, asked, frames, gainAt, make, { why = it }) { atNanos ->
+                feed(track, channels, sampleRate, asked, frames, gainAt, make, { why = it }) { atNanos, behindUs ->
                     told = true
                     val output = outputOf(track.routedDevice)
-                    handler.post { onSounds(atNanos, (atNanos - asked) / 1000, output, null) }
+                    handler.post { onSounds(atNanos, (atNanos - asked) / 1000, behindUs, output, null) }
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "the skip tail could not play", e)
@@ -91,7 +92,7 @@ object TailTrack {
             }
             if (!told) {
                 val output = runCatching { outputOf(track.routedDevice) }.getOrNull()
-                handler.post { onSounds(null, (System.nanoTime() - asked) / 1000, output, why) }
+                handler.post { onSounds(null, (System.nanoTime() - asked) / 1000, 0L, output, why) }
             }
         }, "skip tail").apply { priority = Thread.MAX_PRIORITY }.start()
         return true
@@ -100,10 +101,10 @@ object TailTrack {
     /**
      * Runs on the tail's thread: silence until the track's timing is known, then [make]'s audio
      * from a frame a little ahead, written right after the silence; [starts] is told when that
-     * frame will be heard, before the audio is written. False when it could not; when true, the
+     * frame will be heard and how far behind the mixing that is (µs), before the audio is written. False when it could not; when true, the
      * track is released once the audio has played.
      */
-    private fun feed(track: AudioTrack, channels: Int, rate: Int, asked: Long, wanted: Int, gainAt: (Int, Int, Int) -> Float, make: (Long) -> Audio?, failed: (String) -> Unit, starts: (Long) -> Unit): Boolean {
+    private fun feed(track: AudioTrack, channels: Int, rate: Int, asked: Long, wanted: Int, gainAt: (Int, Int, Int) -> Float, make: (Long) -> Audio?, failed: (String) -> Unit, starts: (Long, Long) -> Unit): Boolean {
         // What will be heard, made before the track starts (no hurry then).
         val fromNanos = System.nanoTime()
         val audio = runCatching { make(fromNanos) }.getOrNull() ?: return false.also { failed("nothing kept to play") }
@@ -127,10 +128,12 @@ object TailTrack {
         // longer so it has settled.
         val ts = android.media.AudioTimestamp()
         var firstSeen = 0L
+        val behind = ArrayList<Long>()
         while (true) {
             if (System.nanoTime() - asked > MAX_WAIT_NS) return false.also { failed("its output did not tell its timing in ${MAX_WAIT_NS / 1_000_000} ms") }
             if (!writeSilence(chunk)) return false
             if (track.getTimestamp(ts) && ts.framePosition > 0) {
+                behind += behindUs(track.playbackHeadPosition.toLong() and 0xFFFFFFFFL, ts.framePosition, ts.nanoTime, System.nanoTime(), rate)
                 if (firstSeen == 0L) firstSeen = System.nanoTime()
                 else if (System.nanoTime() - firstSeen > SETTLE_NS) break
             }
@@ -145,11 +148,12 @@ object TailTrack {
         if (offset < 0 || total <= rate / 10) return false.also { failed("it took too long to start (${(atNanos - fromNanos) / 1_000_000} ms)") }
         // Silence up to that frame exactly.
         if (!writeSilence((startFrame - written).toInt())) return false
-        starts(atNanos)
+        starts(atNanos, behind.sorted()[behind.size / 2])
         val out = FloatArray(chunk * channels)
         var f = 0
         while (f < total) {
             val n = minOf(chunk, total - f)
+            audio.ready(offset + f + n)
             for (i in 0 until n) {
                 val g = gainAt(f + i, total, wanted)
                 val from = (offset + f + i) * channels
@@ -164,6 +168,13 @@ object TailTrack {
         handler.postDelayed({ track.release() }, maxOf(0L, (atNanos - System.nanoTime()) / 1_000_000) + total * 1000L / rate + RELEASE_AFTER_MS)
         return true
     }
+
+    /**
+     * How long a sound mixed now takes to be heard, µs: [head] frames were taken by the mixer at
+     * [nowNanos], when the one heard was [heardFrame], heard at [heardNanos], and on.
+     */
+    internal fun behindUs(head: Long, heardFrame: Long, heardNanos: Long, nowNanos: Long, rate: Int): Long =
+        ((head - heardFrame) * 1_000_000L / rate - (nowNanos - heardNanos) / 1000).coerceIn(0L, MAX_BEHIND_US)
 
     /**
      * Which output media goes to now, as [outputOf] names it: Bluetooth when such a device is on
@@ -189,6 +200,9 @@ object TailTrack {
     private const val BLE_HEADSET = 26
     private const val BLE_SPEAKER = 27
     private const val BLE_BROADCAST = 30
+
+    /** No output is further behind than this. */
+    private const val MAX_BEHIND_US = 1_500_000L
 
     private const val RELEASE_AFTER_MS = 500L
 

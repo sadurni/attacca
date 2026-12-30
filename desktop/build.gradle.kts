@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "com.sadurni.attaccaplg"
-version = "1.11.1"
+version = "1.12.0"
 
 kotlin {
     jvmToolchain(17)
@@ -121,6 +121,13 @@ tasks.register<JavaExec>("libraryFromAttlib") {
     classpath = sourceSets.test.get().runtimeClasspath
     mainClass.set("com.sadurni.attaccaplg.ui.SnapshotsKt")
     args = listOf("--from-attlib") + (project.findProperty("snapArgs") as String? ?: "").split('|').filter { it.isNotEmpty() }
+}
+
+/** Development: how alike a folder's GPX files are, as a folder to run by hand (see RoutesReport): its classes and libraries. */
+tasks.register<Copy>("routesTool") {
+    from(sourceSets.test.get().output.classesDirs) { include("**/bench/RoutesReport*", "**/bench/Kept*"); into("classes") }
+    from(configurations.runtimeClasspath.get().filter { it.name.startsWith("core-") || it.name.startsWith("kotlin-stdlib") }) { into("lib") }
+    into(layout.buildDirectory.dir("routes-tool"))
 }
 
 /** Development: how well chaining works on real music (see ChainBench). Args: folder|edge seconds|max songs|report. */
@@ -265,7 +272,7 @@ tasks.register<JavaExec>("layoutDrag") {
 tasks.register<JavaExec>("oramaShots") {
     classpath = sourceSets.test.get().runtimeClasspath
     mainClass.set("com.sadurni.attaccaplg.ui.OramaShotsKt")
-    args = listOf(layout.buildDirectory.dir("orama-shots").get().asFile.path)
+    args = listOfNotNull(layout.buildDirectory.dir("orama-shots").get().asFile.path, project.findProperty("shotsOnly") as String?)
 }
 
 /** Development: which tracks O'rama splits into stretches of other worlds. Args: library.db|words… */

@@ -23,6 +23,7 @@ object PickerMemory {
     const val COVER_IMAGE = "cover_image"
     const val PEQ_FILE = "peq_file"
     const val BACKUP_FOLDER = "backup_folder"
+    const val ROUTES_FOLDER = "routes_folder"
 
     private const val PREFS = "pickers"
     private const val EXTERNAL_STORAGE = "com.android.externalstorage.documents"

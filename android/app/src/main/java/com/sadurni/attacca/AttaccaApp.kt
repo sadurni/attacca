@@ -116,6 +116,9 @@ class AttaccaApp : Application() {
         listHistory = ListHistory(this)
         com.sadurni.attacca.library.IgnoredPaths.load(this)
         com.sadurni.attacca.settings.AutoBackup.load(this)
+        // (Routes kept inside the app until 1.12 are taken to their folder.)
+        appScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { com.sadurni.attacca.road.SavedRoutes.folder(this@AttaccaApp) } }
+        road.finishPending()
         bookmarks = Bookmarks(this)
         com.sadurni.attacca.library.TrackSort.db = com.sadurni.attacca.library.TagDb(this)
         com.sadurni.attacca.library.AudioFiles.walkFile = java.io.File(filesDir, "music-files.txt")
@@ -329,6 +332,7 @@ class AttaccaApp : Application() {
         if (!file.renameTo(target)) return null
         com.sadurni.attacca.library.InclusionRules.rulesFileOf(file).takeIf { it.isFile }?.renameTo(com.sadurni.attacca.library.InclusionRules.rulesFileOf(target))
         com.sadurni.attacca.road.RoadLists.rename(file, target)
+        com.sadurni.attacca.road.SavedRoutes.listRenamed(this, file, target)
         if (road.listFile?.absolutePath == file.absolutePath) road.listFile = target
         val old = ListSource.Playlist(file.absolutePath)
         val renamed = ListSource.Playlist(target.absolutePath)

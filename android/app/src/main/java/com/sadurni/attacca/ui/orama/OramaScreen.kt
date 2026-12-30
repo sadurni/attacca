@@ -477,6 +477,7 @@ private fun OramaContent(viewModel: PlayerViewModel, full: Boolean, onFull: (Boo
                                 Icon(androidx.compose.material.icons.Icons.Rounded.Brush, stringResource(R.string.art_name), tint = Color.White)
                             }
                         }
+                        com.sadurni.attacca.ui.common.RoadMapButton { used() }
                         // Only on festive days: their look on or off.
                         festivePeriod?.let { period ->
                             IconButton(onClick = { used(); com.sadurni.attacca.festive.FestiveState.toggle() }) {
@@ -522,6 +523,7 @@ private fun OramaContent(viewModel: PlayerViewModel, full: Boolean, onFull: (Boo
         // Over the whole screen: a soft band along the bottom filling with the accent as the song goes
         // on (only to look at: the controls come back with a tap), and the song's name as it starts.
         if (full && !embedded) ProgressBand((position.toFloat() / (clipEnd - now.clipStartMs).coerceAtLeast(1L)).coerceIn(0f, 1f), vertical = false, Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(26.dp))
+        if (!embedded) com.sadurni.attacca.ui.common.RoadMapView(viewModel)
         if (!embedded) SongIntro(id, now.title, now.artist, full, now.album)
     }
 }

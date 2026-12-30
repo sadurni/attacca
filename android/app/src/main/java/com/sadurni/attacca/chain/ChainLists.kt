@@ -657,6 +657,8 @@ class ChainLists(private val app: AttaccaApp, private val scope: CoroutineScope)
         val name: String? = null,
         /** The painting made along the list (a mosaic, photos), to bind to its tracks once made. */
         val pictureJob: String? = null,
+        /** The route the list is made for (see [com.sadurni.attacca.road.ListRoutes]), to bind to its tracks once made. */
+        val routeFile: String? = null,
     ) : java.io.Serializable
 
     /**

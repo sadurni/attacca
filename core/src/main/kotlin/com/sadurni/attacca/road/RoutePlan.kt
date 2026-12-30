@@ -18,11 +18,46 @@ class RoutePlan private constructor(
     /** How it is travelled: as asked, or (a recorded trip) as its speed shows. */
     val travel: Travel,
 ) {
+    /** This route under another name (the one it is kept with). */
+    fun named(name: String): RoutePlan = RoutePlan(fixes, timed, name, travel)
+
+    /**
+     * This route with only the points that tell its way and pace (a recorder's every second are
+     * many times more): what is kept to follow it and to compare it.
+     */
+    fun light(): RoutePlan {
+        val step = when (travel) {
+            Travel.FOOT -> 6.0
+            Travel.BIKE -> 10.0
+            Travel.CAR -> 20.0
+        }
+        val out = ArrayList<RoadFix>()
+        for ((i, f) in fixes.withIndex()) {
+            val last = out.lastOrNull()
+            if (last == null || i == fixes.size - 1 || RoadSense.metres(last, f) >= step || (timed && f.timeMs - last.timeMs >= LIGHT_MS)) out.add(f)
+        }
+        return RoutePlan(out, timed, name, travel)
+    }
+
+    /** Writes this route so that [read] gets it back at once (a GPX file's text takes long). */
+    fun write(out: java.io.DataOutputStream) {
+        out.writeBoolean(timed)
+        out.writeUTF(name.orEmpty().take(500))
+        out.writeUTF(travel.name)
+        out.writeInt(fixes.size)
+        for (f in fixes) {
+            out.writeLong(f.timeMs)
+            out.writeDouble(f.lat)
+            out.writeDouble(f.lon)
+            out.writeFloat(f.altitudeM.toFloat())
+        }
+    }
+
     /** The drive's length, milliseconds. */
     val durationMs: Long get() = if (fixes.size < 2) 0L else fixes.last().timeMs - fixes.first().timeMs
 
     /** The route's length, kilometres. */
-    val distanceKm: Float get() = (fixes.zipWithNext { a, b -> RoadSense.metres(a, b) }.sum() / 1000.0).toFloat()
+    val distanceKm: Float by lazy { (fixes.zipWithNext { a, b -> RoadSense.metres(a, b) }.sum() / 1000.0).toFloat() }
 
     /**
      * The tone at each [stepMs] of the drive, starting at [departMs] (UTC millis: the part of the day
@@ -53,9 +88,27 @@ class RoutePlan private constructor(
     }
 
     companion object {
+        /** In a light route, a point at least this often (a stop is still seen). */
+        private const val LIGHT_MS = 15_000L
+
+        /** A route written by [write], gone as [travel] (null: as it was); a planned one is timed for it. */
+        fun read(input: java.io.DataInputStream, travel: Travel? = null): RoutePlan {
+            val withTime = input.readBoolean()
+            val name = input.readUTF().ifEmpty { null }
+            val was = Travel.valueOf(input.readUTF())
+            val points = List(input.readInt()) {
+                RoadFix(input.readLong(), input.readDouble(), input.readDouble(), altitudeM = input.readFloat().toDouble())
+            }
+            return RoutePlan(if (withTime) points else timed(points, travel ?: was), withTime, name, travel ?: was)
+        }
+
         /** A GPX file's route ([text]): its track points, else its route points, else its waypoints; null when it has fewer than two. */
         fun parse(text: String, travel: Travel? = null): RoutePlan? {
-            val name = Regex("<name>\\s*(?:<!\\[CDATA\\[)?(.*?)(?:]]>)?\\s*</name>", RegexOption.DOT_MATCHES_ALL).find(text)?.groupValues?.get(1)?.trim()?.ifEmpty { null }
+            val name = text.indexOf("<name>").takeIf { it >= 0 }?.let { from ->
+                val to = text.indexOf("</name>", from)
+                if (to < 0) null else text.substring(from + 6, to).trim().removePrefix("<![CDATA[").removeSuffix("]]>").trim()
+                    .replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&").ifEmpty { null }
+            }
             val points = sequenceOf("trkpt", "rtept", "wpt").map { tag -> points(text, tag) }.firstOrNull { it.size >= 2 } ?: return null
             val withTime = points.count { it.timeMs > 0 } >= points.size * 0.9
             val fixes = if (withTime) {
@@ -80,27 +133,92 @@ class RoutePlan private constructor(
             }
         }
 
-        private val pointRegex = Regex("<(trkpt|rtept|wpt)\\b([^>]*?)(/>|>(.*?)</\\1>)", RegexOption.DOT_MATCHES_ALL)
-        private val latRegex = Regex("\\blat\\s*=\\s*[\"']([-+0-9.eE]+)[\"']")
-        private val lonRegex = Regex("\\blon\\s*=\\s*[\"']([-+0-9.eE]+)[\"']")
-        private val eleRegex = Regex("<ele>\\s*([-+0-9.eE]+)\\s*</ele>")
-        private val timeRegex = Regex("<time>\\s*([^<]+?)\\s*</time>")
+        /** The points [tag] of a GPX file's text, gone through by hand: hundreds of long files may come at once. */
+        private fun points(text: String, tag: String): List<RoadFix> {
+            val out = ArrayList<RoadFix>()
+            val open = "<$tag"
+            val close = "</$tag>"
+            var at = text.indexOf(open)
+            while (at >= 0) {
+                val from = at + open.length
+                val end = text.indexOf('>', from)
+                if (end < 0) break
+                var next = end + 1
+                if (text[from].isWhitespace()) {
+                    var body = ""
+                    if (text[end - 1] != '/') {
+                        val to = text.indexOf(close, end)
+                        if (to < 0) break
+                        body = text.substring(end + 1, to)
+                        next = to + close.length
+                    }
+                    val attrs = text.substring(from, end)
+                    val lat = attribute(attrs, "lat")
+                    val lon = attribute(attrs, "lon")
+                    if (lat != null && lon != null) {
+                        out.add(RoadFix(inside(body, "time")?.let(::isoMillis) ?: 0L, lat, lon, altitudeM = inside(body, "ele")?.toDoubleOrNull() ?: Double.NaN))
+                    }
+                }
+                at = text.indexOf(open, next)
+            }
+            return out
+        }
 
-        private fun points(text: String, tag: String): List<RoadFix> = pointRegex.findAll(text).filter { it.groupValues[1] == tag }.mapNotNull { m ->
-            val attrs = m.groupValues[2]
-            val lat = latRegex.find(attrs)?.groupValues?.get(1)?.toDoubleOrNull() ?: return@mapNotNull null
-            val lon = lonRegex.find(attrs)?.groupValues?.get(1)?.toDoubleOrNull() ?: return@mapNotNull null
-            val body = m.groupValues.getOrNull(4).orEmpty()
-            val ele = eleRegex.find(body)?.groupValues?.get(1)?.toDoubleOrNull() ?: Double.NaN
-            val time = timeRegex.find(body)?.groupValues?.get(1)?.let(::isoMillis) ?: 0L
-            RoadFix(time, lat, lon, altitudeM = ele)
-        }.toList()
+        /** The number of the attribute [name] (after a space; in either quotes, spaces about its =). */
+        private fun attribute(attrs: String, name: String): Double? {
+            var at = attrs.indexOf(name)
+            while (at >= 0) {
+                var i = at + name.length
+                while (i < attrs.length && attrs[i].isWhitespace()) i++
+                if (at > 0 && attrs[at - 1].isWhitespace() && i < attrs.length && attrs[i] == '=') {
+                    i++
+                    while (i < attrs.length && attrs[i].isWhitespace()) i++
+                    val quote = attrs.getOrNull(i) ?: return null
+                    val to = attrs.indexOf(quote, i + 1)
+                    return if (to < 0) null else attrs.substring(i + 1, to).trim().toDoubleOrNull()
+                }
+                at = attrs.indexOf(name, i)
+            }
+            return null
+        }
+
+        /** What the first <[tag]> of [body] holds. */
+        private fun inside(body: String, tag: String): String? {
+            val from = body.indexOf("<$tag>")
+            if (from < 0) return null
+            val to = body.indexOf('<', from + tag.length + 2)
+            return if (to < 0) null else body.substring(from + tag.length + 2, to).trim().ifEmpty { null }
+        }
 
         /** An ISO 8601 time (as GPX has it) in UTC millis; 0 when it cannot be read. */
-        fun isoMillis(s: String): Long = runCatching { java.time.OffsetDateTime.parse(s).toInstant().toEpochMilli() }
+        fun isoMillis(s: String): Long = plainMillis(s) ?: runCatching { java.time.OffsetDateTime.parse(s).toInstant().toEpochMilli() }
             .recoverCatching { java.time.Instant.parse(s).toEpochMilli() }
             .recoverCatching { java.time.LocalDateTime.parse(s).toInstant(java.time.ZoneOffset.UTC).toEpochMilli() }
             .getOrDefault(0L)
+
+        /** The usual "2026-12-29T14:35:38Z" (or with a fraction), read at once; null: another form. */
+        private fun plainMillis(s: String): Long? {
+            if (s.length < 20 || s.last() != 'Z' || s[4] != '-' || s[7] != '-' || s[10] != 'T' || s[13] != ':' || s[16] != ':') return null
+            fun number(from: Int, to: Int): Int {
+                var n = 0
+                for (i in from until to) n = n * 10 + (s[i] - '0').also { if (it !in 0..9) return -1 }
+                return n
+            }
+            val month = number(5, 7)
+            val day = number(8, 10)
+            val parts = intArrayOf(number(0, 4), number(11, 13), number(14, 16), number(17, 19))
+            if (month !in 1..12 || day !in 1..28 && runCatching { java.time.LocalDate.of(parts[0], month, day) }.isFailure || parts.any { it < 0 } || parts[1] > 23 || parts[2] > 59 || parts[3] > 59) return null
+            var ms = 0
+            if (s.length > 20) {
+                if (s[19] != '.') return null
+                val digits = s.length - 21
+                if (digits < 1) return null
+                ms = number(20, 20 + minOf(3, digits))
+                if (ms < 0 || (20 until s.length - 1).any { s[it] !in '0'..'9' }) return null
+                repeat(3 - minOf(3, digits)) { ms *= 10 }
+            }
+            return java.time.LocalDate.of(parts[0], month, day).toEpochDay() * 86_400_000L + (parts[1] * 3600 + parts[2] * 60 + parts[3]) * 1000L + ms
+        }
 
         /**
          * A planned route's points timed as a drive would go: the points made denser (every

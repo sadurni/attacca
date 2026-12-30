@@ -3,6 +3,61 @@
 What changed in each version, for every part. The app shows its own part in About → What's new;
 the [releases](https://github.com/sadurni/attacca/releases) have the files.
 
+## 1.12.0
+
+### Attacca (Android)
+
+- **On the road knows your routes**: keep your GPX files in My routes (Other lists) and it works out
+  which one you are taking as you go, choosing for what comes on it; where several share the way, for
+  all of them, those you take most counting more. For a trip, choose several ways to get there: the
+  list follows the one you take, or another of your routes if you end up on it.
+- **My routes**: every GPX file kept, with its drawing, length, times taken and the lists it is used
+  in; add many at a time, rename or remove them.
+- A list along a route can be gone on with later (it keeps its routes until the arrival).
+- **Save the routes I take** (On the road; off until you ask for it): when it ends, the way you made is
+  kept in My routes, on the phone only (nor in its cloud backup), also when Attacca is closed with the
+  notification's X or ends without a word: the next start goes on with it. A trip that goes on after a long
+  stop is one route.
+- **Your routes in a folder of yours**: My routes keeps each one as a GPX file named as the route in
+  Music/Attacca/Routes, or in the folder you choose, where they are taken. They are not in Attacca's
+  backups; copied whole to another phone, the folder brings them all back with their times and lists.
+- **Only the latest of equivalent routes**: a way made again, or a GPX file of a route you had, takes
+  the older one's place with its name, times and lists; Find repeated routes does it with those kept.
+- **Hundreds of GPX files at once**: read many times faster, with how many are done.
+- **A recording begun late or ended early is the same route**: the fullest one stays. Every trip added
+  as a GPX file counts once as a time taken, so the usual ways count more when working out yours.
+- **My routes by date, times taken or name**, either way round (the latest first unless changed), with how many there are.
+- **The way drawn over the views**: On the road, a small drawing with the way made in the accent colour
+  and the routes that may come in grey; for a list made along a GPX file without the GPS, it moves on
+  with the songs. Tap it to see it close about where you are, or whole;
+  drag it anywhere, or hide it with the map button.
+- **Attacca World's way like your route**: On the road along a known route, or playing a list made
+  for a GPX file, a button in World's controls
+  makes its way turn to the same side as the real one, about when you get there, and climb and go
+  down with it under the music's own hills.
+- **O'rama and World: trains come out of a tunnel and go into another**, a small hill at each end of
+  the track, instead of the track and the train starting and ending all at once (Desktop and TV too).
+- **On the road and skips by hand, joints without a louder moment**: over Bluetooth the end of a
+  song could be heard twice for some tenths of a second, louder, just as the blend began. The delay
+  of each output is now measured at every joint and the player gives way that much before.
+- **The same joints with a compressor, a bass boost or an equalizer on**: the end of the song leaving
+  keeps every effect to its last moment, where its last seconds took a fixed level instead, and the
+  next one's soft entry is no longer brought up by the compressor. Both were heard as a rise.
+- **No repeated bit in short joints of On the road**: the blend is asked for as early as the output
+  in use needs, from the instant really heard, and the end of a song kept for it never holds the
+  start of the next one.
+- The end of a song keeps the level its sound effects give it all along the blend.
+- **Joints of On the road blend with the curves chosen in the settings**, not with a skip's, whose next
+  song comes up quickly: over an end still at full level the two were heard as a rise in volume.
+
+### Attacca Desktop
+
+- **O'rama and World: trains come out of a tunnel and go into another**, as on the phone.
+
+### Attacca for Rockbox
+
+- The plugin carries version 1.12.0 (nothing else changed).
+
 ## 1.11.1
 
 ### Attacca (Android)

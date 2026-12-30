@@ -123,6 +123,10 @@ class DspEngine(initialSettings: DspSettings) {
     @Volatile
     var skipBlending: Boolean = false
 
+    /** The fade-in going on at the end of the chain, or null (see [LateFade]). Playback thread. */
+    @Volatile
+    internal var lateFade: LateFade? = null
+
     internal fun takeSkipTail(): SkipTail? {
         val skip = skipTail ?: return null
         skipTail = null

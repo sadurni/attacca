@@ -57,7 +57,13 @@ fun RoadDialog(viewModel: PlayerViewModel, choices: com.sadurni.attacca.settings
     var character by rememberSaveable { mutableStateOf(road.character) }
     var keepRoute by rememberSaveable { mutableStateOf(road.keepRoute) }
     var travel by rememberSaveable { mutableStateOf(road.chosenTravel) }
+    var knowRoutes by rememberSaveable { mutableStateOf(road.knowRoutes) }
+    var keepWay by rememberSaveable { mutableStateOf(road.keepWay) }
+    var managing by rememberSaveable { mutableStateOf(false) }
+    if (managing) RoutesDialog(onDismiss = { managing = false })
     fun go() {
+        road.knowRoutes = knowRoutes
+        road.keepWay = keepWay
         road.character = character
         road.keepRoute = keepRoute
         road.chosenTravel = travel
@@ -91,6 +97,11 @@ fun RoadDialog(viewModel: PlayerViewModel, choices: com.sadurni.attacca.settings
                 Hint(stringResource(R.string.road_character_accompany_hint))
                 RadioRow(stringResource(R.string.road_character_balance), character == RoadCharacter.BALANCE) { character = RoadCharacter.BALANCE }
                 Hint(stringResource(R.string.road_character_balance_hint))
+                SwitchRow(stringResource(R.string.road_know_routes), knowRoutes, { knowRoutes = it })
+                Hint(stringResource(R.string.road_know_routes_hint))
+                SwitchRow(stringResource(R.string.road_keep_way), keepWay, { keepWay = it })
+                Hint(stringResource(R.string.road_keep_way_hint))
+                TextButton(onClick = { managing = true }, modifier = Modifier.padding(start = 4.dp)) { Text(stringResource(R.string.routes_title) + "…") }
                 SwitchRow(stringResource(R.string.road_keep_route), keepRoute, { keepRoute = it })
                 Hint(stringResource(R.string.road_keep_route_hint))
                 Hint(stringResource(R.string.road_list_hint))
@@ -112,13 +123,13 @@ fun startRoad(
     viewModel: PlayerViewModel,
     weather: Weather,
     choices: com.sadurni.attacca.settings.ListChoices = com.sadurni.attacca.settings.ListChoices(),
-    route: com.sadurni.attacca.road.RoutePlan? = null,
+    routes: List<com.sadurni.attacca.road.RoutesFollow.Way> = emptyList(),
     seed: String? = null,
 ) {
     val road = viewModel.getApplication<android.app.Application>().app.road
     // A new drive: the one under way (another road list) ends first.
     if (road.active) road.stop()
-    road.start(weather, choices.moods, choices.families, along = route, albums = choices.albumsFrom, strictMoods = choices.strictMoods, seed = seed)
+    road.start(weather, choices.moods, choices.families, along = routes, albums = choices.albumsFrom, strictMoods = choices.strictMoods, seed = seed)
     val tone = road.nextTone()
     viewModel.makeList(
         ChainLists.Kind.ROAD,

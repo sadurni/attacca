@@ -51,6 +51,10 @@ data class UiSettings(
     val worldFilm: Boolean = true,
     /** Attacca World in maximum quality (above high, which it needs): the land mirrored in the water. */
     val worldMax: Boolean = false,
+    /** On the road along a known route, Attacca World's way turns and climbs as the route does (its button there). */
+    val worldRoute: Boolean = false,
+    /** The views show a small drawing of the way (On the road, or a list made for a route). */
+    val routeMap: Boolean = true,
     /** Art-tacca: each song paints over the last painting (faded) instead of on a new canvas. */
     val artPaintOver: Boolean = false,
     /** Art-tacca's style: AUTO (by the song), WATERCOLOUR, OIL, INK or PEN (ballpoint). */
@@ -469,6 +473,8 @@ class AppSettings(context: Context) {
             worldFine = prefs.getBoolean("world_fine", d.worldFine),
             worldFilm = prefs.getBoolean("world_film", d.worldFilm),
             worldMax = prefs.getBoolean("world_max", d.worldMax),
+            worldRoute = prefs.getBoolean("world_route", d.worldRoute),
+            routeMap = prefs.getBoolean("route_map", d.routeMap),
             artPaintOver = prefs.getBoolean("art_paint_over", d.artPaintOver),
             artStyle = prefs.getString("art_style", d.artStyle) ?: d.artStyle,
             artSubject = prefs.getString("art_subject", d.artSubject) ?: d.artSubject,
@@ -498,6 +504,8 @@ class AppSettings(context: Context) {
             .putBoolean("world_fine", s.worldFine)
             .putBoolean("world_film", s.worldFilm)
             .putBoolean("world_max", s.worldMax)
+            .putBoolean("world_route", s.worldRoute)
+            .putBoolean("route_map", s.routeMap)
             .putBoolean("art_paint_over", s.artPaintOver)
             .putString("art_style", s.artStyle)
             .putString("art_subject", s.artSubject)

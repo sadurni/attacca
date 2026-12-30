@@ -215,7 +215,9 @@ private inline fun Scene.landmarks(each: (Landmark, Int, Float, Float) -> Unit) 
         val kind = kinds[(hash(i, 502) * kinds.size).toInt().coerceAtMost(kinds.size - 1)]
         val a = x0 + (x1 - x0) * 0.3f
         val len = unit * (0.7f + 0.5f * hash(i, 503)) * (if (kind == Landmark.TUNNEL || kind == Landmark.BRIDGE) 1.3f else if (kind == Landmark.VILLAGE) 1.8f else 1f)
-        if (a + len > -unit && a < w + unit) each(kind, i, a, a + len)
+        // (A station's track runs far past it: there until its last tunnel has gone by.)
+        val around = if (kind == Landmark.STATION) max(unit, trainRun + trackHill * 1.2f) else unit
+        if (a + len > -around && a < w + around) each(kind, i, a, a + len)
     }
 }
 
@@ -649,6 +651,54 @@ private fun Scene.church(x: Float, ground: Float, s: Float) {
 /** How far the train's track runs beyond the platform on each side. */
 private val Scene.trainRun get() = h * 0.46f
 
+/** How wide the hills are where the track goes into its tunnels. */
+private val Scene.trackHill get() = h * 0.36f
+
+/**
+ * The hill at an end of the track, its tunnel's mouth at [x], the hill beyond it ([dir] -1 to the
+ * left, 1 to the right), standing on the ground: the train comes out of one and goes into the other.
+ */
+private fun Scene.trackTunnel(x: Float, dir: Float, rail: Float) {
+    val rock = Colors.darker(Colors.mix(p.mid, p.near, 0.5f), 0.12f)
+    val face = h * 0.088f
+    val wide = trackHill
+    out.polygon(rock)
+    out.point(x, max(nearY(x), rail) + h * 0.01f)
+    out.point(x, rail - face)
+    for (k in 1..14) {
+        val u = k / 14f
+        // Up a little over the mouth, then down to the ground.
+        val up = (1f - u) * (1f - u) * (1f + 3.2f * u) * face * 1.12f
+        val hx = x + dir * wide * u
+        val foot = max(nearY(hx), nearY(hx - dir * h * 0.02f)) + h * 0.01f
+        out.point(hx, min(rail - up + (foot - rail) * u * u, foot))
+    }
+    // Along the ground back to the mouth.
+    for (k in 13 downTo 1) {
+        val hx = x + dir * wide * k / 14f
+        out.point(hx, max(nearY(hx), rail) + h * 0.01f)
+    }
+    // The mouth's stones, and a few on the hill.
+    val edge = Colors.lighter(rock, 0.2f)
+    out.line(edge, h * 0.013f, x, rail + h * 0.006f, x, rail - face)
+    out.line(edge, h * 0.013f, x - dir * h * 0.006f, rail - face, x + dir * h * 0.05f, rail - face * 1.02f)
+    for (k in 0 until 3) {
+        val hx = x + dir * wide * (0.2f + 0.17f * k)
+        out.circle(Colors.darker(rock, 0.18f), hx, rail - face * (0.55f - 0.14f * k), h * (0.012f - 0.002f * k))
+    }
+}
+
+/** The dark of a tunnel's mouth at [x], seen a little from the front. */
+private fun Scene.trackMouth(x: Float, dir: Float, rail: Float) {
+    out.polygon(0xFF15131A.toInt())
+    for (k in 0..8) {
+        val a = PI / 2 * k / 8
+        out.point(x - dir * h * 0.016f * cos(a).toFloat(), rail - h * 0.078f * sin(a).toFloat())
+    }
+    out.point(x + dir * h * 0.01f, rail - h * 0.078f)
+    out.point(x + dir * h * 0.01f, rail)
+}
+
 /**
  * A station, in depth as the villages are: the track and the train beyond the platform (higher
  * on the screen, a little smaller: farther), the platform the traveller walks along, its roof
@@ -662,13 +712,25 @@ private fun Scene.station(a: Float, b: Float) {
     val car = h * 0.085f
     val cars = 4
     val trainLen = cars * car * 1.05f + car * 0.4f
-    // The track runs on past both edges of the screen: the train comes in from the left and
-    // goes out on the right, never appearing out of nowhere.
-    val from = minOf(a - trainRun, -car)
-    val to = maxOf(b + trainRun, w + car)
+    // The track runs from a tunnel before the station to another after it: the train comes out
+    // of one and goes into the other, never appearing out of nowhere.
+    val from = a - trainRun
+    val to = b + trainRun
     // The track: on the far side of the platform.
     val rail = ground - ts * 0.42f
     val ballast = Colors.darker(Colors.mix(p.near, 0xFF7A6A58.toInt(), 0.4f), 0.2f)
+    trackMouth(from, -1f, rail)
+    trackMouth(to, 1f, rail)
+    // Its bank, down to the ground.
+    out.polygon(Colors.mix(p.near, p.mid, 0.25f))
+    out.point(from, rail + h * 0.006f); out.point(to, rail + h * 0.006f)
+    out.point(to, max(nearY(to), rail) + h * 0.01f)
+    var bx = to - step
+    while (bx > from) {
+        out.point(bx, max(nearY(bx), rail) + h * 0.01f)
+        bx -= step
+    }
+    out.point(from, max(nearY(from), rail) + h * 0.01f)
     out.rect(ballast, from, rail + h * 0.002f, to, rail + h * 0.012f)
     var sx = from
     while (sx < to) {
@@ -676,20 +738,29 @@ private fun Scene.station(a: Float, b: Float) {
         sx += h * 0.026f
     }
     out.line(0xFF9AA0A8.toInt(), h * 0.0035f, from, rail - h * 0.002f, to, rail - h * 0.002f)
-    // The train crosses the screen from left to right, then a pause before the next one.
-    val speed = h * 0.0006f
-    val cycle = w + trainLen * 2f + speed * 3_000f
-    val tx = -trainLen - car * 0.4f + (now * speed) % cycle
+    // The train goes from tunnel to tunnel, left to right (as fast on the screen as the land goes
+    // by the other way), then a pause before the next one. Only what is out of them, and the first
+    // of what is in, under the hill, is drawn.
+    val speed = h * 0.0006
+    val cycle = to - from + trainLen * 1.4f + h * 0.9f
+    val tx = from - trainLen * 1.2f + (now * speed - from).mod(cycle.toDouble()).toFloat()
+    val left = from - car * 0.7f
+    val right = to + car * 0.7f
     val body = Colors.mix(p.accent, 0xFFC03A2E.toInt(), 0.4f)
     for (k in 0 until cars) {
         val x0 = tx + k * car * 1.05f
-        out.rect(body, x0, rail - car * 0.6f, x0 + car, rail - car * 0.08f)
-        for (wdw in 0 until 3) out.rect(Colors.lighter(p.skyBottom, 0.3f), x0 + car * (0.1f + wdw * 0.3f), rail - car * 0.5f, x0 + car * (0.3f + wdw * 0.3f), rail - car * 0.32f)
-        for (wx in floatArrayOf(x0 + car * 0.2f, x0 + car * 0.8f)) out.circle(0xFF2A2A30.toInt(), wx, rail - car * 0.06f, car * 0.06f)
+        if (x0 + car <= left || x0 >= right) continue
+        out.rect(body, max(x0, left), rail - car * 0.6f, min(x0 + car, right), rail - car * 0.08f)
+        for (wdw in 0 until 3) if (x0 + car * (0.1f + wdw * 0.3f) > left && x0 + car * (0.3f + wdw * 0.3f) < right) out.rect(Colors.lighter(p.skyBottom, 0.3f), x0 + car * (0.1f + wdw * 0.3f), rail - car * 0.5f, x0 + car * (0.3f + wdw * 0.3f), rail - car * 0.32f)
+        for (wx in floatArrayOf(x0 + car * 0.2f, x0 + car * 0.8f)) if (wx > left && wx < right) out.circle(0xFF2A2A30.toInt(), wx, rail - car * 0.06f, car * 0.06f)
     }
-    out.polygon(body)
     val nose = tx + cars * car * 1.05f
-    out.point(nose, rail - car * 0.6f); out.point(nose + car * 0.4f, rail - car * 0.2f); out.point(nose + car * 0.4f, rail - car * 0.08f); out.point(nose, rail - car * 0.08f)
+    if (nose > left && nose + car * 0.4f < right) {
+        out.polygon(body)
+        out.point(nose, rail - car * 0.6f); out.point(nose + car * 0.4f, rail - car * 0.2f); out.point(nose + car * 0.4f, rail - car * 0.08f); out.point(nose, rail - car * 0.08f)
+    }
+    trackTunnel(from, -1f, rail)
+    trackTunnel(to, 1f, rail)
     // The platform's floor, from the track's edge to the way.
     out.rect(grey, a, rail + h * 0.012f, b, ground + h * 0.004f)
     out.rect(Colors.lighter(grey, 0.25f), a, rail + h * 0.012f, b, rail + h * 0.018f)

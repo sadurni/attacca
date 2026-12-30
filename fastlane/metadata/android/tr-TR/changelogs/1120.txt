@@ -1,0 +1,3 @@
+• Yolda rotalarınızı öğrenir: GPX dosyalarınızı yükleyin ya da gittiklerinizi kaydedin, hangisinde olduğunuzu tanır.
+• Rota görünümlerin üzerinde çizilir, Attacca World'ün yolu da sizinki gibi döner.
+• Bluetooth'ta veya kompresörle ses yükselmeden geçişler; tünelli trenler.

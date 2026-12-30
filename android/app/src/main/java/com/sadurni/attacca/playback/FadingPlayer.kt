@@ -256,22 +256,25 @@ class FadingPlayer(
     }
 
     /**
-     * Moves on to the next track blending [lengthMs] into it, as a joint planned while this track
+     * Moves on to the next track blending into it as [plan] says, a joint planned while this track
      * played (its clip was made before its next was known); at another speed or pitch, as it is.
      */
-    fun blendToNext(lengthMs: Int) {
+    fun blendToNext(plan: com.sadurni.attacca.dsp.CrossfadePlan) {
         val crossfade = skipCrossfade
         crossfade?.plannedMs = 0
-        if (crossfade == null || lengthMs <= 0 || !player.hasNextMediaItem() ||
+        if (crossfade == null || plan.lengthMs <= 0 || !player.hasNextMediaItem() ||
             player.playbackParameters.speed != 1f || player.playbackParameters.pitch != 1f
         ) {
             player.seekToNextMediaItem()
             return
         }
-        crossfade.nextBlendMs = lengthMs
+        crossfade.nextBlend = plan
         fadedSkip(true, onlyBlend = true) { super.seekToNextMediaItem() }
-        crossfade.nextBlendMs = null
+        crossfade.nextBlend = null
     }
+
+    /** How long before a planned joint [blendToNext] is to be called, ms (its output's start). */
+    fun blendEarlyMs(): Long = skipCrossfade?.earlyMs() ?: 0L
 
     /** A joint planned while the playing track plays is coming (0: none): its blend kept ready. */
     fun blendPlanned(lengthMs: Int) {
@@ -350,14 +353,22 @@ class FadingPlayer(
                         rampTo(1f, SKIP_DIP_MS) {}
                     }
                 }
-                val own = crossfade.startOwnTail(OWN_CROSS_MS, SKIP_DIP_MS) { lead ->
+                val own = crossfade.startOwnTail(OWN_CROSS_MS, SKIP_DIP_MS, level) { lead ->
                     if (lead == null) dip()
-                    else handler.postDelayed({
-                        if (!done && !moved()) rampTo(0f, OWN_CROSS_MS) {
-                            run()
-                            rampTo(1f, SKIP_DIP_MS) {}
-                        }
-                    }, lead)
+                    else {
+                        val due = SystemClock.uptimeMillis() + lead
+                        handler.postDelayed({
+                            if (!done && !moved()) {
+                                // Late here, both copies of the music are heard together meanwhile.
+                                val late = SystemClock.uptimeMillis() - due
+                                if (late > LATE_MS) com.sadurni.attacca.dsp.TransitionLog.note("  the player gave way $late ms late")
+                                rampTo(0f, OWN_CROSS_MS) {
+                                    run()
+                                    rampTo(1f, SKIP_DIP_MS) {}
+                                }
+                            }
+                        }, lead)
+                    }
                 }
                 if (own) return@prepare
                 // A dip of a few milliseconds hides the seam where the blend takes over.
@@ -420,6 +431,9 @@ class FadingPlayer(
 
         /** Crossover from the player to the own track of a skip blend. */
         const val OWN_CROSS_MS = 60
+
+        /** The player giving way to it later than this is worth a line in the log. */
+        const val LATE_MS = 40L
         const val KEY_PAUSED_AT = "paused_at"
     }
 }

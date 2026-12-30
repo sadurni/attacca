@@ -23,6 +23,10 @@ object RoadLists {
         val albumsFrom: String? = null,
         /** The track the drive started from, whose like it keeps to; null: any music. */
         val seed: String? = null,
+        /** The kept routes chosen for it (their files, see [SavedRoutes]): ways to get there. */
+        val routes: List<String> = emptyList(),
+        /** Whether the kept routes are recognised as they are taken. */
+        val knowRoutes: Boolean = true,
     )
 
     fun fileOf(list: File): File = File(list.parentFile, list.name + ".road")
@@ -41,6 +45,8 @@ object RoadLists {
             families = o.optJSONArray("families")?.let { a -> (0 until a.length()).map { a.getInt(it) }.toHashSet() }?.ifEmpty { null },
             albumsFrom = o.optString("albumsFrom").ifBlank { null },
             seed = o.optString("seed").ifBlank { null },
+            routes = o.optJSONArray("routes")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty(),
+            knowRoutes = o.optBoolean("knowRoutes", true),
         )
     }.getOrNull()
 
@@ -56,6 +62,8 @@ object RoadLists {
             choices.families?.let { o.put("families", JSONArray(it.toList())) }
             choices.albumsFrom?.let { o.put("albumsFrom", it) }
             choices.seed?.let { o.put("seed", it) }
+            if (choices.routes.isNotEmpty()) o.put("routes", JSONArray(choices.routes))
+            if (!choices.knowRoutes) o.put("knowRoutes", false)
             fileOf(list).writeText(o.toString())
         }
     }

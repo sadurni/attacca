@@ -54,6 +54,8 @@ class SkipTail(
     val createdAtNanos: Long = System.nanoTime(),
     /** What it is, for the log: a skip by hand, or a joint planned while the track played (a road list's). */
     val what: String = "skip by hand",
+    /** The track left sounds on an output of its own: [tail] is silence, only the new one's fade is made here. */
+    val ownTrack: Boolean = false,
 )
 
 /** Lines up a [CrossfadeTail] with what the player actually played. */

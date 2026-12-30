@@ -321,6 +321,7 @@ private fun ArtContent(
         }
         if (full && partner == null) com.sadurni.attacca.ui.orama.ProgressBand(songProgress, vertical = false, Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(26.dp))
         if (full && partner != null) com.sadurni.attacca.ui.orama.ProgressLine(songProgress, Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp))
+        com.sadurni.attacca.ui.common.RoadMapView(viewModel)
         com.sadurni.attacca.ui.orama.SongIntro(id, now.title, now.artist, full, now.album)
 
         hung?.let { h ->
@@ -759,6 +760,7 @@ private fun ArtOverlay(
                         Icon(if (pictureClose) Icons.Rounded.ZoomOut else Icons.Rounded.ZoomIn, stringResource(if (pictureClose) R.string.picture_whole else R.string.picture_close), tint = Color.White)
                     }
                 }
+                com.sadurni.attacca.ui.common.RoadMapButton { usedAt = System.nanoTime() }
                 // Frames a second: 30 or 60 (also for O'rama and World beside it).
                 androidx.compose.material3.TextButton(onClick = { onFps(!fps60) }) {
                     Text(stringResource(R.string.orama_fps, if (fps60) 60 else 30), color = Color.White, fontSize = 12.sp)

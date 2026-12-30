@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Where one goes stays on the phone: the routes still kept inside the app, and those of the lists made along one, are not in its cloud backup. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="routes/" />
+    </cloud-backup>
+</data-extraction-rules>

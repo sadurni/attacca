@@ -7,10 +7,14 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.sadurni.attacca.Background
 import com.sadurni.attacca.analysis.AheadDecoder
 import com.sadurni.attacca.analysis.TailDecoder
+import com.sadurni.attacca.dsp.CrossfadePlan
 import com.sadurni.attacca.dsp.CrossfadeShape
 import com.sadurni.attacca.dsp.CrossfadeTail
 import com.sadurni.attacca.dsp.DspEngine
+import com.sadurni.attacca.dsp.FileEnd
+import com.sadurni.attacca.dsp.PcmConvert
 import com.sadurni.attacca.dsp.SkipTail
+import com.sadurni.attacca.dsp.TransitionLog
 import com.sadurni.attacca.dsp.dbToLinear
 import com.sadurni.attacca.library.MediaItems
 import kotlinx.coroutines.CoroutineScope
@@ -43,11 +47,20 @@ class SkipCrossfade(
     /** A blend planned for the end of the playing track (a joint decided while it plays), ms; 0: none. Kept decoded ahead too. */
     @Volatile var plannedMs = 0
 
-    /** The next blend's length instead of a skip's (that planned joint, when it comes). Main thread. */
-    var nextBlendMs: Int? = null
+    /** The next blend, its length and its curves, instead of a skip's (that planned joint, when it comes). Main thread. */
+    var nextBlend: CrossfadePlan? = null
+
+    /** How long the own track last took to be heard on each output, ms. Main thread. */
+    private val startMs = HashMap<String, Long>()
+
+    /** How long before a planned joint to ask for it, ms: what its own track takes to be heard on the output in use. */
+    fun earlyMs(): Long {
+        val output = TailTrack.outputNow(context)
+        return startMs[output] ?: if (output.startsWith("bluetooth")) BLUETOOTH_START_MS else START_MS
+    }
 
     /** How long the next blend lasts: the planned one's, else a skip's. */
-    fun wantedMs(): Int = nextBlendMs ?: lengthMs()
+    fun wantedMs(): Int = nextBlend?.lengthMs ?: lengthMs()
 
     init {
         scope.launch {
@@ -58,7 +71,7 @@ class SkipCrossfade(
         }
     }
 
-    private class OwnTail(val period: Any?, val lengthMs: Int, val gain: Float, val decoder: AheadDecoder?, val what: String)
+    private class OwnTail(val period: Any?, val lengthMs: Int, val shape: CrossfadeShape, val gain: Float, val headroomDb: Float, val decoder: AheadDecoder?, val what: String)
 
     /** A skip blend to play on its own track when the skip happens. Main thread. */
     private var ownTail: OwnTail? = null
@@ -68,12 +81,12 @@ class SkipCrossfade(
      * and all), continued from what was decoded ahead when the blend is longer, fading out along
      * the blend; it starts with a [crossMs] fade-in, lined up with the music the player will be
      * playing when it sounds (the track tells exactly when that is: [TailTrack.playAligned]).
-     * [onSounds] gets, on the main thread, in how many milliseconds it sounds (when the player
-     * should fade over to it), or null when it does not play: the blend is then made inside the
+     * [onSounds] gets, on the main thread, in how many milliseconds the player should fade over to
+     * it (so that the fade is heard when it sounds; [level] is the player's volume under its fades), or null when it does not play: the blend is then made inside the
      * player from what was decoded ahead, for a skip [dipMs] later (or, without it, none). False
      * (and no call) when there is no such blend. Main thread.
      */
-    fun startOwnTail(crossMs: Int, dipMs: Int, onSounds: (Long?) -> Unit): Boolean {
+    fun startOwnTail(crossMs: Int, dipMs: Int, level: Float, onSounds: (Long?) -> Unit): Boolean {
         val own = ownTail ?: return false
         ownTail = null
         if (engine.heard?.period != own.period) return false
@@ -81,7 +94,8 @@ class SkipCrossfade(
         val rate = engine.tap.sampleRate
         if (rate <= 0) return false
         var fromFile = false
-        return TailTrack.playAligned(ch, rate, frames = (own.lengthMs.toLong() * rate / 1000).toInt(), gainAt = { f, total, wanted -> blendGain(f, total, wanted, rate, crossMs) }, make = { fromNanos -> tailFrom(own, fromNanos, ch, rate) { fromFile = true } }) { atNanos, afterUs, output, why ->
+        var fileGain = 1f
+        return TailTrack.playAligned(ch, rate, frames = (own.lengthMs.toLong() * rate / 1000).toInt(), gainAt = { f, total, wanted -> level * blendGain(own.shape, f, total, wanted, rate, crossMs) }, make = { fromNanos -> tailFrom(own, fromNanos, ch, rate, { fromFile = true }, { fileGain = it }) }) { atNanos, afterUs, behindUs, output, why ->
             if (atNanos == null) {
                 val inside = insideBlend(own, dipMs)
                 engine.skipTail = inside
@@ -90,10 +104,13 @@ class SkipCrossfade(
                 onSounds(null)
                 return@playAligned
             }
-            Log.d(TAG, "skip blend on its own track: heard ${afterUs / 1000} ms after starting on $output")
-            com.sadurni.attacca.dsp.TransitionLog.note("  its own track lined up, heard ${afterUs / 1000} ms after starting (on ${output ?: "?"})${if (fromFile) ", its start from the file" else ""}")
-            // The player's fade starts a little earlier: a volume change takes the output's own latency to be heard.
-            onSounds(maxOf(0L, (atNanos - System.nanoTime()) / 1_000_000 - OUTPUT_LATENCY_MS))
+            Log.d(TAG, "skip blend on its own track: heard ${afterUs / 1000} ms after starting on $output, the file's part off by ${20 * kotlin.math.log10(fileGain)} dB")
+            TransitionLog.note("  its own track lined up, heard ${afterUs / 1000} ms after starting (on ${output ?: "?"}, ${behindUs / 1000} ms behind)${if (fromFile) ", its start from the file" else ""}, ${TransitionLog.shapeName(own.shape)}, the file's part, with the effects, off by ${"%+.1f".format(java.util.Locale.ROOT, 20 * kotlin.math.log10(fileGain))} dB")
+            if (output != null) startMs[output] = afterUs / 1000
+            // The player's volume changes where the sound is mixed, heard only [behindUs] later (some
+            // tenths of a second over Bluetooth): it fades that much before, or both would be heard
+            // together meanwhile, twice as loud.
+            onSounds(maxOf(0L, (atNanos - System.nanoTime() - behindUs * 1000) / 1_000_000 - OUTPUT_LATENCY_MS))
         }
     }
 
@@ -109,7 +126,7 @@ class SkipCrossfade(
         val wanted = (own.lengthMs.toLong() * tail.sampleRate / 1000).toInt()
         val frames = minOf(tail.frames - tail.clipEndFrame, wanted)
         if (frames <= tail.sampleRate / 10) return null
-        return SkipTail(tail, tail.clipEndFrame, own.gain, CrossfadeShape.SKIP, frames = frames, what = own.what)
+        return SkipTail(tail, tail.clipEndFrame, own.gain, own.shape, frames = frames, what = own.what)
     }
 
     /**
@@ -117,7 +134,7 @@ class SkipCrossfade(
      * the own track may take to start, without the blend's gains ([blendGain]); or null. On the
      * tail track's thread (the tap and the decoder may be read from any).
      */
-    private fun tailFrom(own: OwnTail, fromNanos: Long, ch: Int, rate: Int, onFromFile: () -> Unit): TailTrack.Audio? {
+    private fun tailFrom(own: OwnTail, fromNanos: Long, ch: Int, rate: Int, onFromFile: () -> Unit, onMatched: (Float) -> Unit): TailTrack.Audio? {
         val heard = engine.heard?.takeIf { it.period == own.period } ?: return null
         // The music the player will be playing when the track sounds; when the output has not got
         // that far yet (its buffer shorter than the track's start takes), all of it from the file.
@@ -127,35 +144,56 @@ class SkipCrossfade(
         val out = FloatArray(wanted * ch)
         var total = minOf(piece?.frames ?: 0, wanted)
         if (piece != null) System.arraycopy(piece.samples, 0, out, 0, total * ch)
-        if (total < wanted && own.decoder != null) {
-            // The rest from the decoded file, with its gain (the effects only in the part above).
+        var ready: (Int) -> Unit = {}
+        val end = if (total < wanted) fileEnd(own, heard.fileUsAt(fromNanos), wanted, ch, rate) else null
+        if (end != null && end.frames > total) {
+            // The rest from the decoded file, with the same gain and effects: they run from the
+            // start of the part above, so they come to the joint as the player's did.
+            val same = FloatArray(total * 2)
+            end.read(same, 0, total)
+            // What little may still differ.
+            val n = minOf(total, rate * MATCH_MS / 1000)
+            val matched = if (n < rate / 10) 1f else levelRatio(out, (total - n) * 2, same, (total - n) * 2, n * 2, 1f)
+            onMatched(matched)
             val join = minOf(JOIN_FRAMES, total)
-            val fileUs = heard.fileUsAt(fromNanos) + (total - join) * 1_000_000L / rate
-            val raw = own.decoder.tail(fileUs, (wanted - total + join) * 1_000_000L / rate)
-            if (raw != null && raw.channels == ch && raw.sampleRate == rate) {
-                val from = raw.clipEndFrame
-                val n = minOf(raw.frames - from, wanted - (total - join))
-                val base = total - join
-                for (f in 0 until n) {
-                    val w = if (f < join) f.toFloat() / join else 1f
-                    for (c in 0 until ch) {
-                        val i = (base + f) * ch + c
-                        val r = raw.samples[(from + f) * ch + c] * own.gain
-                        out[i] = if (f < join) out[i] * (1 - w) + r * w else r
-                    }
+            for (f in 0 until join) {
+                val w = f.toFloat() / join
+                for (c in 0 until 2) {
+                    val at = (total - join + f) * 2 + c
+                    out[at] = out[at] * (1 - w) + same[at] * matched * w
                 }
-                total = base + n
+            }
+            var made = total
+            total = minOf(end.frames, wanted)
+            ready = { upTo ->
+                val to = minOf(upTo, total)
+                if (to > made) {
+                    end.read(out, made, to - made)
+                    for (at in made * 2 until to * 2) out[at] *= matched
+                    made = to
+                }
             }
         }
         if (total <= rate / 10) return null
-        return TailTrack.Audio(out, total)
+        return TailTrack.Audio(out, total, ready)
+    }
+
+    /** The playing file from [fileUs] on, as the player would sound it in the output's format; null when not decoded. */
+    private fun fileEnd(own: OwnTail, fileUs: Long, frames: Int, ch: Int, rate: Int): FileEnd? {
+        if (ch != 2) return null
+        val raw = own.decoder?.tail(fileUs, frames * 1_000_000L / rate) ?: return null
+        val from = raw.clipEndFrame * raw.channels
+        val samples = raw.samples.copyOfRange(from, raw.frames * raw.channels)
+        val n = raw.frames - raw.clipEndFrame
+        val out = if (raw.channels == ch && raw.sampleRate == rate) samples else PcmConvert.convert(samples, n, raw.channels, raw.sampleRate, ch, rate)
+        return FileEnd(out, out.size / ch, own.gain, rate, own.headroomDb) { engine.settings }
     }
 
     /** The blend's gain at frame [f] of [total] (of the [wanted] it would last): faded in over [crossMs], out along the blend, to silence at the very end. */
-    private fun blendGain(f: Int, total: Int, wanted: Int, rate: Int, crossMs: Int): Float {
+    private fun blendGain(shape: CrossfadeShape, f: Int, total: Int, wanted: Int, rate: Int, crossMs: Int): Float {
         val rampIn = rate * crossMs / 1000
         val rampOut = maxOf(1, rate / 100)
-        var g = CrossfadeShape.SKIP.outGain(f.toDouble() / wanted).toFloat()
+        var g = shape.outGain(f.toDouble() / wanted).toFloat()
         if (f < rampIn) g *= f.toFloat() / rampIn
         val left = total - f
         if (left < rampOut) g *= left.toFloat() / rampOut
@@ -212,8 +250,12 @@ class SkipCrossfade(
      */
     fun prepare(dipMs: Int, cancelled: () -> Boolean, onReady: (Boolean) -> Unit) {
         val item = player.currentMediaItem
-        val planned = nextBlendMs
-        val length = planned?.also { nextBlendMs = null } ?: lengthMs()
+        val planned = nextBlend
+        nextBlend = null
+        val length = planned?.lengthMs ?: lengthMs()
+        // A planned joint keeps the curves planned for it: a skip's bring the next track up quickly,
+        // and over an end that is still loud the two together were heard as a rise.
+        val shape = planned?.shape ?: CrossfadeShape.SKIP
         val what = if (planned != null) "planned joint" else "skip by hand"
         if (item == null || length <= 0 || item.mediaId.contains("://")) {
             onReady(false)
@@ -241,8 +283,8 @@ class SkipCrossfade(
         if (heard != null && heard.period == period && heard.speed == 1f && tapRate > 0) {
             val frames = (length.toLong() * tapRate / 1000).toInt()
             val silent = CrossfadeTail(FloatArray(frames * engine.tap.channels), frames, engine.tap.channels, tapRate, 0)
-            ownTail = OwnTail(period, length, gain, ahead?.takeIf { aheadPeriod == period }, what)
-            engine.skipTail = SkipTail(silent, 0, 1f, CrossfadeShape.SKIP, frames = frames, what = "$what (on its own track)")
+            ownTail = OwnTail(period, length, shape, gain, engine.currentHeadroomDb(), ahead?.takeIf { aheadPeriod == period }, what)
+            engine.skipTail = SkipTail(silent, 0, 1f, shape, frames = frames, what = "$what (on its own track)", ownTrack = true)
             Log.d(TAG, "skip blend on its own track prepared")
             onReady(true)
             return
@@ -255,7 +297,7 @@ class SkipCrossfade(
                 val wanted = (length.toLong() * tail.sampleRate / 1000).toInt()
                 val frames = minOf(tail.frames - tail.clipEndFrame, wanted)
                 if (frames >= wanted * 9 / 10 || (decoder.finished && frames > tail.sampleRate / 10)) {
-                    engine.skipTail = SkipTail(tail, tail.clipEndFrame, gain, CrossfadeShape.SKIP, frames = frames, what = what)
+                    engine.skipTail = SkipTail(tail, tail.clipEndFrame, gain, shape, frames = frames, what = what)
                     Log.d(TAG, "skip tail decoded ahead, ${frames * 1000L / tail.sampleRate} ms")
                     onReady(true)
                     return
@@ -287,7 +329,7 @@ class SkipCrossfade(
                 onReady(false)
                 return@launch
             }
-            engine.skipTail = SkipTail(tail, startFrame, gain, CrossfadeShape.SKIP, frames = frames, what = what)
+            engine.skipTail = SkipTail(tail, startFrame, gain, shape, frames = frames, what = what)
             Log.d(TAG, "skip tail ready in ${(System.nanoTime() - started) / 1_000_000} ms, ${frames * 1000L / tail.sampleRate} ms from $elapsedMs ms on")
             onReady(true)
         }
@@ -300,7 +342,27 @@ class SkipCrossfade(
         return timeline.getUidOfPeriod(window.firstPeriodIndex)
     }
 
-    private companion object {
+    internal companion object {
+        /** The level of [n] samples of [a] over that of [b] times [gain]; 1 when either is all but silent. */
+        fun levelRatio(a: FloatArray, aFrom: Int, b: FloatArray, bFrom: Int, n: Int, gain: Float): Float {
+            var ea = 0.0
+            var eb = 0.0
+            for (i in 0 until n) {
+                ea += a[aFrom + i].toDouble() * a[aFrom + i]
+                val v = b[bFrom + i].toDouble() * gain
+                eb += v * v
+            }
+            if (ea < n * 1e-8 || eb < n * 1e-8) return 1f
+            return kotlin.math.sqrt(ea / eb).toFloat().coerceIn(0.25f, 4f)
+        }
+
+        /** What the own track takes to be heard, before it is known for an output, ms. */
+        const val START_MS = 450L
+        const val BLUETOOTH_START_MS = 1_200L
+
+        /** How much of the two parts is compared to give them the same level, ms. */
+        const val MATCH_MS = 1_000
+
         const val TAG = "Crossfade"
         const val MAX_WAIT_MS = 700L
         const val TICK_MS = 500L

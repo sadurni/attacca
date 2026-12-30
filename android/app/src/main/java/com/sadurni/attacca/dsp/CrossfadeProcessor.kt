@@ -79,6 +79,9 @@ class CrossfadeProcessor(private val engine: DspEngine) : BaseAudioProcessor() {
     /** The blend is one after a skip by hand. */
     private var skipFade = false
 
+    /** The new track's fade-in is given at the end of the chain ([LateFade]), not here. */
+    private var fadesLate = false
+
     /** Length of the ramp to silence at the end of every tail. */
     private val endRampFrames: Int get() = maxOf(1, fadeRate / 100)
 
@@ -164,9 +167,9 @@ class CrossfadeProcessor(private val engine: DspEngine) : BaseAudioProcessor() {
                     val t0 = fadePos.toDouble() / fadeFrames
                     val t1 = (fadePos + blockLeft).toDouble() / fadeFrames
                     gainOut = fadeShape.outGain(t0).toFloat()
-                    gainIn = fadeShape.inGain(t0).toFloat()
+                    gainIn = if (fadesLate) 1f else fadeShape.inGain(t0).toFloat()
                     stepOut = (fadeShape.outGain(t1).toFloat() - gainOut) / blockLeft
-                    stepIn = (fadeShape.inGain(t1).toFloat() - gainIn) / blockLeft
+                    stepIn = if (fadesLate) 0f else (fadeShape.inGain(t1).toFloat() - gainIn) / blockLeft
                 }
                 val base = fadeOffset + fadePos * channels
                 // The tail's last few milliseconds always go down to silence, even when the
@@ -319,6 +322,7 @@ class CrossfadeProcessor(private val engine: DspEngine) : BaseAudioProcessor() {
             }
             else -> {
                 finishFade()
+                engine.lateFade = null
                 engine.takeSkipTail()?.let(::startSkipFade)
             }
         }
@@ -338,6 +342,8 @@ class CrossfadeProcessor(private val engine: DspEngine) : BaseAudioProcessor() {
         fadeChannels = tail.channels
         fadeRate = tail.sampleRate
         fadeShape = skip.shape
+        fadesLate = skip.ownTrack
+        if (fadesLate) engine.lateFade = LateFade(skip.shape, frames.toDouble() / tail.sampleRate)
         state = State.MIXING
         skipArmed = true
         skipFade = true
@@ -365,6 +371,7 @@ class CrossfadeProcessor(private val engine: DspEngine) : BaseAudioProcessor() {
         changeEndedAt = 0L
         if (skipFade) engine.skipBlending = false
         skipFade = false
+        fadesLate = false
         state = State.IDLE
         skipArmed = false
         fadeShape = CrossfadeShape.CROSSFADE

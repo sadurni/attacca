@@ -93,6 +93,15 @@ fun RoadLine() {
                     trailingIcon = { androidx.compose.material3.Checkbox(checked = now.keepRoute, onCheckedChange = null) },
                     onClick = { road.keepRoute = !now.keepRoute },
                 )
+                var keepWay by remember { mutableStateOf(road.keepWay) }
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.road_keep_way)) },
+                    trailingIcon = { androidx.compose.material3.Checkbox(checked = keepWay, onCheckedChange = null) },
+                    onClick = {
+                        keepWay = !keepWay
+                        road.keepWay = keepWay
+                    },
+                )
             }
         }
         if (music) {

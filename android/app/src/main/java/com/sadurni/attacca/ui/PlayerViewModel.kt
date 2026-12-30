@@ -521,6 +521,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                         if (kind == com.sadurni.attacca.chain.ChainLists.Kind.WAKE) whenLoaded(ids.first(), ids.size) { it.wakeUp(value.coerceAtLeast(1) * 60_000L) }
                         // A mosaic or photos: the painting along the list knows its tracks now.
                         extra.pictureJob?.let { job -> com.sadurni.attacca.ui.art.PictureJobs.bind(context, job, ids, app.chainLists.madeAlbums) }
+                        // Along a route: the views draw it as the list plays.
+                        extra.routeFile?.let { route -> com.sadurni.attacca.road.ListRoutes.bind(context, route, ids) }
                         // Whole albums with too few artists for the spacing: said.
                         app.chainLists.albumNotice?.takeIf { it >= 0 }?.let { n ->
                             android.widget.Toast.makeText(context, context.getString(com.sadurni.attacca.R.string.albums_spacing, n), android.widget.Toast.LENGTH_LONG).show()

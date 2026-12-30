@@ -39,6 +39,9 @@ class WorldFeed {
 
     /** How World runs on this phone, measured while it is shown (see [WorldQualityAdvice]). */
     val gauge = WorldGauge()
+
+    /** Where the traveller is on the real route World's way follows; null: World's own way. */
+    @Volatile var road: com.sadurni.attacca.world.RoadAhead? = null
     @Volatile var look: SongLook? = null
 
     /** Whether the song's quiet and loud stretches may change the world (not with a world chosen by hand). */
@@ -187,6 +190,10 @@ class WorldRenderer(
         val prevCast: com.sadurni.attacca.world.Cast?, val wave: SongWave?, val look: SongLook, val songId: String?,
         val sectioned: Boolean, val next: SongLook?, val origin: Double, val cameIn: SongLook?, val person: Int, val atZ: Float,
         val atMs: Long,
+        /** The way's line, given the land (see [WorldLand.line]). */
+        val line: (WorldLand) -> com.sadurni.attacca.world.WayLine?,
+        /** Made only for the way's line: what is before this row stays as it is. */
+        val keepTo: Float = Float.NaN,
     )
     private class Built(
         val plan: Plan, val land: WorldLand, val cast: com.sadurni.attacca.world.Cast, val extras: com.sadurni.attacca.world.Extras,
@@ -197,6 +204,22 @@ class WorldRenderer(
     private var placeGuardUntil = 0L
     private var plannedNext: SongLook? = null
     private var plannedOrigin = Double.NaN
+    /** The real route's place last looked at, and when the way's line was last made for it. */
+    private var roadSeen: com.sadurni.attacca.world.RoadAhead? = null
+    private var roadLineMs = 0L
+
+    /** Whether the way of [land] should go otherwise from [keepTo] on: another route, none, or the pace is not what it was. */
+    private fun otherWay(land: WorldLand, keepTo: Float, nowMs: Long, nowNs: Long): Boolean {
+        val road = feed.road
+        if (road === roadSeen || land.endZ > 1e6f || keepTo > land.endZ + 40f) return false
+        // (Not about the song's peak: what it shows stands where it is.)
+        if (feed.peakMs >= 0 && abs(posMs - feed.peakMs) < 14_000) return false
+        roadSeen = road
+        val line = land.line
+        if (road == null) return line?.id != null
+        if (line?.id != road.id) return true
+        return nowMs - roadLineMs > 25_000 && line.offBy(road, keepTo, lastTz, nowNs) > 40f
+    }
     /** The plan being made now, if any. */
     private var waitingPlan: Plan? = null
     private val built = java.util.concurrent.atomic.AtomicReference<Built?>(null)
@@ -207,7 +230,7 @@ class WorldRenderer(
     /** Makes the land of [plan] (on the builder's thread): land, cast, extras, a first frame and the pieces about the start. */
     private fun build(plan: Plan, nowMs: Long): Built? {
         if (plan.n != planCount) return null
-        val land = WorldLand(plan.wave, plan.look, (plan.songId ?: "").hashCode(), plan.sectioned, plan.before, plan.next, plan.origin, plan.arrives, plan.cameIn)
+        val land = WorldLand(plan.wave, plan.look, (plan.songId ?: "").hashCode(), plan.sectioned, plan.before, plan.next, plan.origin, plan.arrives, plan.cameIn, plan.line)
         val cast = com.sadurni.attacca.world.Cast(land, plan.kind, plan.person, (plan.songId ?: "").hashCode(), plan.arrives)
         val extras = com.sadurni.attacca.world.Extras(land, (plan.songId ?: "").hashCode())
         if (plan.n != planCount) return null
@@ -252,7 +275,7 @@ class WorldRenderer(
         // the old pieces are drawn where they were, moved to the new song's rows.
         for (c in stale.values) delete(c)
         stale.clear()
-        val keepTo = if (plan.onlyNext && old != null) minOf(old.endZ, b.land.endZ) - WorldLand.ARRIVE - 8f else Float.NEGATIVE_INFINITY
+        val keepTo = if (!plan.keepTo.isNaN()) plan.keepTo else if (plan.onlyNext && old != null) minOf(old.endZ, b.land.endZ) - WorldLand.ARRIVE - 8f else Float.NEGATIVE_INFINITY
         for ((k, g) in chunks) {
             if ((k + 1) * LandMesher.CHUNK < keepTo) continue
             stale[k] = g
@@ -657,7 +680,11 @@ class WorldRenderer(
         // A new land when the song, its look or its wave (which may come a moment later) changes.
         val key = Triple(songId, feedLook, songWave)
         // (Against what was last asked for, made or still being made.)
-        if (key != landFor || nextLook !== plannedNext || origin != plannedOrigin) {
+        val changed = key != landFor || nextLook !== plannedNext || origin != plannedOrigin
+        // (Past all that is drawn, and what goes by while it is made.)
+        val keepTo = lastTz + FAR + 40f
+        val turned = !changed && waitingPlan == null && land?.let { otherWay(it, keepTo, nowMs, nowNs) } == true
+        if (changed || turned) {
             plannedNext = nextLook
             plannedOrigin = origin
             // Another song from its start: its land goes on from where the last one was left (the
@@ -684,8 +711,23 @@ class WorldRenderer(
             // The new land, its cast and what stands by the way are made by another thread (with the
             // pieces about the start and a first frame of figures), so the screen never stops: the
             // old land goes on being drawn (on its own time) until the new one is ready.
+            // The way as a real route's: this song's goes on as it was in what is in sight; a new
+            // song's is on the route from its first row (it meets the last one's by itself).
+            val road = feed.road
+            val row = if (songWave == null) 0f else ((feed.positionMs - songWave.startMs) / 1000f * WorldLand.BLOCKS_PER_SECOND)
+            val here = if (sameSong) lastTz else if (before != null) 0f else row
+            val shown = old.takeIf { sameSong }
+            val line: (WorldLand) -> com.sadurni.attacca.world.WayLine? = when {
+                shown?.line != null && !turned -> { _ -> shown.line }
+                else -> { l -> com.sadurni.attacca.world.WayLine.make(l, road, here, nowNs, shown, keepTo) }
+            }
+            if (shown?.line == null || turned) roadLineMs = nowMs
+            if (turned || road != null && shown?.line == null) {
+                val say = "way: ${road?.let { "as the route, %.0f m along at %.1f km/h".format(it.alongM, it.mps * 3.6) } ?: "its own again"}, row %.0f, from row %.0f".format(here, if (sameSong) keepTo else here)
+                builder.execute { WorldLog.note(say) }
+            }
             val plan = Plan(++planCount, key, old, sameSong, onlyNext, before, kind, arrives, prevCast,
-                songWave, look, songId, sectioned, nextLook, origin, cameIn, person, lastTz, nowMs)
+                songWave, look, songId, sectioned, nextLook, origin, cameIn, person, lastTz, nowMs, line, if (turned) keepTo else Float.NaN)
             waitingPlan = plan
             holdOld = old != null && !sameSong
             builder.execute { build(plan, nowMs)?.let { built.set(it) } }

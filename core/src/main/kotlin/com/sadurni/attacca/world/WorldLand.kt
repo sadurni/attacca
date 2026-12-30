@@ -33,6 +33,8 @@ class WorldLand(
      * in it and turns into its own over a while, never at once into something else.
      */
     val cameIn: SongLook? = null,
+    /** Makes the way's line when it goes like a real route (null: its own turns), given this land. */
+    lineOf: ((WorldLand) -> WayLine?)? = null,
 ) {
 
     /**
@@ -303,7 +305,8 @@ class WorldLand(
         val f = smooth(z - i)
         val s = slow(i) + (slow(i + 1) - slow(i)) * f
         // Up on the loud parts, down to the water's edge on the quiet ones.
-        val land = WATER + 1.2f + s * 11f
+        // (On a real route, its climbs under the music's hills.)
+        val land = WATER + 1.2f + s * 11f + (line?.rise(z) ?: 0f)
         if (look.world == World.REEF && look.traveller == com.sadurni.attacca.diorama.Traveller.SUBMARINE) {
             // Under the sea: a beach, shallow water where the submarine floats at the surface, then
             // down to the sea's floor (and back up to a beach before the end when it is left there).
@@ -339,7 +342,7 @@ class WorldLand(
 
     private val bendCache = java.util.concurrent.ConcurrentHashMap<Int, Float>()
     /** The way's slow sway, where in its swing this song's land starts (0 … 2π). */
-    private val swayPhase = (seed and 0xFFFF) / 65536f * 6.2832f
+    internal val swayPhase = (seed and 0xFFFF) / 65536f * 6.2832f
 
     /** Where the way goes sideways at a bend's start: every [BEND] rows somewhere else. */
     private fun bend(k: Int): Float = bendCache.getOrPut(k) { (hash(k, 977) / 2147483647f - 0.5f) * 2f * BEND_REACH }
@@ -379,7 +382,15 @@ class WorldLand(
         Joint(old, rows, off, maxOf(JOINT_SETTLE, abs(off) * 8f))
     }
 
-    private fun ownCenterAt(z: Float): Float {
+    /** The way's line when it goes like a real route, or null. */
+    val line: WayLine? = lineOf?.invoke(this)
+
+    private fun ownCenterAt(z: Float): Float = lineAt(z)
+
+    /** The way across at [z] before it meets the last song's: along the route, else by its own turns. */
+    internal fun lineAt(z: Float): Float = line?.center(z) ?: ownTurnsAt(z)
+
+    internal fun ownTurnsAt(z: Float): Float {
         val k = floor(z / BEND).toInt()
         val f = z / BEND - k
         // Mostly straight, then a turn about the middle of each stretch: the turns are the sharp

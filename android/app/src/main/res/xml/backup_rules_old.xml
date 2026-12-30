@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Until Android 11: as backup_rules. -->
+<full-backup-content>
+    <exclude domain="file" path="routes/" />
+</full-backup-content>

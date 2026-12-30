@@ -17,7 +17,7 @@ import kotlin.math.abs
 import kotlin.math.sin
 
 /**
- * Development (TRACK_SHOTS=<folder>): the train on its track up and down the land, and the desert's
+ * Development (TRACK_SHOTS=<folder>): the train on its track up and down the land, out of a tunnel and into another, and the desert's
  * peak pyramid (behind the traveller and through the eyes, wide and upright), for a few songs.
  */
 class TrackShotsCheck {
@@ -70,12 +70,12 @@ class TrackShotsCheck {
         var done = 0
         val shots = ArrayList<() -> Unit>()
         for (k in 0 until 60) {
-            if (done == 3) break
+            if (done == 2) break
             val world = if (k % 2 == 0) World.CANYON else World.CITY
             val land = WorldLand(wave(k), lookOf(world, k), "song-$k".hashCode(), true, null, null, originOf(k))
             val p = land.places.firstOrNull { it.kind == PlaceKind.STATION && it.z0 > 90f } ?: continue
             val name = "train-$done"
-            for ((n, back) in listOf(54f, 44f).withIndex()) shots += { shoot(out, "$name-$n", world, k, ((p.z0 - back) * 250f).toLong(), null, false, 800, 450, p.side * -90f) }
+            for ((n, back) in listOf(55f, 53.5f, 52f, 50.5f, 20f, -45f).withIndex()) shots += { shoot(out, "$name-$n", world, k, ((p.z0 - back) * 250f).toLong(), null, false, 800, 450, if (back > 50f) p.side * -150f else p.side * -90f * (if (back < 0f) 1f else 0f)) }
             done++
         }
         together(shots)

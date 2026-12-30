@@ -58,6 +58,8 @@ fun MoreListsDialog(viewModel: PlayerViewModel, onDismiss: () -> Unit) {
     var roading by rememberSaveable { mutableStateOf(false) }
     var texting by rememberSaveable { mutableStateOf(false) }
     var routing by rememberSaveable { mutableStateOf(false) }
+    var managing by rememberSaveable { mutableStateOf(false) }
+    if (managing) RoutesDialog(onDismiss = { managing = false })
     fun make(kind: Kind, value: Int = 0, extra: com.sadurni.attacca.chain.ChainLists.MakeExtra = com.sadurni.attacca.chain.ChainLists.MakeExtra()) {
         onDismiss()
         val m = listMinutesOf(length)
@@ -90,16 +92,16 @@ fun MoreListsDialog(viewModel: PlayerViewModel, onDismiss: () -> Unit) {
     if (routing) RouteListDialog(
         listCountOf(count, app.chainLists.listCount),
         onDismiss = { routing = false },
-        onFollow = { route, weather ->
+        onFollow = { routes, weather ->
             routing = false
             onDismiss()
-            startRoad(viewModel, weather, choices, route)
+            startRoad(viewModel, weather, choices, routes)
         },
     ) { plan ->
         routing = false
         make(
             Kind.ROUTE,
-            extra = com.sadurni.attacca.chain.ChainLists.MakeExtra(energies = plan.energies, positivities = plan.positivities, fidelity = 0.7f, name = plan.name),
+            extra = com.sadurni.attacca.chain.ChainLists.MakeExtra(energies = plan.energies, positivities = plan.positivities, fidelity = 0.7f, name = plan.name, routeFile = plan.routeFile),
         )
     }
     AlertDialog(
@@ -121,6 +123,7 @@ fun MoreListsDialog(viewModel: PlayerViewModel, onDismiss: () -> Unit) {
                 Choice(R.string.more_lists_text, R.string.more_lists_text_hint) { texting = true }
                 Choice(R.string.road_title, R.string.more_lists_road_hint) { roading = true }
                 Choice(R.string.more_lists_route, R.string.more_lists_route_hint) { routing = true }
+                Choice(R.string.routes_title, R.string.routes_hint) { managing = true }
                 Choice(R.string.more_lists_for_two, R.string.more_lists_for_two_hint) { forTwo = true }
                 Choice(R.string.more_lists_this_hour, R.string.more_lists_this_hour_hint) { make(Kind.THIS_HOUR) }
                 Choice(R.string.list_kind_sampler, R.string.more_lists_sampler_hint) { make(Kind.SAMPLER) }

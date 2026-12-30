@@ -426,6 +426,24 @@ plays them so one song flows into the next.
 - **A route followed live**: For a route (GPX) → Follow it live with the GPS makes the list as you
   go (where you are on the route, each next song for the stretch ahead at your real pace, the last
   one for the arrival; the list box shows the km to go); off the route it goes on as On the road.
+- **Several routes at once**: choose several ways to get there and the list follows the one you
+  take. **My routes** (Other lists, or On the road's own dialog) keeps your GPX files on the phone:
+  each with its drawing, its length, how many times you have taken it and the lists it is used in;
+  add many at a time, rename or remove them. They are GPX files in `Music/Attacca/Routes`, or in the
+  folder you choose: not part of the backups, but the folder copied whole to the same place on another
+  phone brings them all back. On the road **recognises them as you go**: where
+  several share the way it chooses for what comes on all of them, the ones you take most counting
+  more, and once you leave one it is out until its way is taken again. On none of them, the road as
+  it comes; and a trip that leaves its routes for another one of yours follows that one.
+  While on a known route, a button in Attacca World's controls makes **its way go like the real one**:
+  it turns to the same side at about the same time, and climbs and goes down under the music's hills.
+  The views show **a small drawing of the way**: made in the accent colour, the routes that may come
+  in grey; a list made along a GPX file without the GPS moves on it with the songs. A tap
+  shows it close about where you are, or whole again; it can be dragged anywhere or hidden (the map
+  button).
+  **Save the routes I take** (off by default) keeps the way made in My routes when it ends, on the
+  phone only; of routes that are the same way in the same direction, only the latest is kept (a
+  recorded one before a planned one, and the fullest when a recording began late or ended early).
 - **Whole albums from a list** (Other lists): energy curves, the lists to fall asleep or wake up,
   On the road, a route, a picture or a text made of whole albums from one of your lists, each in its
   order, artists apart counted in albums.

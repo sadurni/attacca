@@ -52,9 +52,11 @@ class AnalysisManager(
     /** Receives the measured gains of tracks without ReplayGain tags. */
     private val engine: com.sadurni.attacca.dsp.DspEngine,
     /** Moves on to the next track blending this long into it (a joint decided while the track plays). */
-    private val blendToNext: (Int) -> Unit = {},
+    private val blendToNext: (CrossfadePlan) -> Unit = {},
     /** A blend of this long is coming at the end of the playing track (0: none), to keep it ready. */
     private val blendPlanned: (Int) -> Unit = {},
+    /** How long before its start a planned blend is to be asked for, ms. */
+    private val blendEarlyMs: () -> Long = { 0L },
 ) {
     /** Loudness and peak of each album (folder) whose tracks are all measured. */
     private val albumLoudness = ConcurrentHashMap<String, Pair<Float, Float>>()
@@ -106,9 +108,9 @@ class AnalysisManager(
     /**
      * A joint decided while the playing track plays (its next was added after it began: On the
      * road, an endless list, a track queued next): where in the file it blends into the next, and
-     * for how long. Its own clip could not change without a cut, so it moves on itself there.
+     * how. Its own clip could not change without a cut, so it moves on itself there.
      */
-    private var liveBlend: Pair<Long, Int>? = null
+    private var liveBlend: Pair<Long, CrossfadePlan>? = null
 
     /** Polls only while [endWatchMs] is set, which is rare: normal playback needs no polling. */
     private val endWatcher = object : Runnable {
@@ -578,7 +580,7 @@ class AnalysisManager(
         val at = live?.endMs
         // (Already past where it would start: as it is.)
         if (live != null && at != null && (applied.startMs ?: 0L) + player.currentPosition < at - LIVE_BLEND_MARGIN_MS) {
-            liveBlend = at to live.crossfadeMs
+            liveBlend = at to CrossfadePlan(live.crossfadeMs, live.crossfadeShape)
             if (was != liveBlend) {
                 blendPlanned(live.crossfadeMs)
                 android.util.Log.d("Crossfade", "joint planned while playing: blending ${live.crossfadeMs} ms from $at ms")
@@ -588,14 +590,29 @@ class AnalysisManager(
         } else if (was != null) blendPlanned(0)
     }
 
+    /**
+     * The instant of [item]'s file heard now, ms. The player updates its own position only now and
+     * then (it may be a second old), so it is worked out from the clock since the last time.
+     */
+    private fun heardFileMs(item: MediaItem): Long {
+        val said = (MediaItems.autoTrimOf(item).startMs ?: 0L) + player.currentPosition
+        val heard = engine.heard ?: return said
+        val timeline = player.currentTimeline
+        if (timeline.isEmpty) return said
+        val window = timeline.getWindow(player.currentMediaItemIndex, androidx.media3.common.Timeline.Window())
+        if (timeline.getUidOfPeriod(window.firstPeriodIndex) != heard.period) return said
+        return (heard.fileUsAt(System.nanoTime()) / 1000).coerceIn(said, said + STALE_POSITION_MS)
+    }
+
     private fun checkEndWatch() {
-        liveBlend?.let { (at, ms) ->
+        liveBlend?.let { (at, plan) ->
             val item = player.currentMediaItem
             // (A little early: the blend takes a moment to line up with the output before it starts.)
-            if (item != null && player.isPlaying && player.hasNextMediaItem() && (MediaItems.autoTrimOf(item).startMs ?: 0L) + player.currentPosition >= at - LIVE_BLEND_EARLY_MS) {
+            val left = if (item != null && player.isPlaying && player.hasNextMediaItem()) at - heardFileMs(item) else Long.MAX_VALUE
+            if (left <= LIVE_BLEND_MARGIN_MS && left <= blendEarlyMs()) {
                 liveBlend = null
                 endWatchMs = null
-                blendToNext(ms)
+                blendToNext(plan)
                 return
             }
         }
@@ -625,8 +642,8 @@ class AnalysisManager(
         /** A joint planned while playing needs this much before its start (the blend made ready). */
         const val LIVE_BLEND_MARGIN_MS = 3_000L
 
-        /** A joint planned while playing is started this much before its place (see checkEndWatch). */
-        const val LIVE_BLEND_EARLY_MS = 400L
+        /** How old the player's own position may be. */
+        const val STALE_POSITION_MS = 2_000L
 
         const val APPLY_DEBOUNCE_MS = 300L
         const val END_WATCH_INTERVAL_MS = 100L

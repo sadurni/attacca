@@ -66,6 +66,7 @@ class RoadService : Service(), LocationListener, SensorEventListener {
                 stopSelf()
                 return
             }
+            session.keepSafe()
             notifyState()
             handler.postDelayed(this, TICK_MS)
         }
